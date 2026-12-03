@@ -1,0 +1,79 @@
+import { describe, it, expect } from 'vitest';
+import {
+  boopsLabel,
+  createTapGuard,
+  resolveSelection,
+  canAddDog,
+  storeIdFromDogId,
+  findHost,
+  pickerChips,
+  parseMuted,
+  serializeMuted,
+} from '../src/logic/ui-screens.js';
+import { RANDOM } from '../src/data/roster.js';
+
+const roster = [
+  { id: 'tek', name: 'Tek', source: 'built-in' },
+  { id: 'snorri', name: 'Snorri', source: 'built-in' },
+  { id: 'user:a1', name: '<b>Rex</b>', source: 'device' },
+];
+
+describe('boopsLabel', () => {
+  it('pluralises', () => {
+    expect(boopsLabel(23)).toBe('23 boops');
+    expect(boopsLabel(1)).toBe('1 boop');
+    expect(boopsLabel(0)).toBe('0 boops');
+  });
+});
+
+describe('createTapGuard', () => {
+  it('ignores taps for the first 500 ms', () => {
+    const g = createTapGuard(1000, 500);
+    expect(g.isOpen(1000)).toBe(false);
+    expect(g.isOpen(1499)).toBe(false);
+    expect(g.isOpen(1500)).toBe(true);
+    expect(g.progress(1250)).toBe(0.5);
+    expect(g.progress(5000)).toBe(1);
+  });
+});
+
+describe('resolveSelection', () => {
+  it('defaults to Random on a first visit', () => {
+    expect(resolveSelection(null, roster)).toBe(RANDOM);
+  });
+  it('keeps a dog that still exists', () => {
+    expect(resolveSelection('user:a1', roster)).toBe('user:a1');
+  });
+  it('falls back to Random for a stale id', () => {
+    expect(resolveSelection('user:gone', roster)).toBe(RANDOM);
+  });
+});
+
+describe('player dogs', () => {
+  it('limits adding at the max', () => {
+    expect(canAddDog(roster, 5)).toBe(true);
+    const full = [...roster, ...[2, 3, 4, 5].map((n) => ({ id: `user:${n}`, source: 'device' }))];
+    expect(canAddDog(full, 5)).toBe(false);
+  });
+  it('strips the user: prefix for the store', () => {
+    expect(storeIdFromDogId('user:a1')).toBe('a1');
+  });
+  it('finds Tek, else the first dog', () => {
+    expect(findHost(roster).id).toBe('tek');
+    expect(findHost(roster.slice(1)).id).toBe('snorri');
+    expect(findHost([])).toBeNull();
+  });
+  it('lists chips as Random, dogs, then Add, keeping names as plain strings', () => {
+    const chips = pickerChips(roster);
+    expect(chips.map((c) => c.kind)).toEqual(['random', 'dog', 'dog', 'dog', 'add']);
+    expect(chips[3]).toMatchObject({ id: 'user:a1', label: '<b>Rex</b>', device: true });
+  });
+});
+
+describe('mute storage', () => {
+  it('round-trips', () => {
+    expect(parseMuted(serializeMuted(true))).toBe(true);
+    expect(parseMuted(serializeMuted(false))).toBe(false);
+    expect(parseMuted(null)).toBe(false);
+  });
+});

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+# Raw photos keep their EXIF/GPS data: never commit them
+raw-photos/
+*.heic
+*.HEIC
+*.heif
+*.HEIF
+.DS_Store
+coverage/

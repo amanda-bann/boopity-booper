@@ -1,0 +1,140 @@
+// Every tunable lives here so playtesting can change feel without touching game code.
+
+// Design canvas: 720 x 1280 portrait, scaled with FIT.
+export const GAME_WIDTH = 720;
+export const GAME_HEIGHT = 1280;
+
+// Sprint round
+export const ROUND_SECONDS = 30;
+// Speeds are in screen widths per second (multiplied by GAME_WIDTH at runtime).
+export const START_SPEED = 0.25;
+export const END_SPEED = 0.7; // was 0.9: too frantic at the end in Amanda's playtest (Dec 2)
+export const PHOTO_SWAP_CHANCE = 0.35;
+export const DIRECTION_NUDGE_DEG = 25;
+export const MAX_FRAME_DELTA_MS = 250;
+
+// Layout (game px)
+export const HUD_HEIGHT = 140;
+export const PLAY_INSET = 16;
+// The dog photo is fitted inside this box (game px).
+export const DOG_MAX_W = 380;
+export const DOG_MAX_H = 440;
+export const PHOTO_SWAP_DELAY_MS = 140;
+
+// Hitbox
+export const MIN_HITBOX_PX = 44; // CSS px, diameter
+
+// Boop effects
+export const SQUASH = 0.15;
+export const SQUASH_IN_MS = 60;
+export const SPRING_BACK_MS = 320;
+export const TILT_DEG = 8;
+export const HIT_STOP_MS = 60;
+export const HAPTIC_MS = 15;
+export const BURST_BASE = 6;
+export const BURST_PER_STREAK = 1; // +1 per streak step: 6..10
+export const BURST_REDUCED_MOTION = 3;
+export const STREAK_CAP = 5;
+export const PITCH_VARIATION = 0.08; // +/- 8%
+export const STREAK_PITCH_CENTS = 100;
+export const SNEEZE_CHANCE = 1 / 25;
+export const WORD_POP_MS = 380;
+
+// Screens
+export const RESULTS_TAP_GUARD_MS = 500;
+export const TEK_POPUP_MS = 1600;
+
+// Bring your own dog
+export const MAX_PLAYER_DOGS = 5;
+export const PHOTO_MAX_PX = 720;
+export const PHOTO_QUALITY = 0.8;
+export const NAME_MAX_CHARS = 20;
+export const DEFAULT_DOG_NAME = 'Your dog';
+
+// Audio
+export const MUSIC_MAX_RATE = 1.5;
+// Set to e.g. 'assets/audio/mountain-king.mp3' once the track exists (stretch goal).
+export const MUSIC_SRC = null;
+
+// Storage keys
+export const STORAGE_MUTED = 'boopity.muted';
+export const STORAGE_DOG = 'boopity.dog';
+
+// UI engineer: screen layout (game px). Placeholders until Amanda picks the final layout.
+export const UI_SIDE_MARGIN = 16;
+// Hud mute button (top-right).
+export const UI_MUTE_SIZE = 104;
+export const UI_MUTE_MARGIN = 16;
+// Start screen: logo sits below the mute button row, fitted to the width.
+export const UI_LOGO_TOP = 128;
+export const UI_LOGO_MAX_H = 260;
+export const UI_LOGO_MIN_H = 80; // the logo shrinks (down to this) when the picker needs room
+// When the logo is narrow enough it moves up beside the mute button (compact layout).
+export const UI_LOGO_COMPACT_TOP = 16;
+export const UI_LOGO_COMPACT_MAX_W = 448;
+export const UI_MIN_TAP_CSS = 46; // every hit area is at least this many CSS px (44 + margin)
+export const UI_CHECK_R = 18; // selected-chip check badge radius
+export const UI_ERROR_TOAST_MS = 5000;
+// Tek pop-up box (the photo is fitted inside) and her speech bubble.
+export const UI_TEK_MAX_W = 300;
+export const UI_TEK_MAX_H = 260;
+export const UI_TEK_MIN_H = 140;
+export const UI_BUBBLE_TEXT = 'Wanna play? Let’s go!';
+export const UI_BUBBLE_FONT = 34; // floor: 34 (>= 14 CSS px on an iPhone SE)
+export const UI_BUBBLE_PAD = 18;
+export const UI_BUBBLE_TAIL = 18;
+export const UI_TEK_POP_IN_MS = 320;
+export const UI_TEK_POP_OUT_MS = 180;
+export const UI_TEK_OVERSHOOT = 0.12; // Back.Out peaks about 10% past full size
+export const UI_TEK_MIN_MOVE = 140; // a new spot is at least this far from the last one
+export const UI_AREA_GAP = 16; // space between the Tek area and the logo / picker
+// Dog picker.
+export const UI_CHIP_H = 108; // grows at runtime to UI_MIN_TAP_CSS if the canvas is scaled smaller
+export const UI_CHIP_PAD_X = 28;
+export const UI_CHIP_GAP = 16;
+export const UI_CHIP_FONT = 34; // floor: 34; long names are truncated, never scaled down
+export const UI_PICKER_TITLE = 'Who do you want to boop?';
+export const UI_PICKER_TITLE_FONT = 36; // floor: 36
+export const UI_REMOVE_W = 460;
+export const UI_REMOVE_H = 108;
+export const UI_REMOVE_FONT = 34;
+export const UI_FOOTER_TEXT = 'Your dogs are saved on this device only.';
+export const UI_FOOTER_FONT = 34; // floor: 34
+export const UI_BOTTOM_MARGIN = 24;
+// Results screen.
+export const UI_SCORE_FONT = 128;
+export const UI_RESULTS_BUTTON_W = 440;
+export const UI_RESULTS_BUTTON_H = 110;
+
+// gameplay engineer
+export const SNEEZE_SHAKE_DEG = 10; // peak angle of the sneeze wiggle
+export const SNEEZE_SHAKE_CYCLES = 4; // wiggles in one sneeze
+export const SNEEZE_SHAKE_MS = 360;
+export const SPRING_EASE_PARAMS = [1, 0.3]; // Elastic.Out amplitude, period
+export const PARTICLE_LIFESPAN_MS = 380; // max; every effect ends within 400 ms
+export const PARTICLE_SPEED_MIN = 160;
+export const PARTICLE_SPEED_MAX = 420;
+export const WORD_POOL_SIZE = 6;
+export const WORD_RISE_PX = 80;
+export const WORD_SIZE = 60;
+export const MISS_RING_MS = 220;
+export const MISS_RING_RADIUS = 36;
+export const MIN_AXIS_ANGLE_DEG = 18; // keeps the dog from bouncing flat along one axis
+export const HUD_MUTE_RESERVE = 130; // game px kept free top-right for the Hud mute button
+export const HUD_TEXT_SIZE = 50;
+export const MAX_MOVE_DELTA_MS = 50; // movement only; the round timer uses the real delta (capped by MAX_FRAME_DELTA_MS)
+export const MISS_PUFF_COUNT = 5;
+
+// Photo / BYOD engineer: crop frame, nose marker and background removal
+export const CROP_START_COVER = 0.9; // the crop frame starts at 90% of each side of the photo
+export const CROP_MIN_PX = 64; // smallest crop, in photo px (less if the photo itself is smaller)
+export const NOSE_DEFAULT_R = 0.08; // fraction of the photo width
+export const NOSE_R_MIN = 0.02;
+export const NOSE_R_MAX = 0.3;
+export const BG_REMOVE_TIMEOUT_MS = 60000; // give up waiting (slow network for the ~17 MB of files)
+export const BG_MIN_COVERAGE = 0.03; // below this share of dog pixels we say no dog was found
+// Worst case (no gzip) download for background removal: WASM 14.7 MB + loader 0.3 MB +
+// DeepLab v3 model 2.8 MB. Shown on the button so players on phone data know first.
+export const BG_DOWNLOAD_MB = 18;
+export const MAX_PHOTOS_PER_DOG = 1; // beta: one photo per player dog
+export const PHOTO_MAX_FILE_BYTES = 40 * 1024 * 1024; // bigger picks get the friendly error before decoding

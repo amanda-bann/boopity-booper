@@ -1,0 +1,64 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: read the repo, publish to Pages, and mint the OIDC token deploy-pages needs.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time. A newer push queues behind a running deploy instead of cancelling it,
+# so a half-finished Pages deployment is never interrupted.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      # sharp (dev dependency, used by the tests) installs its prebuilt linux-x64 binary
+      # from package-lock.json; nothing needs compiling.
+      - run: npm ci
+
+      # Fail on high or critical vulnerabilities in what ships to players.
+      - run: npm audit --omit=dev --audit-level=high
+
+      - run: npm test
+
+      - run: npm run build
+
+      # Fails the job if the first load is at or over 3 MB.
+      - run: npm run size
+
+      # The manifest is only for the size check; don't publish it.
+      - run: rm -rf dist/.vite
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

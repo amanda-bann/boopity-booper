@@ -1,0 +1,30 @@
+{
+  "name": "boopity-booper",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Boop real dogs on the nose. A short, silly tap game.",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "photos": "node scripts/photos.mjs",
+    "placeholders": "node scripts/make-placeholders.mjs",
+    "size": "node scripts/check-size.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.2.3",
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.8",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

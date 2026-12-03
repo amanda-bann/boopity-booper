@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src 'self' file:; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Boopity Booper: design options for Amanda</title>
+<style>
+  /* Local OFL fonts only (design/fonts/). Nothing is fetched from the internet. */
+  @font-face { font-family: 'Opt Fredoka'; src: url('fonts/fredoka-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'Opt Baloo 2'; src: url('fonts/baloo-2-latin-800-normal.woff2') format('woff2'); font-weight: 800; }
+  @font-face { font-family: 'Opt Sniglet'; src: url('fonts/sniglet-latin-800-normal.woff2') format('woff2'); font-weight: 800; }
+  @font-face { font-family: 'Opt Titan One'; src: url('fonts/titan-one-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Opt Modak'; src: url('fonts/modak-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Opt Grandstander'; src: url('fonts/grandstander-latin-900-normal.woff2') format('woff2'); font-weight: 900; }
+
+  :root {
+    --lav: #E9E0FB; --lavDeep: #CDBDF2; --plum: #3A2266; --gold: #F4C542; --goldDeep: #D9A21B;
+    --pink: #FF7BB0; --pinkSoft: #FFC4DC; --white: #FFFFFF;
+    --logo-font: 'Opt Fredoka'; --logo-weight: 700; --logo-size: 58px; --logo-lh: 0.95;
+    --bg: none; --bg-size: 80px;
+    --ui-font: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, sans-serif; color: #222; background: #f4f2f7; }
+  header, section { padding: 24px 32px; }
+  header { background: #fff; border-bottom: 1px solid #e3dff0; position: sticky; top: 0; z-index: 10; }
+  h1 { margin: 0 0 6px; font-size: 22px; }
+  h2 { margin: 0 0 4px; font-size: 20px; }
+  .lede { margin: 0 0 16px; color: #555; max-width: 900px; }
+  .note { color: #666; font-size: 13px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 10px; font-size: 14px; }
+  .controls fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 6px; align-items: center; }
+  .controls legend { float: left; margin-right: 6px; font-weight: 600; }
+  .controls label { padding: 3px 9px; border: 1px solid #cfc8e3; border-radius: 99px; cursor: pointer; background: #fff; }
+  .controls input { position: absolute; opacity: 0; pointer-events: none; }
+  .controls input:checked + span { font-weight: 700; }
+  .controls label:has(input:checked) { background: #3A2266; color: #fff; border-color: #3A2266; }
+  .controls input:focus-visible + span { outline: 2px solid #FF7BB0; outline-offset: 3px; }
+
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .opt { width: 360px; }
+  .opt h3 { margin: 0 0 8px; font-size: 17px; }
+  .opt h3 .tag { display: inline-block; min-width: 30px; text-align: center; padding: 2px 8px; margin-right: 6px; border-radius: 8px; background: #3A2266; color: #fff; }
+  .opt p { margin: 8px 0 0; font-size: 13.5px; }
+  .meta { font-size: 12.5px; color: #555; margin-top: 6px; }
+  .meta code { background: #ece8f5; padding: 1px 4px; border-radius: 4px; }
+
+  /* 360 x 640 phone frame = the 720 x 1280 game canvas at half size. 1 frame px = 2 game px. */
+  .phone {
+    width: 360px; height: 640px; position: relative; overflow: hidden; border-radius: 26px;
+    background-color: var(--lav); background-image: var(--bg); background-size: var(--bg-size); background-repeat: repeat;
+    box-shadow: 0 0 0 8px #1d1530, 0 12px 30px rgba(30, 20, 60, .25);
+    font-family: var(--ui-font); color: var(--plum); margin: 8px;
+  }
+
+  /* Logo: plum outer stroke, pink inner stroke, gold gradient fill (same treatment as the placeholder logo). */
+  .logo { display: grid; justify-items: center; text-align: center; font-family: var(--logo-font); font-weight: var(--logo-weight);
+          font-size: var(--logo-size); line-height: var(--logo-lh); letter-spacing: .01em; }
+  .logo > span { grid-area: 1 / 1; white-space: nowrap; }
+  .logo .s1 { color: var(--plum); -webkit-text-stroke: .40em var(--plum); text-shadow: 0 .1em 0 var(--plum); }
+  .logo .s2 { color: var(--pink); -webkit-text-stroke: .19em var(--pink); }
+  .logo .f  { color: transparent; background: linear-gradient(180deg, #FFE68A 0%, var(--gold) 45%, var(--goldDeep) 100%);
+              -webkit-background-clip: text; background-clip: text; }
+
+  /* Shared mock pieces (sizes in frame px; x2 for game px). */
+  .btn { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 14px; font-weight: 700; font-size: 19px;
+         background: var(--gold); color: var(--plum); border: 2px solid var(--plum); box-shadow: 0 3px 0 var(--plum); }
+  .btn.alt { background: var(--white); }
+  .chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 48px; padding: 0 16px; border-radius: 24px;
+          background: var(--white); color: var(--plum); border: 2px solid var(--plum); font-weight: 700; font-size: 16px; }
+  .chip.on { background: var(--pinkSoft); box-shadow: 0 0 0 3px var(--pink); }
+  .mute { position: absolute; top: 10px; right: 10px; width: 50px; height: 50px; border-radius: 50%; background: var(--white);
+          border: 2px solid var(--plum); display: grid; place-items: center; z-index: 3; }
+  .mute svg { width: 26px; height: 26px; }
+  .bubble { position: absolute; background: var(--white); color: var(--plum); border: 2px solid var(--plum); border-radius: 18px;
+            padding: 8px 12px; font-weight: 700; font-size: 15px; line-height: 1.2; }
+  .bubble::after { content: ''; position: absolute; bottom: -10px; left: 26px; width: 16px; height: 16px; background: var(--white);
+                   border-right: 2px solid var(--plum); border-bottom: 2px solid var(--plum); transform: rotate(45deg); }
+  .dog { position: absolute; }
+  .dog svg { width: 100%; height: 100%; display: block; }
+  .zone { position: absolute; border: 2px dashed color-mix(in srgb, var(--plum) 35%, transparent); border-radius: 18px; }
+  .zone-label { position: absolute; font-size: 11px; color: color-mix(in srgb, var(--plum) 70%, transparent); font-family: system-ui, sans-serif; }
+  .measure { position: absolute; font: 10px/1 system-ui, sans-serif; background: #1d1530; color: #fff; padding: 2px 4px; border-radius: 4px; z-index: 5; }
+
+  /* Palette cards */
+  .swatches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 14px; }
+  .sw { border-radius: 12px; padding: 8px 10px; font: 12px/1.3 ui-monospace, Menlo, monospace; border: 1px solid rgba(0,0,0,.08); min-height: 52px; }
+  .sw b { display: block; font: 600 12px/1.3 system-ui, sans-serif; }
+  table.contrast { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  table.contrast td, table.contrast th { padding: 4px 6px; border-bottom: 1px solid #e3dff0; text-align: left; }
+  table.contrast td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pass { color: #0b6b2f; font-weight: 700; }
+  .fail { color: #b00020; font-weight: 700; }
+  .tile-inset { position: absolute; left: 14px; bottom: 14px; background: #fff; padding: 6px; border-radius: 10px; font: 11px system-ui, sans-serif; z-index: 2; }
+  .tile-inset canvas { display: block; outline: 1px dashed #1d1530; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Boopity Booper: design options</h1>
+  <p class="lede">Nothing here is final. Pick one from each section and reply with the labels, for example <b>"font C, palette 2, background B, layout 1"</b>. You can also mix screens, such as "start S2, HUD H1, results R1". Each frame is 360&times;640, which is the 720&times;1280 game canvas at half size, so 1 frame px = 2 game px.</p>
+  <div class="controls" aria-label="Preview the layouts with">
+    <fieldset id="ctl-font"><legend>Preview layouts in font</legend></fieldset>
+    <fieldset id="ctl-pal"><legend>palette</legend></fieldset>
+    <fieldset id="ctl-bg"><legend>background</legend></fieldset>
+  </div>
+</header>
+
+<section id="fonts">
+  <h2>1. Logo fonts (A–F)</h2>
+  <p class="lede">The title logo in each candidate, with the current treatment: gold fill, pink inner outline, plum outer outline. All are under the SIL Open Font License 1.1, which allows use in a game and baking into a logo image. The font files are in <code>design/fonts/</code> with their licences in <code>design/fonts/licenses/</code>. The logo would ship as an image, so the game doesn't need to load the font. The button below each logo shows the font in UI text, in case you want it there too; that part is optional.</p>
+  <div class="row" id="font-row"></div>
+</section>
+
+<section id="palettes">
+  <h2>2. Palettes (1–3)</h2>
+  <p class="lede">Three takes on lavender, gold and pink, with the same colour roles. The contrast table checks every text pair the game uses (from <code>TEXT_PAIRS</code> in <code>src/palette.js</code>). WCAG AA needs at least 4.5:1, and all three palettes pass. Palette 1 is what the game uses today.</p>
+  <div class="row" id="pal-row"></div>
+</section>
+
+<section id="backgrounds">
+  <h2>3. Backgrounds (A–D)</h2>
+  <p class="lede">Each one is drawn in code with simple shapes (circles, triangles and polygons) with Phaser Graphics when the game starts, so there are no image files to download. They use the palette chosen at the top. The small box shows one tile, which repeats. The motifs are kept soft so the dog cut-outs stay the star. Option A is a cleaned-up version of the current placeholder dots.</p>
+  <div class="row" id="bg-row"></div>
+</section>
+
+<section id="layouts">
+  <h2>4. Layouts (1 and 2)</h2>
+  <p class="lede">Layout 1 is a calm, classic arrangement. Layout 2 is a bit more "game-y", with more room for the dog. Each screen has its own label (S = Start, H = Sprint HUD, R = Results), so you can mix them. The labelled measurements are in game px: every button is at least 96 game px tall, which is about 44 CSS px on a phone. The grey dog outline stands in for the Tek cut-out. Use the controls at the top to see these mocks with any font, palette and background.</p>
+  <div class="row" id="layout-row"></div>
+</section>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="dog" viewBox="0 0 200 220">
+    <path d="M38 20 L78 70 L30 92 Z M162 20 L122 70 L170 92 Z" fill="#8b8798"/>
+    <ellipse cx="100" cy="115" rx="72" ry="78" fill="#a8a4b6"/>
+    <ellipse cx="100" cy="150" rx="44" ry="40" fill="#e9e7ef"/>
+    <circle cx="74" cy="104" r="8" fill="#2b2533"/><circle cx="126" cy="104" r="8" fill="#2b2533"/>
+    <ellipse cx="100" cy="138" rx="14" ry="10" fill="#2b2533"/>
+    <text x="100" y="212" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#5a5566">Tek cut-out</text>
+  </symbol>
+  <symbol id="speaker" viewBox="0 0 24 24">
+    <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
+    <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<script>
+// BEGIN GENERATED from src/palette.js and src/art/background.js by design/build-options.mjs. Do not edit by hand.
+// Lavender / gold / pink. Text colours are checked for WCAG AA in tests/palette.test.js.
+// PALETTE is what the game uses today. It is palette option 1 below and stays as-is
+// until Amanda (design lead) picks from design/options.html.
+const PALETTE = {
+  lavender: '#E9E0FB',
+  lavenderDeep: '#CDBDF2',
+  plum: '#3A2266', // main text
+  gold: '#F4C542',
+  goldDeep: '#D9A21B',
+  pink: '#FF7BB0',
+  pinkSoft: '#FFC4DC',
+  white: '#FFFFFF',
+};
+
+const hex = (c) => parseInt(c.slice(1), 16);
+
+/** The UI's text / background pairs for any palette with the PALETTE keys. */
+const textPairsFor = (p) => [
+  { name: 'HUD and body text on lavender', fg: p.plum, bg: p.lavender },
+  { name: 'Button label on gold', fg: p.plum, bg: p.gold },
+  { name: 'Chip label on white', fg: p.plum, bg: p.white },
+  { name: 'Selected chip label on pink-soft', fg: p.plum, bg: p.pinkSoft },
+  { name: 'Speech bubble text on white', fg: p.plum, bg: p.white },
+];
+
+// Text / background pairs used in the UI.
+const TEXT_PAIRS = textPairsFor(PALETTE);
+
+// CANDIDATES for Amanda to choose from (previewed in design/options.html).
+// Same keys as PALETTE. Not used by the game until one is chosen.
+const PALETTE_OPTIONS = {
+  1: { label: 'Lilac Classic (current)', ...PALETTE },
+  2: {
+    label: 'Sorbet (lighter, airier)',
+    lavender: '#F1EAFF',
+    lavenderDeep: '#D9C8FA',
+    plum: '#40205E',
+    gold: '#FFD25C',
+    goldDeep: '#E8AE1E',
+    pink: '#FF8FBE',
+    pinkSoft: '#FFD3E5',
+    white: '#FFFFFF',
+  },
+  3: {
+    label: 'Twilight Candy (deeper, punchier)',
+    lavender: '#DCCFF7',
+    lavenderDeep: '#B8A1EC',
+    plum: '#2A1250',
+    gold: '#FFBF2E',
+    goldDeep: '#E39A00',
+    pink: '#FF5C9D',
+    pinkSoft: '#FFB3D1',
+    white: '#FFFFFF',
+  },
+};
+
+const FONT = '"Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif';
+
+// ---- Helpers (pure; only use Graphics methods: fillStyle, fillRect, fillCircle,
+// fillTriangle, fillPoints). design/options.html mirrors this section. ----
+
+/** Blend colour b over a by t (0..1). Returns a 0xRRGGBB number. */
+function mix(a, b, t) {
+  const x = hex(a);
+  const y = hex(b);
+  const ch = (sh) => Math.round(((x >> sh) & 255) * (1 - t) + ((y >> sh) & 255) * t);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+}
+
+const rot = (cx, cy, dx, dy, a) => ({
+  x: cx + dx * Math.cos(a) - dy * Math.sin(a),
+  y: cy + dx * Math.sin(a) + dy * Math.cos(a),
+});
+
+const ellipsePts = (cx, cy, rx, ry, a, n = 24) =>
+  Array.from({ length: n }, (_, i) => {
+    const t = (i / n) * Math.PI * 2;
+    return rot(cx, cy, Math.cos(t) * rx, Math.sin(t) * ry, a);
+  });
+
+function paw(g, cx, cy, size, a) {
+  const pad = rot(cx, cy, 0, size * 0.28, a);
+  g.fillPoints(ellipsePts(pad.x, pad.y, size * 0.42, size * 0.34, a), true);
+  for (const [dx, dy, r] of [[-0.46, -0.16, 0.15], [-0.17, -0.44, 0.16], [0.17, -0.44, 0.16], [0.46, -0.16, 0.15]]) {
+    const p = rot(cx, cy, dx * size, dy * size, a);
+    g.fillCircle(p.x, p.y, r * size);
+  }
+}
+
+function heart(g, cx, cy, r) {
+  g.fillCircle(cx - r * 0.5, cy - r * 0.25, r * 0.56);
+  g.fillCircle(cx + r * 0.5, cy - r * 0.25, r * 0.56);
+  g.fillTriangle(cx - r * 1.04, cy - r * 0.05, cx + r * 1.04, cy - r * 0.05, cx, cy + r);
+}
+
+function bone(g, cx, cy, len, th, a) {
+  const h = len / 2;
+  g.fillPoints([rot(cx, cy, -h, -th / 2, a), rot(cx, cy, h, -th / 2, a), rot(cx, cy, h, th / 2, a), rot(cx, cy, -h, th / 2, a)], true);
+  for (const [dx, dy] of [[-h, -th * 0.55], [-h, th * 0.55], [h, -th * 0.55], [h, th * 0.55]]) {
+    const p = rot(cx, cy, dx, dy, a);
+    g.fillCircle(p.x, p.y, th * 0.62);
+  }
+}
+
+/** Draw a motif at (x, y) and again wherever it would wrap round the tile edge. */
+function wrapped(s, x, y, reach, drawAt) {
+  for (const ox of [-s, 0, s]) {
+    for (const oy of [-s, 0, s]) {
+      const px = x + ox;
+      const py = y + oy;
+      if (px + reach >= 0 && px - reach <= s && py + reach >= 0 && py - reach <= s) drawAt(px, py);
+    }
+  }
+}
+
+/**
+ * Background candidates. Each has a tile size and a pure draw(g, palette) that only
+ * calls Graphics-style methods, so it can be checked outside Phaser.
+ */
+const BACKGROUND_OPTIONS = {
+  A: {
+    label: 'Soft dots',
+    size: 160,
+    draw(g, p) {
+      const s = 160;
+      g.fillStyle(hex(p.lavender), 1).fillRect(0, 0, s, s);
+      g.fillStyle(mix(p.lavender, p.lavenderDeep, 0.6), 1);
+      wrapped(s, 0, 0, 14, (x, y) => g.fillCircle(x, y, 14));
+      g.fillCircle(80, 80, 14);
+      g.fillStyle(mix(p.lavender, p.pinkSoft, 0.8), 1);
+      g.fillCircle(80, 0, 7).fillCircle(80, 160, 7).fillCircle(0, 80, 7).fillCircle(160, 80, 7);
+      g.fillStyle(mix(p.lavender, p.gold, 0.55), 1);
+      g.fillCircle(40, 40, 3.5).fillCircle(120, 120, 3.5);
+    },
+  },
+  B: {
+    label: 'Paw prints',
+    size: 200,
+    draw(g, p) {
+      const s = 200;
+      g.fillStyle(hex(p.lavender), 1).fillRect(0, 0, s, s);
+      g.fillStyle(mix(p.lavender, p.lavenderDeep, 0.7), 1);
+      paw(g, 52, 58, 46, -0.35);
+      paw(g, 150, 152, 46, 0.3);
+      g.fillStyle(mix(p.lavender, p.pinkSoft, 0.75), 1);
+      g.fillCircle(150, 50, 5).fillCircle(48, 150, 5);
+    },
+  },
+  C: {
+    label: 'Bones and hearts',
+    size: 180,
+    draw(g, p) {
+      const s = 180;
+      g.fillStyle(hex(p.lavender), 1).fillRect(0, 0, s, s);
+      g.fillStyle(mix(p.lavender, p.white, 0.75), 1);
+      bone(g, 45, 45, 50, 13, -0.55);
+      bone(g, 135, 135, 50, 13, 0.55);
+      g.fillStyle(mix(p.lavender, p.pinkSoft, 0.9), 1);
+      heart(g, 135, 45, 17);
+      heart(g, 45, 135, 17);
+    },
+  },
+  D: {
+    label: 'Candy stripes',
+    size: 120,
+    draw(g, p) {
+      const s = 120;
+      const period = 40;
+      g.fillStyle(hex(p.lavender), 1).fillRect(0, 0, s, s);
+      const band = (offset, w, color) => {
+        g.fillStyle(color, 1);
+        for (let c = offset - s; c < 2 * s; c += period) {
+          g.fillPoints([{ x: c, y: 0 }, { x: c + w, y: 0 }, { x: c + w - s, y: s }, { x: c - s, y: s }], true);
+        }
+      };
+      band(0, 18, mix(p.lavender, p.lavenderDeep, 0.5));
+      band(27, 4, mix(p.lavender, p.pinkSoft, 0.7));
+    },
+  },
+};
+
+
+// END GENERATED
+</script>
+<script>
+'use strict';
+// No innerHTML anywhere: every element is built with DOM calls.
+
+const FONTS = {
+  A: { name: 'Fredoka', family: 'Opt Fredoka', weight: 700, size: 70, lh: 0.95, pkg: '@fontsource/fredoka', file: 'fredoka-latin-700-normal.woff2',
+       why: 'Soft, round and very readable. The safest choice, and close to the current placeholder.' },
+  B: { name: 'Baloo 2', family: 'Opt Baloo 2', weight: 800, size: 72, lh: 0.82, pkg: '@fontsource/baloo-2', file: 'baloo-2-latin-800-normal.woff2',
+       why: 'Chunky and friendly, with plump curves. It feels warm and bouncy without being silly.' },
+  C: { name: 'Sniglet', family: 'Opt Sniglet', weight: 800, size: 66, lh: 0.95, pkg: '@fontsource/sniglet', file: 'sniglet-latin-800-normal.woff2',
+       why: 'Very bubbly with rounded, slightly wobbly letters. The most "cute" of the readable ones.' },
+  D: { name: 'Titan One', family: 'Opt Titan One', weight: 400, size: 62, lh: 1.0, pkg: '@fontsource/titan-one', file: 'titan-one-latin-400-normal.woff2',
+       why: 'Heavy, cartoonish weight that reads well even when small (good for a store icon).' },
+  E: { name: 'Modak', family: 'Opt Modak', weight: 400, size: 84, lh: 0.72, pkg: '@fontsource/modak', file: 'modak-latin-400-normal.woff2',
+       why: 'The most inflated, balloon-like letters. Very playful, but the least readable when small.' },
+  F: { name: 'Grandstander', family: 'Opt Grandstander', weight: 900, size: 64, lh: 1.0, pkg: '@fontsource/grandstander', file: 'grandstander-latin-900-normal.woff2',
+       why: 'Hand-drawn and lively, with a bit of a kids\u2019-book bounce. It has the most personality.' },
+};
+const FONT_VERSION = '5.3.0';
+
+const PAL_WHY = {
+  1: 'The current colours. Balanced, gentle lavender, with gold that reads as warm yellow.',
+  2: 'Lighter and airier, like sorbet. Softer on the eyes, and the pink and gold feel pastel.',
+  3: 'Deeper lavender and stronger pink and gold. More saturated, so the colours pop on a phone in daylight.',
+};
+const BG_WHY = {
+  A: 'A half-drop polka with small pink dots and a hint of gold. It is calm, suits any dog photo, and never competes with the nose.',
+  B: 'Scattered, slightly turned paw prints. On-theme and charming: paws say "dog game" at a glance.',
+  C: 'Alternating white bones and pink hearts. The most playful option, and it brings in the pink accent.',
+  D: 'Diagonal lavender stripes with a thin pink pinstripe. Graphic and energetic, and the slant suggests speed, but it is the busiest of the four behind a moving dog.',
+};
+
+// ---- helpers ----
+const el = (tag, props = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'style') Object.assign(n.style, v);
+    else if (k === 'vars') for (const [vk, vv] of Object.entries(v)) n.style.setProperty(vk, vv);
+    else if (k === 'class') n.className = v;
+    else n.setAttribute(k, v);
+  }
+  for (const c of kids) if (c != null) n.append(c);
+  return n;
+};
+const svgUse = (id, w, h) => {
+  const ns = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(ns, 'svg');
+  if (w) { s.setAttribute('width', w); s.setAttribute('height', h); }
+  s.setAttribute('aria-hidden', 'true');
+  const u = document.createElementNS(ns, 'use');
+  u.setAttribute('href', '#' + id);
+  s.append(u);
+  return s;
+};
+
+// WCAG contrast, the same formula as tests/palette.test.js.
+const lin = (c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+const lum = (h) => { const n = parseInt(h.slice(1), 16); return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255); };
+const contrast = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+
+// A tiny stand-in for Phaser Graphics on a 2D canvas, so the generated pattern code runs unchanged.
+function canvasGraphics(ctx) {
+  const css = (n) => '#' + n.toString(16).padStart(6, '0');
+  const g = {
+    fillStyle(c, a = 1) { ctx.fillStyle = css(c); ctx.globalAlpha = a; return g; },
+    fillRect(x, y, w, h) { ctx.fillRect(x, y, w, h); return g; },
+    fillCircle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); return g; },
+    fillTriangle(x1, y1, x2, y2, x3, y3) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.closePath(); ctx.fill(); return g; },
+    fillPoints(pts) { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); ctx.fill(); return g; },
+  };
+  return g;
+}
+const tileCache = new Map();
+function tileCanvas(id, pal) {
+  const opt = BACKGROUND_OPTIONS[id];
+  const c = document.createElement('canvas');
+  c.width = c.height = opt.size;
+  opt.draw(canvasGraphics(c.getContext('2d')), pal);
+  return c;
+}
+function tileUrl(id, palId) {
+  const k = id + palId;
+  if (!tileCache.has(k)) tileCache.set(k, tileCanvas(id, PALETTE_OPTIONS[palId]).toDataURL());
+  return tileCache.get(k);
+}
+// Frames are half size, so the tile is shown at half size too (1 frame px = 2 game px).
+const bgVars = (id, palId) => ({ '--bg': `url("${tileUrl(id, palId)}")`, '--bg-size': BACKGROUND_OPTIONS[id].size / 2 + 'px' });
+const palVars = (p) => ({ '--lav': p.lavender, '--lavDeep': p.lavenderDeep, '--plum': p.plum, '--gold': p.gold, '--goldDeep': p.goldDeep,
+                          '--pink': p.pink, '--pinkSoft': p.pinkSoft, '--white': p.white });
+const fontVars = (f) => ({ '--logo-font': `'${f.family}'`, '--logo-weight': f.weight, '--logo-size': f.size + 'px', '--logo-lh': f.lh });
+
+function logo(scale = 1) {
+  const wrap = el('div', { class: 'logo' });
+  if (scale !== 1) wrap.style.fontSize = `calc(var(--logo-size) * ${scale})`;
+  for (const cls of ['s1', 's2', 'f']) wrap.append(el('span', { class: cls, 'aria-hidden': cls === 'f' ? 'false' : 'true' }, 'Boopity', el('br'), 'Booper'));
+  return wrap;
+}
+const mute = () => el('div', { class: 'mute', title: 'Mute (top-right)' }, svgUse('speaker'));
+const dog = (x, y, w, h) => el('div', { class: 'dog', style: { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' } }, svgUse('dog'));
+const abs = (x, y, w, h, extra = {}) => ({ position: 'absolute', left: x + 'px', top: y + 'px', ...(w == null ? {} : { width: w + 'px' }), ...(h == null ? {} : { height: h + 'px' }), ...extra });
+const measure = (x, y, text) => el('div', { class: 'measure', style: { left: x + 'px', top: y + 'px' } }, text);
+function option(tag, title, frame, ...below) {
+  return el('div', { class: 'opt' }, el('h3', {}, el('span', { class: 'tag' }, tag), title), frame, ...below);
+}
+
+// ---- 1. Fonts ----
+const fontRow = document.getElementById('font-row');
+for (const [id, f] of Object.entries(FONTS)) {
+  const frame = el('div', { class: 'phone', vars: { ...fontVars(f), ...bgVars('A', 1) } },
+    el('div', { style: abs(0, 70, 360) }, logo()),
+    el('div', { style: abs(30, 330, 300, null, { textAlign: 'center', fontFamily: `'${f.family}'`, fontWeight: f.weight, fontSize: '22px', lineHeight: '1.25' }) },
+      'Wanna play? Let’s go!', el('br'), '23 boops', el('br'),
+      el('span', { style: { fontSize: '16px' } }, 'ABCDEFGHIJKLM nopqrstuvwxyz 0123456789')),
+    el('div', { class: 'btn', style: abs(60, 520, 240, 50, { fontFamily: `'${f.family}'`, fontWeight: f.weight, fontSize: '22px' }) }, 'Play again'),
+  );
+  fontRow.append(option(id, f.name, frame,
+    el('p', {}, f.why),
+    el('div', { class: 'meta' }, 'Licence: SIL Open Font License 1.1 (OFL-1.1). Source: ', el('code', {}, `${f.pkg}@${FONT_VERSION}`),
+      ', file ', el('code', {}, f.file), '. Weight used: ' + f.weight + '.')));
+}
+
+// ---- 2. Palettes ----
+const palRow = document.getElementById('pal-row');
+const ROLE = { lavender: 'Background', lavenderDeep: 'Background motifs', plum: 'Text and outlines', gold: 'Buttons and logo fill',
+               goldDeep: 'Logo shading', pink: 'Accent and logo outline', pinkSoft: 'Selected chip', white: 'Chips and bubbles' };
+for (const [id, p] of Object.entries(PALETTE_OPTIONS)) {
+  const sw = el('div', { class: 'swatches' });
+  for (const k of Object.keys(ROLE)) {
+    const dark = lum(p[k]) < 0.2;
+    sw.append(el('div', { class: 'sw', style: { background: p[k], color: dark ? '#fff' : '#222' } }, el('b', {}, `${k}`), `${p[k]}  ${ROLE[k]}`));
+  }
+  const frame = el('div', { class: 'phone', vars: { ...palVars(p), '--bg': 'none' } },
+    el('div', { style: abs(0, 0, 360) }, sw),
+    el('div', { style: abs(0, 372, 360) }, logo(0.62)),
+    el('div', { style: abs(24, 496, 312, null, { display: 'flex', gap: '8px' }) },
+      el('div', { class: 'chip on' }, 'Random'), el('div', { class: 'chip' }, 'Tek')),
+    el('div', { class: 'btn', style: abs(24, 568, 312, 50) }, 'Play again'),
+  );
+  const tbody = el('tbody');
+  for (const pair of textPairsFor(p)) {
+    const r = contrast(pair.fg, pair.bg);
+    tbody.append(el('tr', {}, el('td', {}, pair.name), el('td', { class: 'n' }, r.toFixed(2) + ':1'),
+      el('td', { class: r >= 4.5 ? 'pass' : 'fail' }, r >= 4.5 ? 'Pass' : 'FAIL')));
+  }
+  palRow.append(option(id, p.label, frame, el('p', {}, PAL_WHY[id]),
+    el('table', { class: 'contrast' }, el('thead', {}, el('tr', {}, el('th', {}, 'Text pair'), el('th', {}, 'Ratio'), el('th', {}, 'AA'))), tbody)));
+}
+
+// ---- 3. Backgrounds ----
+const bgRow = document.getElementById('bg-row');
+const bgFrames = [];
+for (const id of Object.keys(BACKGROUND_OPTIONS)) {
+  const inset = el('div', { class: 'tile-inset' }, 'One tile (' + BACKGROUND_OPTIONS[id].size + ' game px)');
+  const frame = el('div', { class: 'phone' }, inset);
+  bgFrames.push({ id, frame, inset });
+  bgRow.append(option(id, BACKGROUND_OPTIONS[id].label, frame, el('p', {}, BG_WHY[id]),
+    el('div', { class: 'meta' }, 'Generated at runtime by ', el('code', {}, `makeBackground${id}(scene)`), ' in src/art/background.js.')));
+}
+
+// ---- 4. Layouts ----
+const layoutRow = document.getElementById('layout-row');
+const screens = [];
+const add = (tag, title, frame, why) => { screens.push(frame); layoutRow.append(option(tag, title, frame, el('p', {}, why))); };
+
+// S1: classic stack
+add('S1', 'Start, layout 1: classic stack', el('div', { class: 'phone' },
+  mute(),
+  el('div', { style: abs(0, 30, 360) }, logo(0.75)),
+  el('div', { class: 'zone', style: abs(16, 170, 328, 270) }), el('div', { class: 'zone-label', style: abs(24, 174) }, 'Tek pop-up area (never over the logo)'),
+  dog(170, 250, 140, 170),
+  el('div', { class: 'bubble', style: abs(40, 200) }, 'Wanna play?', el('br'), 'Let’s go!'),
+  el('div', { style: abs(16, 456, 328, null, { fontWeight: 700, fontSize: '16px' }) }, 'Pick your dog'),
+  el('div', { style: abs(16, 482, 328, null, { display: 'flex', gap: '8px' }) },
+    el('div', { class: 'chip on' }, '✨ Random'), el('div', { class: 'chip' }, 'Tek'), el('div', { class: 'chip' }, 'Snorri')),
+  el('div', { class: 'btn alt', style: abs(16, 552, 328, 50) }, '+ Add your dog'),
+  measure(300, 540, '100 px'), measure(280, 462, 'chips 96 px'),
+), 'Logo, then Tek popping up, then a row of name chips and a full-width "Add your dog" button. It is simple and reads top to bottom.');
+
+// S2: bottom tray with round avatars
+const avatar = (x, label, opts = {}) => [
+  el('div', { style: abs(x, 492, 64, 64, { borderRadius: '50%', border: opts.dashed ? '2px dashed var(--plum)' : '2px solid var(--plum)',
+    background: opts.on ? 'var(--pinkSoft)' : 'var(--lav)', boxShadow: opts.on ? '0 0 0 4px var(--pink)' : 'none',
+    display: 'grid', placeItems: 'center', fontSize: '26px', fontWeight: 700, overflow: 'hidden' }) },
+    opts.icon || svgUse('dog', 56, 60)),
+  el('div', { style: abs(x - 8, 562, 80, null, { textAlign: 'center', fontSize: '13px', fontWeight: 700 }) }, label),
+];
+add('S2', 'Start, layout 2: dog tray', el('div', { class: 'phone' },
+  mute(),
+  el('div', { style: abs(0, 26, 360) }, logo(0.68)),
+  el('div', { class: 'zone', style: abs(16, 150, 328, 290) }), el('div', { class: 'zone-label', style: abs(24, 154) }, 'Tek pop-up area (bigger)'),
+  dog(60, 230, 160, 196),
+  el('div', { class: 'bubble', style: abs(170, 196) }, 'Wanna play?', el('br'), 'Let’s go!'),
+  el('div', { style: abs(0, 452, 360, 188, { background: 'var(--white)', borderTop: '2px solid var(--plum)', borderRadius: '26px 26px 0 0' }) }),
+  el('div', { style: abs(20, 462, 320, null, { fontWeight: 700, fontSize: '15px' }) }, 'Who are we booping?'),
+  ...avatar(20, 'Random', { on: true, icon: '\u{1F3B2}' }), ...avatar(104, 'Tek'), ...avatar(188, 'Snorri'), ...avatar(272, 'Add your dog', { dashed: true, icon: '+' }),
+  el('div', { style: abs(20, 600, 320, null, { fontSize: '12px', textAlign: 'center' }) }, 'Your dogs stay on this phone'),
+  measure(2, 530, '128 px'),
+), 'A white tray at the bottom with round photo avatars, which shows player dogs’ faces and gives Tek more room. "Add your dog" is always the last circle. With 5 player dogs the row scrolls sideways.');
+
+// H1: top bar
+add('H1', 'Sprint HUD, layout 1: top bar', el('div', { class: 'phone' },
+  el('div', { style: abs(0, 0, 360, 70, { background: 'color-mix(in srgb, var(--white) 85%, transparent)', borderBottom: '2px solid var(--plum)' }) }),
+  el('div', { style: abs(14, 12, 104, 46, { borderRadius: '23px', background: 'var(--gold)', border: '2px solid var(--plum)',
+    display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: '24px' }) }, '⏱ 23'),
+  el('div', { style: abs(126, 10, 160, 50, { display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: '28px' }) }, '12 boops'),
+  mute(),
+  dog(110, 260, 150, 184),
+  measure(290, 74, 'HUD 140 px'),
+), 'A solid strip across the top: timer on the left, score in the middle, mute on the right. It is very clear and matches HUD_HEIGHT = 140 in config.js.');
+
+// H2: floating corners
+const ring = el('div', { style: abs(12, 10, 60, 60, { borderRadius: '50%', border: '2px solid var(--plum)',
+  background: 'conic-gradient(var(--gold) 0 77%, var(--white) 77% 100%)', display: 'grid', placeItems: 'center' }) },
+  el('div', { style: { width: '42px', height: '42px', borderRadius: '50%', background: 'var(--white)', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: '20px' } }, '23'));
+add('H2', 'Sprint HUD, layout 2: floating corners', el('div', { class: 'phone' },
+  ring,
+  el('div', { style: abs(110, 12, 140, 54, { borderRadius: '27px', background: 'var(--pinkSoft)', border: '2px solid var(--plum)',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontWeight: 800 }) },
+    el('span', { style: { fontSize: '30px' } }, '12'), el('span', { style: { fontSize: '15px' } }, 'boops')),
+  mute(),
+  dog(120, 250, 150, 184),
+  measure(12, 74, 'timer ring 120 px'),
+), 'No bar, just three floating pieces: a ring timer that drains, a score pill and mute. There is more open space for the dog, and the ring shows time left at a glance.');
+
+// R1: centred stack
+add('R1', 'Results, layout 1: big number', el('div', { class: 'phone' },
+  mute(),
+  el('div', { style: abs(0, 60, 360, null, { textAlign: 'center', fontWeight: 800, fontSize: '22px' }) }, 'Time’s up!'),
+  el('div', { style: abs(0, 96, 360, null, { textAlign: 'center', fontWeight: 900, fontSize: '64px', lineHeight: 1 }) }, '23 boops'),
+  el('div', { style: abs(0, 170, 360, null, { textAlign: 'center', fontWeight: 700, fontSize: '20px' }) }, 'with Tek'),
+  dog(105, 210, 150, 184),
+  el('div', { class: 'btn', style: abs(40, 450, 280, 56) }, 'Play again'),
+  el('div', { class: 'btn alt', style: abs(40, 526, 280, 50) }, 'Home'),
+  measure(250, 440, '112 px'), measure(250, 518, '100 px'),
+), 'The score as large as possible, then the dog, then "Play again" (gold, main action) above "Home" (white). The buttons are stacked for easy thumb reach.');
+
+// R2: card
+add('R2', 'Results, layout 2: score card', el('div', { class: 'phone' },
+  mute(),
+  el('div', { style: abs(24, 80, 312, 330, { background: 'var(--white)', border: '2px solid var(--plum)', borderRadius: '24px', boxShadow: '0 5px 0 var(--plum)' }) }),
+  el('div', { style: abs(125, 100, 110, 110, { borderRadius: '50%', background: 'var(--pinkSoft)', border: '2px solid var(--plum)', overflow: 'hidden' }) },
+    svgUse('dog', 106, 118)),
+  el('div', { style: abs(24, 222, 312, null, { textAlign: 'center', fontWeight: 700, fontSize: '20px' }) }, 'Tek got'),
+  el('div', { style: abs(24, 250, 312, null, { textAlign: 'center', fontWeight: 900, fontSize: '96px', lineHeight: 1, color: 'var(--plum)',
+    textShadow: '0 4px 0 var(--gold)' }) }, '23'),
+  el('div', { style: abs(24, 352, 312, null, { textAlign: 'center', fontWeight: 800, fontSize: '30px' }) }, 'boops'),
+  el('div', { class: 'btn', style: abs(24, 446, 150, 56) }, 'Play again'),
+  el('div', { class: 'btn alt', style: abs(186, 446, 150, 56) }, 'Home'),
+  measure(24, 508, '112 px each'),
+), 'A score card in the middle with the dog in a circle, and the buttons side by side underneath. It looks like something you’d screenshot and share later.');
+
+// ---- Global preview controls ----
+const state = { font: 'A', pal: '1', bg: 'A' };
+function radios(fsId, name, keys, labelFn) {
+  const fs = document.getElementById(fsId);
+  for (const k of keys) {
+    const input = el('input', { type: 'radio', name, value: k });
+    if (state[name] === k) input.checked = true;
+    input.addEventListener('change', () => { state[name] = k; apply(); });
+    fs.append(el('label', { title: labelFn(k) }, input, el('span', {}, k)));
+  }
+}
+radios('ctl-font', 'font', Object.keys(FONTS), (k) => FONTS[k].name);
+radios('ctl-pal', 'pal', Object.keys(PALETTE_OPTIONS), (k) => PALETTE_OPTIONS[k].label);
+radios('ctl-bg', 'bg', Object.keys(BACKGROUND_OPTIONS), (k) => BACKGROUND_OPTIONS[k].label);
+
+function setVars(node, vars) { for (const [k, v] of Object.entries(vars)) node.style.setProperty(k, v); }
+function apply() {
+  const p = PALETTE_OPTIONS[state.pal];
+  setVars(document.documentElement, { ...palVars(p), ...fontVars(FONTS[state.font]) });
+  for (const s of screens) setVars(s, bgVars(state.bg, state.pal));
+  for (const { id, frame, inset } of bgFrames) {
+    setVars(frame, bgVars(id, state.pal));
+    inset.querySelector('canvas')?.remove();
+    const c = tileCanvas(id, p);
+    c.style.width = c.style.height = BACKGROUND_OPTIONS[id].size / 2 + 'px';
+    inset.append(c);
+  }
+}
+apply();
+</script>
+</body>
+</html>

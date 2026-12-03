@@ -1,0 +1,389 @@
+import Phaser from 'phaser';
+import {
+  GAME_WIDTH,
+  GAME_HEIGHT,
+  TEK_POPUP_MS,
+  MAX_PLAYER_DOGS,
+  STORAGE_DOG,
+  UI_SIDE_MARGIN,
+  UI_LOGO_TOP,
+  UI_LOGO_MAX_H,
+  UI_LOGO_MIN_H,
+  UI_LOGO_COMPACT_TOP,
+  UI_LOGO_COMPACT_MAX_W,
+  UI_MIN_TAP_CSS,
+  UI_CHECK_R,
+  UI_ERROR_TOAST_MS,
+  UI_REMOVE_FONT,
+  UI_MUTE_SIZE,
+  UI_MUTE_MARGIN,
+  UI_TEK_MAX_W,
+  UI_TEK_MAX_H,
+  UI_TEK_MIN_H,
+  UI_BUBBLE_TEXT,
+  UI_BUBBLE_FONT,
+  UI_BUBBLE_PAD,
+  UI_BUBBLE_TAIL,
+  UI_TEK_POP_IN_MS,
+  UI_TEK_POP_OUT_MS,
+  UI_TEK_MIN_MOVE,
+  UI_TEK_OVERSHOOT,
+  UI_AREA_GAP,
+  UI_CHIP_H,
+  UI_CHIP_PAD_X,
+  UI_CHIP_GAP,
+  UI_CHIP_FONT,
+  UI_PICKER_TITLE,
+  UI_PICKER_TITLE_FONT,
+  UI_REMOVE_W,
+  UI_REMOVE_H,
+  UI_FOOTER_TEXT,
+  UI_FOOTER_FONT,
+  UI_BOTTOM_MARGIN,
+} from '../config.js';
+import { PALETTE, hex } from '../palette.js';
+import { addBackground, addButton, textStyle, toast, storage, prefersReducedMotion, cssToGame } from '../ui.js';
+import { RANDOM } from '../data/roster.js';
+import { dogStore, refreshRoster } from '../byod/runtime.js';
+import { openPhotoPicker } from '../byod/addDog.js';
+import {
+  pickSpot,
+  wrapRows,
+  fitScale,
+  rectsOverlap,
+  rectInside,
+  minTapGamePx,
+  truncateToWidth,
+  logoLayout,
+} from '../logic/ui-layout.js';
+import {
+  resolveSelection,
+  canAddDog,
+  storeIdFromDogId,
+  findHost,
+  pickerChips,
+} from '../logic/ui-screens.js';
+
+const CONTENT_W = GAME_WIDTH - UI_SIDE_MARGIN * 2;
+
+// Start: logo, Tek popping up to invite play (tap her to start), and the dog picker.
+// Data (optional): { toast, select }.
+export class Start extends Phaser.Scene {
+  constructor() {
+    super('Start');
+  }
+
+  create(data = {}) {
+    this.reduced = prefersReducedMotion();
+    this.busy = false;
+    this.pickerObjects = [];
+    this.tek = null;
+    this.tekActive = false;
+    this.lastSpot = null;
+    this.popTimer = null;
+
+    addBackground(this);
+    this.roster = this.registry.get('roster') || [];
+
+    this.selection = resolveSelection(storage.get(STORAGE_DOG), this.roster);
+    if (data.select && this.roster.some((d) => d.id === data.select)) this.selection = data.select;
+    storage.set(STORAGE_DOG, this.selection);
+
+    this.buildLogo();
+    this.buildPicker();
+    this.startTek();
+
+    if (data.toast) toast(this, String(data.toast));
+    this.scene.bringToTop('Hud');
+  }
+
+  // ---- Logo -------------------------------------------------------------
+
+  buildLogo() {
+    this.logo = this.textures.exists('logo')
+      ? this.add.image(GAME_WIDTH / 2, UI_LOGO_TOP, 'logo').setOrigin(0.5, 0)
+      : this.add.text(GAME_WIDTH / 2, UI_LOGO_TOP, 'Boopity Booper', textStyle(72)).setOrigin(0.5, 0);
+  }
+
+  /** Room Tek and her bubble need at their smallest. */
+  minTekArea() {
+    const bh = (this.bubbleText ? this.bubbleText.height : UI_BUBBLE_FONT * 1.3) + UI_BUBBLE_PAD * 2;
+    return bh + UI_BUBBLE_TAIL + UI_TEK_MIN_H + UI_AREA_GAP * 2;
+  }
+
+  /** Fit the whole logo; it shrinks (and moves up beside the mute button) only if the picker needs the room. */
+  fitLogo() {
+    const l = logoLayout({
+      bottomLimit: this.pickerRect.y - this.minTekArea(),
+      aspect: this.logo.width / this.logo.height,
+      top: UI_LOGO_TOP,
+      maxH: UI_LOGO_MAX_H,
+      minH: UI_LOGO_MIN_H,
+      compactTop: UI_LOGO_COMPACT_TOP,
+      compactMaxW: UI_LOGO_COMPACT_MAX_W,
+      contentW: CONTENT_W,
+    });
+    this.logo.setY(l.top).setScale(fitScale(this.logo.width, this.logo.height, l.maxW, l.maxH));
+    // Everything from the top of the screen to the logo's bottom (the mute button lives here too).
+    this.logoRect = { x: 0, y: 0, w: GAME_WIDTH, h: Math.max(l.top + this.logo.displayHeight, UI_MUTE_MARGIN + UI_MUTE_SIZE) };
+  }
+
+  // ---- Dog picker -------------------------------------------------------
+
+  select(id) {
+    this.selection = id;
+    storage.set(STORAGE_DOG, id);
+    this.buildPicker();
+  }
+
+  buildPicker() {
+    for (const o of this.pickerObjects) o.destroy();
+    this.pickerObjects = [];
+    const keep = (o) => (this.pickerObjects.push(o), o);
+    const c2g = cssToGame(this);
+    const chipH = minTapGamePx(UI_CHIP_H, c2g, UI_MIN_TAP_CSS);
+    const removeH = minTapGamePx(UI_REMOVE_H, c2g, UI_MIN_TAP_CSS);
+
+    // Built bottom-up so the picker always fits on screen without scrolling.
+    const footer = keep(
+      this.add
+        .text(GAME_WIDTH / 2, GAME_HEIGHT - UI_BOTTOM_MARGIN, UI_FOOTER_TEXT, textStyle(UI_FOOTER_FONT, {
+          fontStyle: 'normal',
+          align: 'center',
+          wordWrap: { width: CONTENT_W },
+        }))
+        .setOrigin(0.5, 1),
+    );
+    const removeCy = footer.y - footer.height - UI_CHIP_GAP - removeH / 2;
+
+    // Remove button (space is always reserved so the layout doesn't jump).
+    const selected = this.roster.find((d) => d.id === this.selection);
+    if (selected && selected.source === 'device') {
+      const btn = addButton(this, GAME_WIDTH / 2, removeCy, `Remove ${selected.name}`, () => this.removeDog(selected), {
+        w: UI_REMOVE_W,
+        h: removeH,
+        fill: PALETTE.white,
+        size: UI_REMOVE_FONT,
+      });
+      const maxText = UI_REMOVE_W - UI_CHIP_PAD_X * 2;
+      btn.setLabel(truncateToWidth(`Remove ${selected.name}`, maxText, (t) => btn.text.setText(t).width));
+      keep(btn);
+    }
+
+    // Chip labels are truncated (never scaled) so two always fit in a row.
+    const chips = pickerChips(this.roster);
+    const maxLabel = Math.floor((CONTENT_W - UI_CHIP_GAP) / 2) - UI_CHIP_PAD_X * 2;
+    const labels = chips.map((c) => {
+      const t = keep(this.add.text(0, 0, c.label, textStyle(UI_CHIP_FONT, { align: 'center' })).setOrigin(0.5).setDepth(1));
+      t.setText(truncateToWidth(c.label, maxLabel, (s) => t.setText(s).width));
+      return t;
+    });
+    const widths = labels.map((t) => Math.max(chipH * 1.4, t.width + UI_CHIP_PAD_X * 2));
+
+    const chipsBottom = removeCy - removeH / 2 - UI_CHIP_GAP;
+    const probe = wrapRows(widths, { maxWidth: CONTENT_W, rowHeight: chipH, gap: UI_CHIP_GAP });
+    const chipsTop = chipsBottom - probe.height;
+    const { positions } = wrapRows(widths, {
+      maxWidth: CONTENT_W,
+      rowHeight: chipH,
+      gap: UI_CHIP_GAP,
+      x: UI_SIDE_MARGIN,
+      y: chipsTop,
+    });
+
+    const plum = hex(PALETTE.plum);
+    chips.forEach((chip, i) => {
+      const p = positions[i];
+      const on = chip.kind !== 'add' && chip.id === this.selection;
+      const fill = chip.kind === 'add' ? PALETTE.gold : on ? PALETTE.pinkSoft : PALETTE.white;
+      const g = keep(this.add.graphics());
+      const r = Math.min(28, p.h / 2);
+      g.fillStyle(hex(fill), 1).fillRoundedRect(p.x, p.y, p.w, p.h, r);
+      // Selected: colour plus a thick plum outline and a check badge (not colour alone).
+      g.lineStyle(on ? 10 : 4, plum, 1).strokeRoundedRect(p.x, p.y, p.w, p.h, r);
+      if (on) {
+        const cx = p.x + p.w - 8;
+        const cy = p.y + 8;
+        const badge = keep(this.add.graphics().setDepth(2));
+        badge.fillStyle(plum, 1).fillCircle(cx, cy, UI_CHECK_R);
+        badge.lineStyle(5, hex(PALETTE.white), 1);
+        badge.beginPath();
+        badge.moveTo(cx - UI_CHECK_R * 0.45, cy);
+        badge.lineTo(cx - UI_CHECK_R * 0.1, cy + UI_CHECK_R * 0.38);
+        badge.lineTo(cx + UI_CHECK_R * 0.5, cy - UI_CHECK_R * 0.35);
+        badge.strokePath();
+      }
+      labels[i].setPosition(p.x + p.w / 2, p.y + p.h / 2);
+      const zone = keep(this.add.zone(p.x, p.y, p.w, p.h).setOrigin(0).setInteractive({ useHandCursor: true }));
+      zone.on('pointerup', () => this.onChip(chip));
+    });
+
+    const title = keep(
+      this.add
+        .text(GAME_WIDTH / 2, chipsTop - UI_CHIP_GAP, UI_PICKER_TITLE, textStyle(UI_PICKER_TITLE_FONT))
+        .setOrigin(0.5, 1),
+    );
+    const top = title.y - title.height;
+    this.pickerRect = { x: 0, y: top, w: GAME_WIDTH, h: GAME_HEIGHT - top };
+    this.fitLogo();
+
+    // If the picker grew into Tek's current spot, move her now.
+    if (this.tek && this.tekRect && !this.spotIsClear(this.tekRect)) this.popIn();
+  }
+
+  onChip(chip) {
+    if (this.busy) return;
+    if (chip.kind !== 'add') {
+      if (chip.id !== this.selection) this.select(chip.id);
+      return;
+    }
+    if (!canAddDog(this.roster, MAX_PLAYER_DOGS)) {
+      toast(this, `You have ${MAX_PLAYER_DOGS} dogs saved. Remove one first.`, UI_ERROR_TOAST_MS);
+      return;
+    }
+    // Must stay synchronous inside the tap handler (iOS only opens the file picker on a user gesture).
+    openPhotoPicker(this, {
+      onError: (msg) => toast(this, msg, UI_ERROR_TOAST_MS),
+      // While the photo decodes, ignore picker and Tek taps.
+      onBusy: (on) => {
+        if (this.sys.isActive()) this.busy = on;
+      },
+    });
+  }
+
+  async removeDog(dog) {
+    if (this.busy) return;
+    if (!window.confirm(`Remove ${dog.name} from this device?`)) return;
+    this.busy = true;
+    try {
+      await dogStore.remove(storeIdFromDogId(dog.id));
+      this.roster = await refreshRoster(this);
+      if (!this.sys.isActive()) return;
+      this.select(RANDOM);
+      toast(this, `${dog.name} was removed`);
+    } catch (e) {
+      console.warn('Could not remove the dog', e);
+      if (this.sys.isActive()) toast(this, 'Could not remove that dog. Try again.', UI_ERROR_TOAST_MS);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  // ---- Tek pop-ups ------------------------------------------------------
+
+  startTek() {
+    this.host = findHost(this.roster);
+    if (!this.host) return;
+
+    const bubbleText = this.add
+      .text(0, 0, UI_BUBBLE_TEXT, textStyle(UI_BUBBLE_FONT, { align: 'center', wordWrap: { width: CONTENT_W - UI_BUBBLE_PAD * 2 } }))
+      .setOrigin(0.5);
+    this.bubbleText = bubbleText;
+    this.bubble = this.add.graphics();
+    this.tekImage = this.add.image(0, 0, this.host.photos[0].key).setOrigin(0.5, 1);
+    this.tek = this.add.container(0, 0, [this.bubble, bubbleText, this.tekImage]).setVisible(false);
+
+    this.tekImage.setInteractive({ useHandCursor: true });
+    this.tekImage.on('pointerup', () => {
+      if (!this.tekActive || this.busy) return;
+      this.tekActive = false;
+      this.scene.start('Sprint', { selection: this.selection });
+    });
+
+    this.photoIndex = Math.floor(Math.random() * this.host.photos.length);
+    this.popIn();
+  }
+
+  /** The free area between the logo and the picker. */
+  tekBounds() {
+    const top = this.logoRect.y + this.logoRect.h + UI_AREA_GAP;
+    const bottom = this.pickerRect.y - UI_AREA_GAP;
+    return { x: UI_SIDE_MARGIN, y: top, w: CONTENT_W, h: Math.max(0, bottom - top) };
+  }
+
+  spotIsClear(rect) {
+    const screen = { x: 0, y: 0, w: GAME_WIDTH, h: GAME_HEIGHT };
+    return rectInside(rect, screen) && !rectsOverlap(rect, this.logoRect) && !rectsOverlap(rect, this.pickerRect);
+  }
+
+  /** Size Tek and the bubble to fit the free area; returns the box size { w, h }. */
+  layoutTek() {
+    const bounds = this.tekBounds();
+    const photos = this.host.photos;
+    this.photoIndex = (this.photoIndex + 1) % photos.length;
+    this.tekImage.setTexture(photos[this.photoIndex].key).setScale(1);
+
+    const bw = this.bubbleText.width + UI_BUBBLE_PAD * 2;
+    const bh = this.bubbleText.height + UI_BUBBLE_PAD * 2;
+    const maxTekH = Phaser.Math.Clamp(Math.floor(bounds.h / (1 + this.overshoot())) - bh - UI_BUBBLE_TAIL - 4, UI_TEK_MIN_H, UI_TEK_MAX_H);
+    this.tekImage.setScale(fitScale(this.tekImage.width, this.tekImage.height, UI_TEK_MAX_W, maxTekH));
+    const th = this.tekImage.displayHeight;
+
+    // Container origin = bottom centre of Tek, so she pops up out of the ground.
+    const bubbleBottom = -th - UI_BUBBLE_TAIL;
+    this.bubbleText.setPosition(0, bubbleBottom - bh / 2);
+    const g = this.bubble.clear();
+    const plum = hex(PALETTE.plum);
+    g.fillStyle(hex(PALETTE.white), 1).fillRoundedRect(-bw / 2, bubbleBottom - bh, bw, bh, 24);
+    g.lineStyle(4, plum, 1).strokeRoundedRect(-bw / 2, bubbleBottom - bh, bw, bh, 24);
+    g.fillStyle(hex(PALETTE.white), 1).fillTriangle(-14, bubbleBottom - 2, 14, bubbleBottom - 2, 0, bubbleBottom + UI_BUBBLE_TAIL);
+    g.lineStyle(4, plum, 1);
+    g.lineBetween(-14, bubbleBottom, 0, bubbleBottom + UI_BUBBLE_TAIL);
+    g.lineBetween(14, bubbleBottom, 0, bubbleBottom + UI_BUBBLE_TAIL);
+
+    return { w: Math.ceil(Math.max(bw, this.tekImage.displayWidth)), h: Math.ceil(bh + UI_BUBBLE_TAIL + th) };
+  }
+
+  /** How far past full size the pop-in goes (none under reduced motion). */
+  overshoot() {
+    return this.reduced ? 0 : UI_TEK_OVERSHOOT;
+  }
+
+  popIn() {
+    if (!this.tek) return;
+    this.popTimer?.remove();
+    this.tweens.killTweensOf(this.tek);
+
+    const art = this.layoutTek();
+    // Back.Out overshoots past scale 1, growing up and out from the bottom centre:
+    // reserve that room so even the overshoot never touches the logo or picker.
+    const grow = 1 + this.overshoot();
+    const size = { w: Math.ceil(art.w * grow), h: Math.ceil(art.h * grow) };
+    const bounds = this.tekBounds();
+    let spot = pickSpot({
+      bounds,
+      size,
+      avoid: [this.logoRect, this.pickerRect],
+      last: this.lastSpot,
+      minMove: UI_TEK_MIN_MOVE,
+    });
+    // Not enough room (very small area): centre her in what space there is.
+    if (!spot) spot = { x: Math.round(bounds.x + (bounds.w - size.w) / 2), y: bounds.y };
+    this.lastSpot = spot;
+    this.tekRect = { ...spot, ...size };
+    this.tek.setPosition(spot.x + size.w / 2, spot.y + size.h).setVisible(true);
+
+    this.tekActive = true;
+    if (this.reduced) {
+      this.tek.setScale(1).setAlpha(0);
+      this.tweens.add({ targets: this.tek, alpha: 1, duration: UI_TEK_POP_IN_MS });
+    } else {
+      this.tek.setAlpha(1).setScale(0);
+      this.tweens.add({ targets: this.tek, scale: 1, duration: UI_TEK_POP_IN_MS, ease: 'Back.Out' });
+    }
+    this.popTimer = this.time.delayedCall(UI_TEK_POP_IN_MS + TEK_POPUP_MS, () => this.popOut());
+  }
+
+  popOut() {
+    this.tekActive = false;
+    const done = () => {
+      this.tek.setVisible(false);
+      this.popTimer = this.time.delayedCall(120, () => this.popIn());
+    };
+    if (this.reduced) {
+      this.tweens.add({ targets: this.tek, alpha: 0, duration: UI_TEK_POP_OUT_MS, onComplete: done });
+    } else {
+      this.tweens.add({ targets: this.tek, scale: 0, duration: UI_TEK_POP_OUT_MS, ease: 'Back.In', onComplete: done });
+    }
+  }
+}

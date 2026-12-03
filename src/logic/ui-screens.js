@@ -1,0 +1,44 @@
+// Pure helpers for the Start, Results and Hud screens (no Phaser).
+import { RANDOM } from '../data/roster.js';
+
+/** "1 boop", "23 boops", "0 boops". */
+export const boopsLabel = (n) => `${n} ${n === 1 ? 'boop' : 'boops'}`;
+
+/**
+ * Ignore taps for the first `ms` after `startedAt` (scene time).
+ * `isOpen(now)` is true once the guard time has passed.
+ */
+export function createTapGuard(startedAt, ms) {
+  return {
+    isOpen: (now) => now - startedAt >= ms,
+    progress: (now) => (ms <= 0 ? 1 : Math.max(0, Math.min(1, (now - startedAt) / ms))),
+  };
+}
+
+/** A stored selection that is no longer in the roster falls back to Random. */
+export function resolveSelection(stored, roster) {
+  if (!stored || stored === RANDOM) return RANDOM;
+  return roster.some((d) => d.id === stored) ? stored : RANDOM;
+}
+
+export const deviceDogs = (roster) => roster.filter((d) => d.source === 'device');
+
+export const canAddDog = (roster, max) => deviceDogs(roster).length < max;
+
+/** 'user:abc' -> 'abc' (the IndexedDB key). */
+export const storeIdFromDogId = (id) => (id.startsWith('user:') ? id.slice('user:'.length) : id);
+
+/** Tek (or the first dog when Tek is missing). */
+export const findHost = (roster) => roster.find((d) => d.id === 'tek') ?? roster[0] ?? null;
+
+/** The picker's chips, in order: Random, each dog, then Add. */
+export function pickerChips(roster) {
+  return [
+    { kind: 'random', id: RANDOM, label: 'Random' },
+    ...roster.map((d) => ({ kind: 'dog', id: d.id, label: d.name, device: d.source === 'device' })),
+    { kind: 'add', id: null, label: '+ Add your dog' },
+  ];
+}
+
+export const parseMuted = (stored) => stored === '1' || stored === 'true';
+export const serializeMuted = (muted) => (muted ? '1' : '0');
