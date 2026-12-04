@@ -57,4 +57,21 @@ export class RoundState {
   }
 }
 
-export const rollSneeze = (chance, rng = Math.random) => rng() < chance;
+/**
+ * When the dog sneezes: after a random min..max boops, then again after another min..max.
+ * A plain 1-in-N roll per boop is streaky (early sneezes, back-to-back sneezes), which
+ * felt like far too many in play (Amanda, Dec 4). Spacing keeps the average and drops the
+ * streaks. boop() is called once per boop and returns true when this boop sneezes.
+ */
+export function sneezeSpacing({ min, max, rng = Math.random }) {
+  const draw = () => min + Math.floor(rng() * (max - min + 1));
+  let left = draw();
+  return {
+    boop() {
+      left -= 1;
+      if (left > 0) return false;
+      left = draw();
+      return true;
+    },
+  };
+}

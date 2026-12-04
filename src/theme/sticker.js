@@ -1,11 +1,11 @@
-// Style 3, "Die-cut sticker" (dev: ?ui=3). PLACEHOLDER for Amanda to judge, not final art.
+// The die-cut sticker look (Amanda's pick, Dec 4, 2026). Drawn in code for now; Amanda
+// may replace pieces with her own hand-made art later.
 // Every control is a printed sticker: a white die-cut margin, a thin printed ink edge,
 // a soft layered shadow (no hard slab), and a small seeded tilt so nothing sits
 // perfectly square. Dog chips are luggage tags with a punched hole. Tilts are static:
 // nothing sways, so reduced motion needs no special case.
-import { PALETTE, hex } from '../palette.js';
+import { PALETTE, FONT, hex } from '../palette.js';
 import { GAME_WIDTH, GAME_HEIGHT, HUD_HEIGHT, UI_CHECK_R } from '../config.js';
-import { classic, speaker } from './classic.js';
 import { roundedRectPoints, tagPoints, seededAngle, place, ellipsePoints } from './shapes.js';
 import { INK, fillShape, strokeShape, checkMark, buildResultsFromSpec, textBox, spreadHud } from './paint.js';
 
@@ -32,14 +32,39 @@ export function drawSticker(g, shapeFn, { cx = 0, cy = 0, w, h, angle = 0, fill,
   if (line) strokeShape(g, face, line, INK, 1);
 }
 
+/** CSS font-family list: the UI font first, then the system stack while it loads or if it fails. */
+export const fontStack = (font) => (font ? `"${font.family}", ${FONT}` : FONT);
+
+/** The speaker glyph for the mute button (cx, cy = the cone's middle). */
+export function speaker(g, cx, cy, muted, ink, line = 5) {
+  g.fillStyle(ink, 1);
+  g.fillRect(cx - 18, cy - 10, 12, 20);
+  g.fillTriangle(cx - 8, cy - 10, cx + 10, cy - 24, cx + 10, cy + 24);
+  g.fillTriangle(cx - 8, cy - 10, cx + 10, cy + 24, cx - 8, cy + 10);
+  g.lineStyle(line, ink, 1);
+  if (muted) {
+    g.lineBetween(cx + 20, cy - 12, cx + 40, cy + 12);
+    g.lineBetween(cx + 20, cy + 12, cx + 40, cy - 12);
+  } else {
+    g.beginPath();
+    g.arc(cx + 10, cy, 14, -Math.PI / 4, Math.PI / 4);
+    g.strokePath();
+    g.beginPath();
+    g.arc(cx + 10, cy, 26, -Math.PI / 4, Math.PI / 4);
+    g.strokePath();
+  }
+}
+
 export const sticker = {
-  id: 3,
   name: 'Die-cut sticker',
-  fontKey: 'g', // Nunito: Amanda's pick, Dec 4
-  pickerAlign: 'center',
   disabledAlpha: 0.45,
 
-  textStyle: classic.textStyle,
+  /** Phaser text style. Bold only maps to a weight the font really has (no faux bold). */
+  textStyle(size, extra = {}, font = null) {
+    const style = { fontFamily: fontStack(font), fontSize: `${size}px`, color: PALETTE.text, fontStyle: 'bold', ...extra };
+    if (font && style.fontStyle === 'bold') style.fontStyle = font.bold;
+    return style;
+  },
 
   buttonAngle: (seed) => seededAngle(seed, 2.4, 0.9),
 

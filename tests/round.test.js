@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { RoundState, Streak, rollSneeze } from '../src/logic/round.js';
+import { RoundState, Streak, sneezeSpacing } from '../src/logic/round.js';
 
 describe('RoundState', () => {
   it('starts at 30 with score 0', () => {
@@ -72,17 +72,30 @@ describe('streak', () => {
   });
 });
 
-describe('rollSneeze', () => {
-  it('uses the chance', () => {
-    expect(rollSneeze(1 / 25, () => 0.01)).toBe(true);
-    expect(rollSneeze(1 / 25, () => 0.04)).toBe(false);
+describe('sneezeSpacing (a sneeze every 9-13 boops, never early or back to back)', () => {
+  const seeded = (seed = 1) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const run = (sp, boops) => Array.from({ length: boops }, () => sp.boop());
+
+  it('never sneezes before the minimum, and always by the maximum', () => {
+    for (let seed = 1; seed < 200; seed++) {
+      const first = run(sneezeSpacing({ min: 9, max: 13, rng: seeded(seed) }), 13).indexOf(true) + 1;
+      expect(first).toBeGreaterThanOrEqual(9);
+      expect(first).toBeLessThanOrEqual(13);
+    }
   });
-  it('is about 1 in 25', () => {
-    let n = 0;
-    let seed = 1;
-    const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 25000; i++) if (rollSneeze(1 / 25, rng)) n++;
-    expect(n).toBeGreaterThan(800);
-    expect(n).toBeLessThan(1200);
+
+  it('every gap between sneezes is 9 to 13 boops, and they average about 11', () => {
+    const hits = run(sneezeSpacing({ min: 9, max: 13, rng: seeded(7) }), 11_000);
+    const at = hits.flatMap((h, i) => (h ? [i] : []));
+    const gaps = at.slice(1).map((v, i) => v - at[i]);
+    expect(Math.min(...gaps)).toBe(9);
+    expect(Math.max(...gaps)).toBe(13);
+    const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+    expect(mean).toBeGreaterThan(10.7);
+    expect(mean).toBeLessThan(11.3);
+  });
+
+  it('min = max = 1 sneezes on every boop (the ?sneeze dev check)', () => {
+    expect(run(sneezeSpacing({ min: 1, max: 1 }), 5)).toEqual([true, true, true, true, true]);
   });
 });

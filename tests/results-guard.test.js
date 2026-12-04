@@ -21,11 +21,17 @@ import { RESULTS_TAP_GUARD_MS } from '../src/config.js';
 
 function makeResults({ staleClock, loopTime }) {
   const r = new Results();
-  const chain = { setOrigin: () => chain };
+  // Stand-in for Phaser Text and Graphics: any method chains, sizes are plain numbers.
+  const chain = new Proxy(
+    { x: 0, y: 0, width: 100, height: 40, originX: 0.5, originY: 0.5 },
+    { get: (t, k) => (k in t ? t[k] : () => chain) },
+  );
   r.game = { loop: { time: loopTime } };
   r.time = { now: staleClock };
-  r.add = { text: () => chain };
+  r.add = { text: () => chain, graphics: () => chain };
   r.tweens = { add: () => {} };
+  r.cache = { audio: { exists: (k) => k === 'huff' } };
+  r.sound = { play: vi.fn() };
   r.scene = { start: vi.fn(), bringToTop: () => {} };
   return r;
 }
@@ -50,5 +56,14 @@ describe('Results tap guard', () => {
     r.time.now = r.game.loop.time; // the clock has caught up after a few frames
     buttons['Play again']();
     expect(r.scene.start).toHaveBeenCalledWith('Sprint', { selection: 'random' });
+  });
+
+  it('plays the huff once when the screen appears, and nothing more on taps', () => {
+    const r = makeResults({ staleClock: 0, loopTime: 50_000 });
+    r.create({ score: 3, dogName: 'Tek', selection: 'random' });
+    expect(r.sound.play).toHaveBeenCalledTimes(1);
+    expect(r.sound.play).toHaveBeenCalledWith('huff');
+    buttons['Play again']();
+    expect(r.sound.play).toHaveBeenCalledTimes(1);
   });
 });

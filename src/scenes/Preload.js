@@ -32,6 +32,7 @@ export class Preload extends Phaser.Scene {
     this.load.image('logo', 'assets/ui/logo.png');
     this.load.audio('boop', 'assets/audio/boop.wav');
     this.load.audio('sneeze', 'assets/audio/sneeze.wav');
+    this.load.audio('huff', 'assets/audio/huff.wav');
     if (MUSIC_SRC) this.load.audio('music', MUSIC_SRC);
     this.load.on('loaderror', (file) => console.warn(`Could not load ${file.key} (${file.src})`));
   }

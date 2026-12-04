@@ -41,7 +41,11 @@ export const BURST_REDUCED_MOTION = 3;
 export const STREAK_CAP = 5;
 export const PITCH_VARIATION = 0.08; // +/- 8%
 export const STREAK_PITCH_CENTS = 100;
-export const SNEEZE_CHANCE = 1 / 10; // was 1/25: a whole round could pass without one (Dec 4)
+// The dog sneezes after a random 9-13 boops, then again after another 9-13 (about every 11).
+// History: 1 in 25 per boop (a whole round could pass without one), then 1 in 10 per boop
+// (streaky: early and back-to-back sneezes felt like far too many). Spacing chosen Dec 4.
+export const SNEEZE_EVERY_MIN = 9;
+export const SNEEZE_EVERY_MAX = 13;
 export const WORD_POP_MS = 380;
 
 // Screens

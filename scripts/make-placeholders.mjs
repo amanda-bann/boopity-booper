@@ -2,13 +2,24 @@
 // Generates PLACEHOLDER assets so the game runs before the real ones exist:
 //   - public/assets/dogs/placeholder-<n>.webp  cartoon dog faces with known nose positions
 //   - public/assets/ui/logo.png                title logo (system font; swap for the final logo, task 9.4)
-//   - public/assets/audio/boop.wav, sneeze.wav synthesized sounds (replace in task 8.2)
+//   - public/assets/audio/boop.wav, sneeze.wav synthesized sounds, ONLY if missing: Amanda's
+//     real recordings (npm run sounds) are never overwritten
 import sharp from 'sharp';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile as fsWriteFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const pub = (...p) => path.join(ROOT, 'public/assets', ...p);
+
+// Never replace real sounds made by `npm run sounds` with synthesized ones.
+const writeFile = (file, data) => {
+  if (file.includes(`${path.sep}audio${path.sep}`) && existsSync(file)) {
+    console.log(`Kept ${path.relative(ROOT, file)} (real recording; not replaced)`);
+    return Promise.resolve();
+  }
+  return fsWriteFile(file, data);
+};
 
 // ---------- dog faces ----------
 const faces = [

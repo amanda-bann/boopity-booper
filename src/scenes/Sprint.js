@@ -20,7 +20,8 @@ import {
   SQUASH,
   TILT_DEG,
   SNEEZE_SHAKE_DEG,
-  SNEEZE_CHANCE,
+  SNEEZE_EVERY_MIN,
+  SNEEZE_EVERY_MAX,
   STREAK_CAP,
   MUSIC_MAX_RATE,
   MIN_AXIS_ANGLE_DEG,
@@ -31,7 +32,7 @@ import { addBackground, textStyle, cssToGame } from '../ui.js';
 import { theme } from '../theme/index.js';
 import { isBoop, isMousePointer, noseCentre } from '../logic/hitbox.js';
 import { speedAt, speedFraction } from '../logic/speed.js';
-import { RoundState, rollSneeze } from '../logic/round.js';
+import { RoundState, sneezeSpacing } from '../logic/round.js';
 import { chooseDog, nextPhotoIndex } from '../data/roster.js';
 import { BoopFx } from '../fx/BoopFx.js';
 import {
@@ -74,6 +75,9 @@ export class Sprint extends Phaser.Scene {
     }
 
     this.round = new RoundState({ roundSeconds: ROUND_SECONDS, streakCap: STREAK_CAP });
+    this.sneezes = DEV_ALWAYS_SNEEZE
+      ? sneezeSpacing({ min: 1, max: 1 })
+      : sneezeSpacing({ min: SNEEZE_EVERY_MIN, max: SNEEZE_EVERY_MAX });
     this.freezeMs = 0;
     this.swapTimer = null;
     this.leaving = false;
@@ -137,7 +141,7 @@ export class Sprint extends Phaser.Scene {
       .text((GAME_WIDTH - HUD_MUTE_RESERVE) / 2 + 60, y, '', textStyle(HUD_TEXT_SIZE))
       .setOrigin(0.5)
       .setDepth(HUD_DEPTH + 1);
-    // The bar behind the time and score comes from the UI theme (style 0 = the original bar).
+    // Two stickers behind the time and score (src/theme/sticker.js).
     theme().style.hudBar(this, g, { timeText: this.timeText, scoreText: this.scoreText, font: theme().font });
     this.shownSeconds = -1;
     this.shownScore = -1;
@@ -223,7 +227,7 @@ export class Sprint extends Phaser.Scene {
     const level = this.round.boop();
     if (level === null) return;
     this.updateHud();
-    const sneeze = rollSneeze(DEV_ALWAYS_SNEEZE ? 1 : SNEEZE_CHANCE);
+    const sneeze = this.sneezes.boop();
     const { hitStopMs } = this.fx.play(this.sprite, point, level, { sneeze });
     this.freezeMs = Math.max(this.freezeMs, hitStopMs);
     this.dir = nudgeDirection(this.dir.dx, this.dir.dy, DIRECTION_NUDGE_DEG, MIN_AXIS_ANGLE_DEG);

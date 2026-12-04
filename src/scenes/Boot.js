@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config.js';
 import { PALETTE, hex } from '../palette.js';
 import { makeBackgroundTexture } from '../art/background.js';
-import { initTheme } from '../theme/index.js';
+import { loadUiFont } from '../theme/index.js';
 
 // Boot: make the generated textures the loading screen needs, then hand over to Preload.
 export class Boot extends Phaser.Scene {
@@ -10,11 +10,9 @@ export class Boot extends Phaser.Scene {
     super('Boot');
   }
   create() {
-    // Dev only: ?ui= / ?font= load a UI direction and font first (src/theme/). With no flag
-    // initTheme() returns null and Boot carries on synchronously, exactly as before.
-    const pending = initTheme();
-    if (pending) pending.then(() => this.boot());
-    else this.boot();
+    // Load the UI font (Nunito) before any text is drawn. It always resolves, within 3 s at
+    // most; if the font fails, text falls back to the system stack.
+    loadUiFont(import.meta.env.BASE_URL).then(() => this.boot());
   }
   boot() {
     makeBackgroundTexture(this); // 'bg-tile'

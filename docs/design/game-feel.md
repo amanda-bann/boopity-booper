@@ -40,7 +40,7 @@ Owner: game designer. Recommendations only. The lead applies value changes, and 
 | STREAK_CAP | 5 | 5 | Set by the spec; reached quickly, which feels good |
 | PITCH_VARIATION | 0.08 | **0.03** * | ±50 cents keeps the streak audible |
 | STREAK_PITCH_CENTS | 100 | **150** * | +600 cents at the cap: a clear climb that doesn't sound like a chipmunk |
-| SNEEZE_CHANCE | 1/25 | 1/25 | About 70% of 30-boop rounds get one sneeze |
+| SNEEZE_EVERY_MIN / MAX | 1/25 roll | 9 / 13 boops | Spaced, not rolled: a sneeze after every 9-13 boops (about every 11), never early or back to back. Was 1/25, then 1/10 per boop (streaky). Dec 4 |
 | WORD_POP_MS | 380 | 380 | Must stay under 400 ms |
 | TEK_POPUP_MS | 1600 | **2200** * | Time to read the bubble and reach Tek |
 | RESULTS_TAP_GUARD_MS | 500 | 500 | Set by the spec; fade the buttons in during it |

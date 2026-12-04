@@ -1,6 +1,5 @@
 // Small shared UI helpers. All text is drawn with Phaser Text (plain text, never markup).
-// The look (button shapes, text style, toast) comes from the active theme: src/theme/.
-// With no dev flag that is style 0, the original look, drawn exactly as before.
+// The look (button shapes, text style, toast) comes from src/theme/: die-cut stickers, Nunito.
 import { PALETTE } from './palette.js';
 import { GAME_WIDTH, GAME_HEIGHT } from './config.js';
 import { theme } from './theme/index.js';
@@ -22,42 +21,21 @@ export function addBackground(scene) {
 }
 
 /**
- * A button: Graphics for the look (drawn by the active theme), a Zone for the hit area.
+ * A button: Graphics for the look (a sticker, from src/theme/), a Zone for the hit area.
  * Returns { container, zone, setEnabled, setLabel }.
  */
 export function addButton(scene, x, y, label, onTap, { w = 320, h = 100, fill = PALETTE.button, size = 38 } = {}) {
   const { style } = theme();
   const seed = hashString(`${label}|${w}|${h}`); // stable per button: same outline every frame
   const g = scene.add.graphics();
-  const decor = style.buttonDecor?.(scene, { w, h, fill, seed });
   const text = scene.add.text(0, 0, label, textStyle(size, { align: 'center' })).setOrigin(0.5);
   let enabled = true;
-  let pressed = false;
-  let phase = 0;
   const draw = (down = false) => {
-    pressed = down;
-    const off = style.drawButton(g, { w, h, fill, pressed: down, disabled: !enabled, seed, phase });
-    const dx = typeof off === 'object' ? off.dx : 0;
-    const dy = typeof off === 'object' ? off.dy : off;
-    text.x = dx;
-    text.y = dy;
-    decor?.press?.(dx, dy);
+    text.y = style.drawButton(g, { w, h, fill, pressed: down, disabled: !enabled, seed });
   };
   draw();
-  const container = scene.add.container(x, y, [g, ...(decor?.objects ?? []), text]);
-  if (style.buttonAngle) container.setAngle(style.buttonAngle(seed));
-  // Optional hand-drawn "boil" (the outline redraws between a few fixed variants). Off under reduced motion.
-  if (style.boilMs && !prefersReducedMotion() && scene.time?.addEvent) {
-    const ev = scene.time.addEvent({
-      delay: style.boilMs,
-      loop: true,
-      callback: () => {
-        phase = (phase + 1) % (style.boilPhases || 3);
-        draw(pressed);
-      },
-    });
-    container.once?.('destroy', () => ev.remove());
-  }
+  const container = scene.add.container(x, y, [g, text]);
+  container.setAngle(style.buttonAngle(seed)); // a small, stable tilt per button
   // Hit area never below 46 CSS px, however small the canvas is scaled (iPhone SE ≈ 0.43 CSS px per game px).
   const minHit = 46 * cssToGame(scene);
   const zone = scene.add
@@ -75,8 +53,8 @@ export function addButton(scene, x, y, label, onTap, { w = 320, h = 100, fill = 
     text,
     setEnabled(on) {
       enabled = on;
-      container.setAlpha(on ? 1 : style.disabledAlpha ?? 0.45);
-      if (style.id !== 0) draw(false); // lo-fi styles drop their shadow when disabled
+      container.setAlpha(on ? 1 : style.disabledAlpha);
+      draw(false); // a disabled sticker drops its shadow
       return this;
     },
     setLabel(t) {
@@ -93,17 +71,7 @@ export function addButton(scene, x, y, label, onTap, { w = 320, h = 100, fill = 
 /** A short message in the middle of the screen. */
 export function toast(scene, message, ms = 5000) {
   const { style } = theme();
-  const t = style.makeToast
-    ? style.makeToast(scene, message, textStyle)
-    : scene.add
-        .text(GAME_WIDTH / 2, GAME_HEIGHT * 0.5, message, textStyle(34, {
-          backgroundColor: PALETTE.white,
-          padding: { x: 28, y: 20 },
-          align: 'center',
-          wordWrap: { width: GAME_WIDTH - 140 },
-        }))
-        .setOrigin(0.5)
-        .setDepth(1000);
+  const t = style.makeToast(scene, message, textStyle);
   // Stays for `ms` (5 s by default) or until the next tap, whichever comes first.
   const hide = () => {
     scene.input?.off('pointerdown', hide);

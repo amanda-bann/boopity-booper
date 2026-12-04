@@ -392,7 +392,7 @@ describe('Sprint scene', () => {
 
   it('photo swap keeps the nose in place and switches the hitbox at once', () => {
     const s = makeSprint();
-    vi.spyOn(Math, 'random').mockReturnValue(0); // no sneeze? rollSneeze: 0 < 1/25 → sneeze; fine, still a boop
+    vi.spyOn(Math, 'random').mockReturnValue(0);
     s.photoIndex = 0;
     s.sprite.setTexture('a');
     s.fitDog();

@@ -64,6 +64,10 @@ The dotted background was replaced with a plain **soft green wash** (lighter glo
 ### Sounds: my own voice
 Rather than stock effects, I'm recording my own sneeze (and maybe the boop). Raw recordings live in `raw-sounds/` (kept out of git, like the raw photos).
 
+**Recorded (Dec 4): a boop, a sneeze and a huff**, all my own voice. `npm run sounds` trims the silence, so a boop sounds the instant the nose is hit, then adds tiny fades and sets each level. The sneeze is the loudest so it stands out, and the huff is the softest. They ship as small WAVs, because compressed formats add a delay at the start of every sound.
+
+**Where the huff goes:** once, at "Time's up!", like a tired, happy dog. I considered it for missed taps, but misses happen a lot as the dogs speed up, so it would have been a lot of huffing, and it would feel like being told off. **No bark or "woo" for the beta:** players bring their own dogs, and a bark wouldn't match their dog. A husky "woo" for Tek is a maybe for later.
+
 ### Critical-friend review, and what I decided
 I asked for honest pushback against the goals (beta to 3 testers on Thu Dec 10; a portfolio piece built like a real product). The main points raised:
 - Nothing is deployed yet, and most real-device checks are still open.
@@ -92,6 +96,8 @@ Even in Meadow Zing, something still didn't feel modern. The buttons were the gi
 **Picked (Dec 4): style 3, the die-cut sticker look.** None of the first four fonts felt right yet, so a second round of eight rounder, bubblier fonts (Fredoka, Baloo 2, Nunito, Sniglet, Grandstander, Chewy, Lilita One, Gluten) went in to try on the sticker look.
 
 **Font picked (Dec 4): Nunito.** The bubbly round-2 fonts tipped into the 90s classroom look I want to avoid. The split I landed on: the bubbliness lives in my hand-made title, and everything else is clean but rounded. Nunito won a side-by-side against Rubik: it's modern and soft, with rounded stroke ends on plain letter shapes, and it stays readable at a glance mid-sprint.
+
+**Shipped as the one look (Dec 4).** Die-cut stickers and Nunito are now what every player sees. The other two styles and the 12 fonts I didn't pick came out of the code rather than lingering as dead weight. The whole exploration is bookmarked at the git tag `ui-exploration-dec4`, so I can run it again to take screenshots for the case study. Nunito is self-hosted (about 32 KB for two weights) and loads before any text is drawn. If it ever fails, the game falls back to the system font within 3 seconds rather than hanging.
 
 ## Screenshots to capture
 - [ ] Old lavender look vs Meadow Zing, same screen (start and gameplay). The old look can be rebuilt from commit `02c4bda`.

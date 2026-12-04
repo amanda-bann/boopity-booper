@@ -147,17 +147,15 @@ export class Start extends Phaser.Scene {
     const removeH = minTapGamePx(UI_REMOVE_H, c2g, UI_MIN_TAP_CSS);
 
     // Built bottom-up so the picker always fits on screen without scrolling.
-    // Lo-fi styles may set the title and footer flush left (style 0 centres them, as before).
-    const left = theme().style.pickerAlign === 'left';
-    const alignX = left ? UI_SIDE_MARGIN + 8 : GAME_WIDTH / 2;
+    const alignX = GAME_WIDTH / 2;
     const footer = keep(
       this.add
         .text(alignX, GAME_HEIGHT - UI_BOTTOM_MARGIN, UI_FOOTER_TEXT, textStyle(UI_FOOTER_FONT, {
           fontStyle: 'normal',
-          align: left ? 'left' : 'center',
+          align: 'center',
           wordWrap: { width: CONTENT_W },
         }))
-        .setOrigin(left ? 0 : 0.5, 1),
+        .setOrigin(0.5, 1),
     );
     const removeCy = footer.y - footer.height - UI_CHIP_GAP - removeH / 2;
 
@@ -206,7 +204,6 @@ export class Start extends Phaser.Scene {
       const look = style.drawChip(this, g, { x: p.x, y: p.y, w: p.w, h: p.h, fill, on, kind: chip.kind, seed: hashString(chip.label) }, keep);
       labels[i].setPosition(p.x + p.w / 2 + (look.labelDx ?? 0), p.y + p.h / 2);
       if (look.labelAngle) labels[i].setAngle(look.labelAngle);
-      if (look.labelColor && look.labelColor !== PALETTE.text) labels[i].setColor(look.labelColor);
       const zone = keep(this.add.zone(p.x, p.y, p.w, p.h).setOrigin(0).setInteractive({ useHandCursor: true }));
       zone.on('pointerup', () => this.onChip(chip));
     });
@@ -214,9 +211,8 @@ export class Start extends Phaser.Scene {
     const title = keep(
       this.add
         .text(alignX, chipsTop - UI_CHIP_GAP, UI_PICKER_TITLE, textStyle(UI_PICKER_TITLE_FONT))
-        .setOrigin(left ? 0 : 0.5, 1),
+        .setOrigin(0.5, 1),
     );
-    if (style.pickerTitleAngle) title.setAngle(style.pickerTitleAngle);
     const top = title.y - title.height;
     this.pickerRect = { x: 0, y: top, w: GAME_WIDTH, h: GAME_HEIGHT - top };
     this.fitLogo();

@@ -43,7 +43,7 @@ describe('spec values pinned in config.js', () => {
     expect(C.HIT_STOP_MS).toBeLessThanOrEqual(80);
     expect(C.HAPTIC_MS).toBeCloseTo(15, -1);
     expect(C.STREAK_CAP).toBe(5);
-    expect(C.SNEEZE_CHANCE).toBeCloseTo(1 / 10);
+    expect([C.SNEEZE_EVERY_MIN, C.SNEEZE_EVERY_MAX]).toEqual([9, 13]); // about every 11 boops
   });
   it('game-audio pitch variation is +/- 8%', () => expect(C.PITCH_VARIATION).toBeCloseTo(0.08));
   it('bring-your-own-dog limits', () => {

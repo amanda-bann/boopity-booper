@@ -1,6 +1,6 @@
-// Pure geometry helpers for the lo-fi UI directions (no Phaser, so Vitest can check them).
+// Pure geometry helpers for the sticker look (no Phaser, so Vitest can check them).
 // Every "random" shape is seeded: the same seed always gives the same outline, so a
-// button never jitters between frames unless a style asks for it on purpose.
+// button never jitters between frames.
 
 /** FNV-1a hash of a string to an unsigned 32-bit seed. */
 export function hashString(str) {
@@ -72,34 +72,6 @@ export function roundedRectPoints(w, h, radii = 0, { step = 24, arcSegs = 6 } = 
 }
 
 /**
- * Nudge every point outward or inward by seeded noise, smoothed with its neighbours so
- * the line wanders like a pen rather than zig-zagging. amp is the max offset in px.
- */
-export function wobble(points, seed, amp = 2.5) {
-  if (!points.length || amp <= 0) return points.map((p) => ({ ...p }));
-  const r = rng(seed);
-  const raw = points.map(() => (r() * 2 - 1) * amp);
-  const n = points.length;
-  const smooth = raw.map((v, i) => (raw[(i - 1 + n) % n] + v * 2 + raw[(i + 1) % n]) / 4);
-  // Push along the direction from the centre (good enough for convex UI shapes).
-  return points.map((p, i) => {
-    const len = Math.hypot(p.x, p.y) || 1;
-    return { x: p.x + (p.x / len) * smooth[i], y: p.y + (p.y / len) * smooth[i] };
-  });
-}
-
-/** Irregular per-corner radii between min and max (seeded). */
-export function irregularRadii(seed, min, max) {
-  const r = rng(seed ^ 0x51ed27);
-  return [0, 1, 2, 3].map(() => min + r() * (max - min));
-}
-
-/** A hand-inked box: irregular corners plus a wandering outline. Centred on (0, 0). */
-export function inkBoxPoints(w, h, seed, { amp = 2.5, rMin = 8, rMax = 24, step = 22 } = {}) {
-  return wobble(roundedRectPoints(w, h, irregularRadii(seed, rMin, rMax), { step }), seed, amp);
-}
-
-/**
  * A luggage-tag outline: square-ish on the right, clipped corners on the left.
  * Centred on (0, 0). notch is how far the clipped corners cut in.
  */
@@ -128,14 +100,6 @@ function arcPts(cx, cy, r, from, segs = 5) {
   return pts;
 }
 
-/** Grow a shape about its centre by d px in each direction (approximate, for convex shapes). */
-export function grow(points, d) {
-  return points.map((p) => {
-    const len = Math.hypot(p.x, p.y) || 1;
-    return { x: p.x + (p.x / len) * d, y: p.y + (p.y / len) * d };
-  });
-}
-
 /** Rotate points about (0, 0) by deg, then move them to (cx, cy). */
 export function place(points, cx = 0, cy = 0, deg = 0) {
   const a = (deg * Math.PI) / 180;
@@ -144,13 +108,7 @@ export function place(points, cx = 0, cy = 0, deg = 0) {
   return points.map((p) => ({ x: cx + p.x * c - p.y * s, y: cy + p.x * s + p.y * c }));
 }
 
-/** Seeded speckle positions for a grain tile: [{ x, y, r }] inside size×size. */
-export function grainDots(size, count, seed, maxR = 1.2) {
-  const r = rng(seed);
-  return Array.from({ length: count }, () => ({ x: r() * size, y: r() * size, r: 0.4 + r() * (maxR - 0.4) }));
-}
-
-/** An ellipse outline centred on (0, 0), as n points (pair with wobble() for a hand-drawn loop). */
+/** An ellipse outline centred on (0, 0), as n points. */
 export function ellipsePoints(rx, ry, n = 40) {
   return Array.from({ length: n }, (_, i) => {
     const a = (i / n) * Math.PI * 2;
