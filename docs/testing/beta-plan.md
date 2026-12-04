@@ -1,4 +1,4 @@
-# Beta plan (DRAFT for Amanda to edit)
+# Beta plan (draft: feedback channel and devices decided; questions still for Amanda to edit)
 
 **Testers:** 3 people. **Link goes out:** Thu Dec 10, 2026. **Feedback due:** suggested Sun Dec 13 (so it's fresh, and there's a weekend to play).
 
@@ -30,6 +30,8 @@ Short and friendly. No test script; the point is to watch natural play.
 3. Optional: try it on a laptop too.
 4. Answer the questions below. Five minutes, honest answers welcome.
 
+This beta is for **iPhone and laptop**. If you only have an Android phone, use a laptop.
+
 ---
 
 ## 3. Tester questions (draft)
@@ -47,17 +49,9 @@ Optional, one more: **Would you send this to a friend? Why or why not?**
 
 ---
 
-## 4. How testers report back **[you decide]**
+## 4. How testers report back (decided Dec 4)
 
-Pick one. Simplest to answer usually wins:
-
-| Option | Good | Not so good |
-|---|---|---|
-| **Reply to your text or email** | Zero setup; they already talk to you | Answers are scattered; you collect them by hand |
-| **A short Google Form** | Answers land in one sheet; same questions for everyone | One more link; feels more formal |
-| **A quick video call or chat after playing** | You hear tone and see reactions; best for question 2 | Needs scheduling; harder for 3 people in 3 days |
-
-Recommendation: **reply by text or email** with the 6 questions pasted in the message, plus an offer of a 10-minute call for anyone who wants it. With 3 testers, a form is more setup than it saves.
+**By replying to Amanda's text or email.** The message includes the questions, so testers just answer underneath. Amanda also offers a 10-minute call to anyone who'd rather talk.
 
 Ask for **screenshots or a screen recording** of anything that breaks (iPhone: Control Centre → Screen Recording).
 
@@ -75,7 +69,7 @@ Say it plainly in the message, because they'll be using photos of their own dogs
 
 - [ ] Amanda has played the public link on her iPhone (sound on silent, sound in headphones, a full round, add a dog).
 - [ ] Laptop play checked on the public link.
-- [ ] Android checked, or the testers are told it's iPhone-and-laptop only for now **[you decide, depends on whether anyone has an Android]**.
+- [ ] Testers are told the beta is for **iPhone and laptop only** (no Android device to test on; decided Dec 4).
 - [ ] Device checklist (`docs/testing/device-checklist.md`) run on the public link.
 - [ ] `npm test` and `npm run build` pass, and first load is under 3 MB.
 - [ ] Tester message sent with the link, the questions and the privacy note.

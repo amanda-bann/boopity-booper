@@ -27,8 +27,8 @@ import {
   HUD_MUTE_RESERVE,
   HUD_TEXT_SIZE,
 } from '../config.js';
-import { PALETTE, hex } from '../palette.js';
 import { addBackground, textStyle, cssToGame } from '../ui.js';
+import { theme } from '../theme/index.js';
 import { isBoop, isMousePointer, noseCentre } from '../logic/hitbox.js';
 import { speedAt, speedFraction } from '../logic/speed.js';
 import { RoundState, rollSneeze } from '../logic/round.js';
@@ -127,10 +127,6 @@ export class Sprint extends Phaser.Scene {
 
   buildHud() {
     const g = this.add.graphics().setDepth(HUD_DEPTH);
-    g.fillStyle(hex(PALETTE.bgDeep), 0.92);
-    g.fillRect(0, 0, GAME_WIDTH, HUD_HEIGHT);
-    g.fillStyle(hex(PALETTE.text), 1);
-    g.fillRect(0, HUD_HEIGHT - 6, GAME_WIDTH, 6);
     const y = (HUD_HEIGHT - 6) / 2;
     this.timeText = this.add
       .text(36, y, '', textStyle(HUD_TEXT_SIZE))
@@ -141,6 +137,8 @@ export class Sprint extends Phaser.Scene {
       .text((GAME_WIDTH - HUD_MUTE_RESERVE) / 2 + 60, y, '', textStyle(HUD_TEXT_SIZE))
       .setOrigin(0.5)
       .setDepth(HUD_DEPTH + 1);
+    // The bar behind the time and score comes from the UI theme (style 0 = the original bar).
+    theme().style.hudBar(this, g, { timeText: this.timeText, scoreText: this.scoreText, font: theme().font });
     this.shownSeconds = -1;
     this.shownScore = -1;
     this.updateHud();

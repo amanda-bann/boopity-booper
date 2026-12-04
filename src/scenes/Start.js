@@ -41,7 +41,9 @@ import {
   UI_FOOTER_FONT,
   UI_BOTTOM_MARGIN,
 } from '../config.js';
-import { PALETTE, hex } from '../palette.js';
+import { PALETTE } from '../palette.js';
+import { theme } from '../theme/index.js';
+import { hashString } from '../theme/shapes.js';
 import { addBackground, addButton, textStyle, toast, storage, prefersReducedMotion, cssToGame } from '../ui.js';
 import { RANDOM } from '../data/roster.js';
 import { dogStore, refreshRoster } from '../byod/runtime.js';
@@ -145,14 +147,17 @@ export class Start extends Phaser.Scene {
     const removeH = minTapGamePx(UI_REMOVE_H, c2g, UI_MIN_TAP_CSS);
 
     // Built bottom-up so the picker always fits on screen without scrolling.
+    // Lo-fi styles may set the title and footer flush left (style 0 centres them, as before).
+    const left = theme().style.pickerAlign === 'left';
+    const alignX = left ? UI_SIDE_MARGIN + 8 : GAME_WIDTH / 2;
     const footer = keep(
       this.add
-        .text(GAME_WIDTH / 2, GAME_HEIGHT - UI_BOTTOM_MARGIN, UI_FOOTER_TEXT, textStyle(UI_FOOTER_FONT, {
+        .text(alignX, GAME_HEIGHT - UI_BOTTOM_MARGIN, UI_FOOTER_TEXT, textStyle(UI_FOOTER_FONT, {
           fontStyle: 'normal',
-          align: 'center',
+          align: left ? 'left' : 'center',
           wordWrap: { width: CONTENT_W },
         }))
-        .setOrigin(0.5, 1),
+        .setOrigin(left ? 0 : 0.5, 1),
     );
     const removeCy = footer.y - footer.height - UI_CHIP_GAP - removeH / 2;
 
@@ -191,38 +196,27 @@ export class Start extends Phaser.Scene {
       y: chipsTop,
     });
 
-    const ink = hex(PALETTE.text);
+    const { style } = theme();
     chips.forEach((chip, i) => {
       const p = positions[i];
       const on = chip.kind !== 'add' && chip.id === this.selection;
       const fill = chip.kind === 'add' ? PALETTE.button : on ? PALETTE.accentSoft : PALETTE.white;
       const g = keep(this.add.graphics());
-      const r = Math.min(28, p.h / 2);
-      g.fillStyle(hex(fill), 1).fillRoundedRect(p.x, p.y, p.w, p.h, r);
-      // Selected: colour plus a thick dark outline and a check badge (not colour alone).
-      g.lineStyle(on ? 10 : 4, ink, 1).strokeRoundedRect(p.x, p.y, p.w, p.h, r);
-      if (on) {
-        const cx = p.x + p.w - 8;
-        const cy = p.y + 8;
-        const badge = keep(this.add.graphics().setDepth(2));
-        badge.fillStyle(ink, 1).fillCircle(cx, cy, UI_CHECK_R);
-        badge.lineStyle(5, hex(PALETTE.white), 1);
-        badge.beginPath();
-        badge.moveTo(cx - UI_CHECK_R * 0.45, cy);
-        badge.lineTo(cx - UI_CHECK_R * 0.1, cy + UI_CHECK_R * 0.38);
-        badge.lineTo(cx + UI_CHECK_R * 0.5, cy - UI_CHECK_R * 0.35);
-        badge.strokePath();
-      }
-      labels[i].setPosition(p.x + p.w / 2, p.y + p.h / 2);
+      // Drawn by the theme. Selected chips never rely on colour alone (outline + check badge).
+      const look = style.drawChip(this, g, { x: p.x, y: p.y, w: p.w, h: p.h, fill, on, kind: chip.kind, seed: hashString(chip.label) }, keep);
+      labels[i].setPosition(p.x + p.w / 2 + (look.labelDx ?? 0), p.y + p.h / 2);
+      if (look.labelAngle) labels[i].setAngle(look.labelAngle);
+      if (look.labelColor && look.labelColor !== PALETTE.text) labels[i].setColor(look.labelColor);
       const zone = keep(this.add.zone(p.x, p.y, p.w, p.h).setOrigin(0).setInteractive({ useHandCursor: true }));
       zone.on('pointerup', () => this.onChip(chip));
     });
 
     const title = keep(
       this.add
-        .text(GAME_WIDTH / 2, chipsTop - UI_CHIP_GAP, UI_PICKER_TITLE, textStyle(UI_PICKER_TITLE_FONT))
-        .setOrigin(0.5, 1),
+        .text(alignX, chipsTop - UI_CHIP_GAP, UI_PICKER_TITLE, textStyle(UI_PICKER_TITLE_FONT))
+        .setOrigin(left ? 0 : 0.5, 1),
     );
+    if (style.pickerTitleAngle) title.setAngle(style.pickerTitleAngle);
     const top = title.y - title.height;
     this.pickerRect = { x: 0, y: top, w: GAME_WIDTH, h: GAME_HEIGHT - top };
     this.fitLogo();
@@ -322,14 +316,7 @@ export class Start extends Phaser.Scene {
     // Container origin = bottom centre of Tek, so she pops up out of the ground.
     const bubbleBottom = -th - UI_BUBBLE_TAIL;
     this.bubbleText.setPosition(0, bubbleBottom - bh / 2);
-    const g = this.bubble.clear();
-    const ink = hex(PALETTE.text);
-    g.fillStyle(hex(PALETTE.white), 1).fillRoundedRect(-bw / 2, bubbleBottom - bh, bw, bh, 24);
-    g.lineStyle(4, ink, 1).strokeRoundedRect(-bw / 2, bubbleBottom - bh, bw, bh, 24);
-    g.fillStyle(hex(PALETTE.white), 1).fillTriangle(-14, bubbleBottom - 2, 14, bubbleBottom - 2, 0, bubbleBottom + UI_BUBBLE_TAIL);
-    g.lineStyle(4, ink, 1);
-    g.lineBetween(-14, bubbleBottom, 0, bubbleBottom + UI_BUBBLE_TAIL);
-    g.lineBetween(14, bubbleBottom, 0, bubbleBottom + UI_BUBBLE_TAIL);
+    theme().style.drawBubble(this.bubble.clear(), { bw, bh, bottom: bubbleBottom, tail: UI_BUBBLE_TAIL });
 
     return { w: Math.ceil(Math.max(bw, this.tekImage.displayWidth)), h: Math.ceil(bh + UI_BUBBLE_TAIL + th) };
   }

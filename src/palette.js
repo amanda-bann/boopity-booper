@@ -21,6 +21,10 @@ export const textPairsFor = (p) => [
   { name: 'Chip label on white', fg: p.text, bg: p.white },
   { name: 'Selected chip label on pale wheat', fg: p.text, bg: p.accentSoft },
   { name: 'Speech bubble text on white', fg: p.text, bg: p.white },
+  { name: 'HUD text on the bright green bar', fg: p.text, bg: p.bgDeep },
+  // Dev-only UI directions (src/theme/, ?ui=2 and ?ui=3):
+  { name: 'Riso selected chip: white label on deep forest', fg: p.white, bg: p.text },
+  { name: 'Sticker speech bubble and toast on pale wheat', fg: p.text, bg: p.accentSoft },
 ];
 
 // Text / background pairs used in the UI.

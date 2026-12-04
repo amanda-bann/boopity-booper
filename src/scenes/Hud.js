@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, STORAGE_MUTED, UI_MUTE_SIZE, UI_MUTE_MARGIN, UI_MIN_TAP_CSS } from '../config.js';
-import { PALETTE, hex } from '../palette.js';
+import { theme } from '../theme/index.js';
 import { storage, cssToGame } from '../ui.js';
 import { minTapGamePx } from '../logic/ui-layout.js';
 import { parseMuted, serializeMuted } from '../logic/ui-screens.js';
@@ -60,35 +60,8 @@ export class Hud extends Phaser.Scene {
     this.draw();
   }
 
-  // Speaker icon, with sound waves or a cross. Drawn around (0, 0).
+  // Speaker icon, with sound waves or a cross, drawn by the active theme around (0, 0).
   draw() {
-    const g = this.icon;
-    const h = UI_MUTE_SIZE / 2;
-    const ink = hex(PALETTE.text);
-    const dy = this.pressed ? 4 : 0;
-    g.clear();
-    g.fillStyle(ink, 1).fillRoundedRect(-h, -h + 4, h * 2, h * 2 - 4, 26);
-    g.fillStyle(hex(this.muted ? PALETTE.bgDeep : PALETTE.white), 1).fillRoundedRect(-h, -h + dy, h * 2, h * 2 - 4, 26);
-    g.lineStyle(4, ink, 1).strokeRoundedRect(-h, -h + dy, h * 2, h * 2 - 4, 26);
-
-    const cx = -12;
-    const cy = -2 + dy;
-    // Speaker: a small box and a cone.
-    g.fillStyle(ink, 1);
-    g.fillRect(cx - 18, cy - 10, 12, 20);
-    g.fillTriangle(cx - 8, cy - 10, cx + 10, cy - 24, cx + 10, cy + 24);
-    g.fillTriangle(cx - 8, cy - 10, cx + 10, cy + 24, cx - 8, cy + 10);
-    g.lineStyle(5, ink, 1);
-    if (this.muted) {
-      g.lineBetween(cx + 20, cy - 12, cx + 40, cy + 12);
-      g.lineBetween(cx + 20, cy + 12, cx + 40, cy - 12);
-    } else {
-      g.beginPath();
-      g.arc(cx + 10, cy, 14, -Math.PI / 4, Math.PI / 4);
-      g.strokePath();
-      g.beginPath();
-      g.arc(cx + 10, cy, 26, -Math.PI / 4, Math.PI / 4);
-      g.strokePath();
-    }
+    theme().style.drawMute(this.icon, { h: UI_MUTE_SIZE / 2, muted: this.muted, pressed: this.pressed });
   }
 }

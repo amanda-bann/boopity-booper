@@ -78,7 +78,9 @@ I asked for honest pushback against the goals (beta to 3 testers on Thu Dec 10; 
 - **Bring-your-own-dog is crop-only for the beta.** The "Remove background" step (an 18 MB download on the phone) is switched off: fewer moving parts and no big download on mobile data. The code stays, ready to switch back on after the beta.
 - Drafted the beta plan: goals, tester questions and how testers report back (`docs/testing/beta-plan.md`).
 
-**Still open:** finalising the beta plan, Android testing, and the deploy check once I push.
+- **Testers reply by text or email** (questions pasted into the message, a call offered). **The beta is iPhone and laptop only:** none of us has an Android phone to test on, so we won't promise it.
+
+**Still open:** the final wording of the tester questions, and the deploy check once I push.
 
 ---
 
@@ -86,6 +88,10 @@ I asked for honest pushback against the goals (beta to 3 testers on Thu Dec 10; 
 Even in Meadow Zing, something still didn't feel modern. The buttons were the giveaway: every one was the same rounded pill, with the same radius, size and outline, in a system font with thick white outlines on the text, all perfectly centred and geometric. That's the default look of apps built with an AI, and it's where the human part has to come in, or the game looks like everyone else's.
 
 **Direction:** modern but lo-fi, soft but happy, hand-touched. **Plan:** a designer builds three distinct lo-fi UI styles and a shortlist of four fonts that I can flip between in the running game. I choose the direction now, and later I hand-make the final pieces (buttons, icons), the same way I'm making the title art and backgrounds.
+
+**Picked (Dec 4): style 3, the die-cut sticker look.** None of the first four fonts felt right yet, so a second round of eight rounder, bubblier fonts (Fredoka, Baloo 2, Nunito, Sniglet, Grandstander, Chewy, Lilita One, Gluten) went in to try on the sticker look.
+
+**Font picked (Dec 4): Nunito.** The bubbly round-2 fonts tipped into the 90s classroom look I want to avoid. The split I landed on: the bubbliness lives in my hand-made title, and everything else is clean but rounded. Nunito won a side-by-side against Rubik: it's modern and soft, with rounded stroke ends on plain letter shapes, and it stays readable at a glance mid-sprint.
 
 ## Screenshots to capture
 - [ ] Old lavender look vs Meadow Zing, same screen (start and gameplay). The old look can be rebuilt from commit `02c4bda`.
