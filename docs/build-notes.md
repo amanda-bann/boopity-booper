@@ -1,0 +1,94 @@
+# Build notes
+
+A running record of decisions, findings and changes of direction while building Boopity Booper. It feeds the README and the portfolio case study, so each entry says **what** changed, **why**, and **what we learned**. Newest entries go at the bottom of each day; days in date order.
+
+Screenshots go in `docs/notes-img/` and are named `YYYY-MM-DD-what.png` (for example `2026-12-04-palette-before.png`).
+
+---
+
+## Tue Dec 2, 2026: from idea to playable prototype
+
+**Decisions**
+- Named it **Boopity Booper**. Built as a real product, not a toy: specs and tasks in OpenSpec, tests from day one, a security review, and a 3 MB first-load budget.
+- **Bring your own dog** is in the beta, and it runs entirely on the device: photos never leave the phone.
+- Boop effects had to feel satisfying from the very first version (squish, tilt, hearts, a pitch that rises with a streak), plus a rare **sneeze**.
+- Built-in dogs are my own: **Tek** (husky) and **Snorri** (beagle). I cut them out of the backgrounds in Photoshop, and I mark every nose position myself with a dev tool, so it feels hand-made rather than machine-guessed.
+- A designer's first board of options was "not at all what I had in mind". Direction reset: a lush, natural look, with backgrounds that feel organic rather than patterned.
+
+**Learned**
+- Phones are the target. Early laptop testers missed a lot of boops; noted, but not yet acted on.
+- Playtest tuning: the end-of-round speed came down from 0.9 to 0.7 because the last seconds felt frantic.
+
+**State at end of day:** both dogs playable (6 photos each), 370 tests passing, first load about 1.06 MB of 3 MB. First local commit.
+
+---
+
+## Fri Dec 4, 2026: re-trims, a sneeze nobody saw, and a new look
+
+### Re-trimmed photos, fewer re-marks than expected
+I re-cropped all twelve cut-outs. After reprocessing, **only 5 came out different**; the other edits only trimmed transparent edges, so their nose marks still lined up. The nose-marking tool learned to open just a list of photos (`?nosemark=tek-2,tek-5,...`), so I re-marked 5 noses instead of 12.
+
+### The sneeze nobody noticed
+After more than 25 boops on two devices, I had never seen a sneeze. Two causes:
+1. **Chance:** at 1 in 25, a whole round could pass without one.
+2. **Design:** the "achoo!" was the same size as "boop!" and appeared *under the player's finger*, so it was covered.
+
+**Fix:** the sneeze now happens about 1 in 10 boops and is the one effect allowed to break the 0.4-second effect budget. The dog freezes for 0.7 s and shakes, a big "achoo!" pops up mid-screen and wiggles, and the burst of hearts is bigger. Reduced-motion players still see the big word, without the shake.
+
+**Learned:** a reward the player can't see is no reward. Put feedback where the eyes are, not where the finger is.
+
+### Why laptop play felt impossible
+With a trackpad I could barely land one boop. The numbers explained it: most noses are 44 px targets (the size a finger tap needs), moving up to about 300 px a second. Tapping one with a finger is easy; *chasing* one with a cursor is very hard.
+
+**Options considered:** a bigger target for mouse and trackpad, a slower dog on computers, or a bit of both.
+**Chosen:** a bigger target, for mouse and trackpad only: twice the nose size, at least 88 px. Phones are unchanged, and so is the pace.
+**Result:** "Play now on the laptop is great." A dev overlay (`?hitbox`) draws the real target, which also proved there was no click-position bug.
+
+**Learned:** the same mechanic is a different game with a different input. Measure before tuning.
+
+### No sound on iPhone
+The likely cause is the iPhone's silent switch: web pages are silenced even in headphones, while YouTube is not. The game now asks Safari for a "playback" audio session (iOS 17+), so it behaves like a video app. *Still to confirm on a real host over HTTPS.*
+
+### From lavender to Meadow Zing
+The original lavender / gold / pink palette felt like "1980s–1990s internet", which is exactly what I don't want. The goal is modern, with a lo-fi feel. Three green-and-gold palettes were added with a live in-game switch (`?palette=4`), so I compared them in the real game rather than as swatches. I picked **Meadow**, asked for a brighter, bouncier green, and chose **Meadow Zing** from two brighter versions: "the most playfulness and happiness. I want the game to feel soft but happy."
+
+The dotted background was replaced with a plain **soft green wash** (lighter glow up top, a brighter green toward the edges). Reaction: "much more eye-catching and pleasing to look at."
+
+| | Background | Text | Buttons | Accent |
+|---|---|---|---|---|
+| Before | lavender `#E9E0FB` | plum `#3A2266` | gold `#F4C542` | pink `#FF7BB0` |
+| After (Meadow Zing) | spring green `#DBF7BE` | forest `#1E3D17` | honey gold `#F5C443` | warm orange `#EF7340` |
+
+**Learned:** choosing colours inside the running game beats choosing from a board. The rejected board on Dec 2 and the quick pick here came from the same person; the difference was context.
+
+### Sounds: my own voice
+Rather than stock effects, I'm recording my own sneeze (and maybe the boop). Raw recordings live in `raw-sounds/` (kept out of git, like the raw photos).
+
+### Critical-friend review, and what I decided
+I asked for honest pushback against the goals (beta to 3 testers on Thu Dec 10; a portfolio piece built like a real product). The main points raised:
+- Nothing is deployed yet, and most real-device checks are still open.
+- The beta needs stated goals, tester questions and a way for testers to report back.
+- My art list (logo, watercolours, sounds, start-scene art) is all on the critical path.
+- The plan docs had fallen behind the decisions.
+
+**Decided:**
+- **Art cut-off is Monday, Dec 7.** Whatever isn't ready for the title ships as placeholder; the green wash stays as the background for the beta.
+- **We stay local until it's ready for the beta.** Nothing goes to GitHub until it's ready; then I push and deploy.
+- Start these build notes.
+- **Bring-your-own-dog is crop-only for the beta.** The "Remove background" step (an 18 MB download on the phone) is switched off: fewer moving parts and no big download on mobile data. The code stays, ready to switch back on after the beta.
+- Drafted the beta plan: goals, tester questions and how testers report back (`docs/testing/beta-plan.md`).
+
+**Still open:** finalising the beta plan, Android testing, and the deploy check once I push.
+
+---
+
+### De-Claudifying the interface
+Even in Meadow Zing, something still didn't feel modern. The buttons were the giveaway: every one was the same rounded pill, with the same radius, size and outline, in a system font with thick white outlines on the text, all perfectly centred and geometric. That's the default look of apps built with an AI, and it's where the human part has to come in, or the game looks like everyone else's.
+
+**Direction:** modern but lo-fi, soft but happy, hand-touched. **Plan:** a designer builds three distinct lo-fi UI styles and a shortlist of four fonts that I can flip between in the running game. I choose the direction now, and later I hand-make the final pieces (buttons, icons), the same way I'm making the title art and backgrounds.
+
+## Screenshots to capture
+- [ ] Old lavender look vs Meadow Zing, same screen (start and gameplay). The old look can be rebuilt from commit `02c4bda`.
+- [ ] The `?hitbox` overlay on a laptop, showing the bigger target.
+- [ ] The big sneeze, mid-shake (`?sneeze`).
+- [ ] Before/after of a re-trimmed photo (tek-2).

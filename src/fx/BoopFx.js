@@ -20,6 +20,14 @@ import {
   SNEEZE_SHAKE_DEG,
   SNEEZE_SHAKE_CYCLES,
   SNEEZE_SHAKE_MS,
+  SNEEZE_PAUSE_MS,
+  SNEEZE_WORD_SIZE,
+  SNEEZE_WORD_Y,
+  SNEEZE_WORD_MS,
+  SNEEZE_WORD_SHAKE_DEG,
+  SNEEZE_BURST_MULT,
+  GAME_WIDTH,
+  GAME_HEIGHT,
   SPRING_EASE_PARAMS,
   PARTICLE_LIFESPAN_MS,
   PARTICLE_SPEED_MIN,
@@ -80,12 +88,12 @@ export class BoopFx {
     this.poses = new WeakMap();
 
     ensureFxTexture(scene);
-    const pinks = [hex(PALETTE.pink), hex(PALETTE.pinkSoft)];
-    const golds = [hex(PALETTE.gold), hex(PALETTE.goldDeep)];
+    const pinks = [hex(PALETTE.accent), hex(PALETTE.accentSoft)];
+    const golds = [hex(PALETTE.button), hex(PALETTE.buttonDeep)];
     this.emitter = scene.add
       .particles(0, 0, FX_TEXTURE, {
         frame: ['heart', 'sparkle'],
-        tint: [...pinks, ...golds, hex(PALETTE.pink)],
+        tint: [...pinks, ...golds, hex(PALETTE.accent)],
         speed: { min: PARTICLE_SPEED_MIN, max: PARTICLE_SPEED_MAX },
         angle: { min: 0, max: 360 },
         scale: { start: 1.1, end: 0.3 },
@@ -101,7 +109,7 @@ export class BoopFx {
     this.puff = scene.add
       .particles(0, 0, FX_TEXTURE, {
         frame: 'sparkle',
-        tint: hex(PALETTE.lavenderDeep),
+        tint: hex(PALETTE.bgDeep),
         speed: { min: 50, max: 110 },
         angle: { min: 0, max: 360 },
         scale: { start: 0.55, end: 0.1 },
@@ -122,10 +130,19 @@ export class BoopFx {
     }
     this.wordNext = 0;
 
+    // One big "achoo!" for the sneeze, centred on the play area, never under the finger.
+    this.achoo = scene.add
+      .text(GAME_WIDTH / 2, GAME_HEIGHT * SNEEZE_WORD_Y, 'achoo!', textStyle(SNEEZE_WORD_SIZE, { stroke: PALETTE.white, strokeThickness: 18 }))
+      .setOrigin(0.5)
+      .setDepth(FX_DEPTH + 2)
+      .setColor(PALETTE.accent)
+      .setVisible(false);
+    this.achooTweens = [];
+
     this.rings = [];
     for (let i = 0; i < MISS_POOL_SIZE; i++) {
       const ring = scene.add.circle(0, 0, MISS_RING_RADIUS).setDepth(FX_DEPTH).setVisible(false);
-      ring.setStrokeStyle(5, hex(PALETTE.plum), 1);
+      ring.setStrokeStyle(5, hex(PALETTE.text), 1);
       this.rings.push({ ring, tweens: [] });
     }
     this.ringNext = 0;
@@ -142,11 +159,49 @@ export class BoopFx {
    */
   play(sprite, point, level = 1, { sneeze = false } = {}) {
     this.squish(sprite, sneeze);
-    this.burst(point, level);
-    this.word(point, sneeze ? 'achoo!' : 'boop!', sneeze);
+    this.burst(point, level, sneeze);
+    if (sneeze) this.bigAchoo();
+    else this.word(point, 'boop!', false);
     this.haptic();
     this.sound(sneeze ? 'sneeze' : 'boop', level);
-    return { hitStopMs: this.reduced ? 0 : HIT_STOP_MS };
+    if (this.reduced) return { hitStopMs: 0 };
+    return { hitStopMs: sneeze ? SNEEZE_PAUSE_MS : HIT_STOP_MS };
+  }
+
+  /** The sneeze's big "achoo!": pops in, shakes side to side, then fades. Calm under reduced motion. */
+  bigAchoo() {
+    this.achooTweens.forEach((t) => t.stop());
+    const t = this.achoo;
+    const tweens = this.scene.tweens;
+    t.setAlpha(1).setAngle(0).setScale(this.reduced ? 1 : 0.3).setVisible(true);
+    const popMs = 180;
+    const fadeMs = 300;
+    this.achooTweens = [
+      tweens.add({ targets: t, scale: 1, duration: this.reduced ? 1 : popMs, ease: 'Back.Out' }),
+      tweens.add({
+        targets: t,
+        alpha: { from: 1, to: 0 },
+        delay: SNEEZE_WORD_MS - fadeMs,
+        duration: fadeMs,
+        ease: 'Quad.In',
+        onComplete: () => t.setVisible(false),
+      }),
+    ];
+    if (!this.reduced) {
+      const swingMs = 70;
+      const swings = Math.max(1, Math.round((SNEEZE_WORD_MS - fadeMs - popMs) / (swingMs * 2)));
+      this.achooTweens.push(
+        tweens.add({
+          targets: t,
+          angle: { from: -SNEEZE_WORD_SHAKE_DEG, to: SNEEZE_WORD_SHAKE_DEG },
+          duration: swingMs,
+          yoyo: true,
+          repeat: swings - 1,
+          ease: 'Sine.InOut',
+          onComplete: () => t.setAngle(0),
+        }),
+      );
+    }
   }
 
   /** Light miss cue: a quick ring with a tiny wobble and a puff at the tap point. No sound. */
@@ -247,8 +302,9 @@ export class BoopFx {
     apply();
   }
 
-  burst(point, level) {
-    this.emitter.explode(burstCount(level, this.reduced), point.x, point.y);
+  burst(point, level, sneeze = false) {
+    const n = burstCount(level, this.reduced);
+    this.emitter.explode(sneeze && !this.reduced ? Math.round(n * SNEEZE_BURST_MULT) : n, point.x, point.y);
   }
 
   word(point, label, sneeze) {
@@ -257,7 +313,7 @@ export class BoopFx {
     slot.tween?.stop();
     const t = slot.text;
     t.setText(label)
-      .setColor(sneeze ? PALETTE.pink : PALETTE.plum)
+      .setColor(sneeze ? PALETTE.accent : PALETTE.text)
       .setPosition(point.x, point.y - 40)
       .setAlpha(1)
       .setScale(this.reduced ? 1 : 0.6)

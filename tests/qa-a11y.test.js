@@ -43,7 +43,7 @@ describe('spec values pinned in config.js', () => {
     expect(C.HIT_STOP_MS).toBeLessThanOrEqual(80);
     expect(C.HAPTIC_MS).toBeCloseTo(15, -1);
     expect(C.STREAK_CAP).toBe(5);
-    expect(C.SNEEZE_CHANCE).toBeCloseTo(1 / 25);
+    expect(C.SNEEZE_CHANCE).toBeCloseTo(1 / 10);
   });
   it('game-audio pitch variation is +/- 8%', () => expect(C.PITCH_VARIATION).toBeCloseTo(0.08));
   it('bring-your-own-dog limits', () => {
@@ -130,10 +130,10 @@ describe('readable text size', () => {
 
 describe('non-text contrast (WCAG 1.4.11, 3:1)', () => {
   it('button outline (plum) stands out from the lavender background', () => {
-    expect(contrast(PALETTE.plum, PALETTE.lavender)).toBeGreaterThanOrEqual(3);
+    expect(contrast(PALETTE.text, PALETTE.bg)).toBeGreaterThanOrEqual(3);
   });
   it('button outline (plum) stands out from the gold fill', () => {
-    expect(contrast(PALETTE.plum, PALETTE.gold)).toBeGreaterThanOrEqual(3);
+    expect(contrast(PALETTE.text, PALETTE.button)).toBeGreaterThanOrEqual(3);
   });
 });
 

@@ -9,15 +9,18 @@ import { Results } from './scenes/Results.js';
 import { PhotoCrop } from './scenes/PhotoCrop.js';
 import { NoseMark } from './scenes/NoseMark.js';
 import { Hud } from './scenes/Hud.js';
+import { useMediaAudioSession } from './audioSession.js';
 
 // Scene order matters: Hud is last so it draws (and gets input) above every other scene.
 // Shown in the console so Amanda can confirm which build a device is running (checklist M-23).
 console.info(`Boopity Booper build ${__BUILD_ID__}`);
 
+useMediaAudioSession();
+
 export const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  backgroundColor: PALETTE.lavender,
+  backgroundColor: PALETTE.bg,
   width: GAME_WIDTH,
   height: GAME_HEIGHT,
   scale: {

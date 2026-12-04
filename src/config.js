@@ -23,6 +23,10 @@ export const PHOTO_SWAP_DELAY_MS = 140;
 
 // Hitbox
 export const MIN_HITBOX_PX = 44; // CSS px, diameter
+// Mouse/trackpad clicks chase a moving nose with a cursor, which is far harder than a finger tap,
+// so they get a bigger target (Amanda's pick, Dec 4). Touch and pen are unchanged.
+export const MOUSE_HITBOX_SCALE = 2; // times the drawn nose radius
+export const MIN_HITBOX_MOUSE_PX = 88; // CSS px, diameter
 
 // Boop effects
 export const SQUASH = 0.15;
@@ -37,7 +41,7 @@ export const BURST_REDUCED_MOTION = 3;
 export const STREAK_CAP = 5;
 export const PITCH_VARIATION = 0.08; // +/- 8%
 export const STREAK_PITCH_CENTS = 100;
-export const SNEEZE_CHANCE = 1 / 25;
+export const SNEEZE_CHANCE = 1 / 10; // was 1/25: a whole round could pass without one (Dec 4)
 export const WORD_POP_MS = 380;
 
 // Screens
@@ -107,9 +111,16 @@ export const UI_RESULTS_BUTTON_W = 440;
 export const UI_RESULTS_BUTTON_H = 110;
 
 // gameplay engineer
-export const SNEEZE_SHAKE_DEG = 10; // peak angle of the sneeze wiggle
-export const SNEEZE_SHAKE_CYCLES = 4; // wiggles in one sneeze
-export const SNEEZE_SHAKE_MS = 360;
+export const SNEEZE_SHAKE_DEG = 16; // peak angle of the sneeze wiggle
+export const SNEEZE_SHAKE_CYCLES = 5; // wiggles in one sneeze
+export const SNEEZE_SHAKE_MS = 600;
+// The sneeze is the one effect allowed past the 400 ms budget: it is rare and meant to stand out.
+export const SNEEZE_PAUSE_MS = 700; // the dog stops moving this long (the round timer keeps running)
+export const SNEEZE_WORD_SIZE = 150; // big "achoo!" in the middle of the play area
+export const SNEEZE_WORD_Y = 0.4; // fraction of the game height
+export const SNEEZE_WORD_MS = 1000; // pop in, shake, hold, fade
+export const SNEEZE_WORD_SHAKE_DEG = 7;
+export const SNEEZE_BURST_MULT = 2.5; // extra particles on a sneeze
 export const SPRING_EASE_PARAMS = [1, 0.3]; // Elastic.Out amplitude, period
 export const PARTICLE_LIFESPAN_MS = 380; // max; every effect ends within 400 ms
 export const PARTICLE_SPEED_MIN = 160;
@@ -136,5 +147,8 @@ export const BG_MIN_COVERAGE = 0.03; // below this share of dog pixels we say no
 // Worst case (no gzip) download for background removal: WASM 14.7 MB + loader 0.3 MB +
 // DeepLab v3 model 2.8 MB. Shown on the button so players on phone data know first.
 export const BG_DOWNLOAD_MB = 18;
+// Beta: crop-only bring-your-own-dog (Amanda, Dec 4). The "Remove background" button is hidden,
+// so the 18 MB never downloads. The code and vendor files stay, ready to switch back on.
+export const BG_REMOVE_ENABLED = false;
 export const MAX_PHOTOS_PER_DOG = 1; // beta: one photo per player dog
 export const PHOTO_MAX_FILE_BYTES = 40 * 1024 * 1024; // bigger picks get the friendly error before decoding

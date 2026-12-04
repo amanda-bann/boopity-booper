@@ -15,6 +15,8 @@ import {
   DOG_MAX_W,
   DOG_MAX_H,
   MIN_HITBOX_PX,
+  MIN_HITBOX_MOUSE_PX,
+  MOUSE_HITBOX_SCALE,
   SQUASH,
   TILT_DEG,
   SNEEZE_SHAKE_DEG,
@@ -27,7 +29,7 @@ import {
 } from '../config.js';
 import { PALETTE, hex } from '../palette.js';
 import { addBackground, textStyle, cssToGame } from '../ui.js';
-import { isBoop, noseCentre } from '../logic/hitbox.js';
+import { isBoop, isMousePointer, noseCentre } from '../logic/hitbox.js';
 import { speedAt, speedFraction } from '../logic/speed.js';
 import { RoundState, rollSneeze } from '../logic/round.js';
 import { chooseDog, nextPhotoIndex } from '../data/roster.js';
@@ -45,6 +47,9 @@ import {
   placeForNose,
   frameSteps,
 } from '../fx/motion.js';
+
+// Dev only: ?sneeze makes every boop a sneeze, to check the sneeze sound and effect.
+const DEV_ALWAYS_SNEEZE = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).has('sneeze');
 
 const DOG_DEPTH = 10;
 const HUD_DEPTH = 100;
@@ -92,7 +97,7 @@ export class Sprint extends Phaser.Scene {
     this.hitDebug = null;
     if (import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).has('hitbox')) {
       import('../dev/hitDebug.js').then(({ attachHitDebug }) => {
-        if (this.round && !this.leaving) this.hitDebug = attachHitDebug(this, { minHitboxCss: MIN_HITBOX_PX, cssToGame });
+        if (this.round && !this.leaving) this.hitDebug = attachHitDebug(this, { minHitboxCss: MIN_HITBOX_PX, cssToGame, mouseScale: MOUSE_HITBOX_SCALE, minHitboxMouseCss: MIN_HITBOX_MOUSE_PX });
       });
     }
 
@@ -122,9 +127,9 @@ export class Sprint extends Phaser.Scene {
 
   buildHud() {
     const g = this.add.graphics().setDepth(HUD_DEPTH);
-    g.fillStyle(hex(PALETTE.lavenderDeep), 0.92);
+    g.fillStyle(hex(PALETTE.bgDeep), 0.92);
     g.fillRect(0, 0, GAME_WIDTH, HUD_HEIGHT);
-    g.fillStyle(hex(PALETTE.plum), 1);
+    g.fillStyle(hex(PALETTE.text), 1);
     g.fillRect(0, HUD_HEIGHT - 6, GAME_WIDTH, 6);
     const y = (HUD_HEIGHT - 6) / 2;
     this.timeText = this.add
@@ -203,11 +208,15 @@ export class Sprint extends Phaser.Scene {
     if (!this.round || this.round.ended || this.leaving) return;
     if (this.scene.get('Hud')?.isOver?.(pointer)) return;
     const point = { x: pointer.x, y: pointer.y };
+    const mouse = isMousePointer(pointer);
     const hit = isBoop(point, this.sprite, this.photo.nose, {
       minHitboxCss: MIN_HITBOX_PX,
       cssToGame: cssToGame(this),
+      mouse,
+      mouseScale: MOUSE_HITBOX_SCALE,
+      minHitboxMouseCss: MIN_HITBOX_MOUSE_PX,
     });
-    this.hitDebug?.tap(point, hit);
+    this.hitDebug?.tap(point, hit, mouse);
     if (!hit) {
       this.round.miss();
       this.fx.miss(point);
@@ -216,7 +225,7 @@ export class Sprint extends Phaser.Scene {
     const level = this.round.boop();
     if (level === null) return;
     this.updateHud();
-    const sneeze = rollSneeze(SNEEZE_CHANCE);
+    const sneeze = rollSneeze(DEV_ALWAYS_SNEEZE ? 1 : SNEEZE_CHANCE);
     const { hitStopMs } = this.fx.play(this.sprite, point, level, { sneeze });
     this.freezeMs = Math.max(this.freezeMs, hitStopMs);
     this.dir = nudgeDirection(this.dir.dx, this.dir.dy, DIRECTION_NUDGE_DEG, MIN_AXIS_ANGLE_DEG);

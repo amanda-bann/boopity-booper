@@ -191,21 +191,21 @@ export class Start extends Phaser.Scene {
       y: chipsTop,
     });
 
-    const plum = hex(PALETTE.plum);
+    const ink = hex(PALETTE.text);
     chips.forEach((chip, i) => {
       const p = positions[i];
       const on = chip.kind !== 'add' && chip.id === this.selection;
-      const fill = chip.kind === 'add' ? PALETTE.gold : on ? PALETTE.pinkSoft : PALETTE.white;
+      const fill = chip.kind === 'add' ? PALETTE.button : on ? PALETTE.accentSoft : PALETTE.white;
       const g = keep(this.add.graphics());
       const r = Math.min(28, p.h / 2);
       g.fillStyle(hex(fill), 1).fillRoundedRect(p.x, p.y, p.w, p.h, r);
-      // Selected: colour plus a thick plum outline and a check badge (not colour alone).
-      g.lineStyle(on ? 10 : 4, plum, 1).strokeRoundedRect(p.x, p.y, p.w, p.h, r);
+      // Selected: colour plus a thick dark outline and a check badge (not colour alone).
+      g.lineStyle(on ? 10 : 4, ink, 1).strokeRoundedRect(p.x, p.y, p.w, p.h, r);
       if (on) {
         const cx = p.x + p.w - 8;
         const cy = p.y + 8;
         const badge = keep(this.add.graphics().setDepth(2));
-        badge.fillStyle(plum, 1).fillCircle(cx, cy, UI_CHECK_R);
+        badge.fillStyle(ink, 1).fillCircle(cx, cy, UI_CHECK_R);
         badge.lineStyle(5, hex(PALETTE.white), 1);
         badge.beginPath();
         badge.moveTo(cx - UI_CHECK_R * 0.45, cy);
@@ -323,11 +323,11 @@ export class Start extends Phaser.Scene {
     const bubbleBottom = -th - UI_BUBBLE_TAIL;
     this.bubbleText.setPosition(0, bubbleBottom - bh / 2);
     const g = this.bubble.clear();
-    const plum = hex(PALETTE.plum);
+    const ink = hex(PALETTE.text);
     g.fillStyle(hex(PALETTE.white), 1).fillRoundedRect(-bw / 2, bubbleBottom - bh, bw, bh, 24);
-    g.lineStyle(4, plum, 1).strokeRoundedRect(-bw / 2, bubbleBottom - bh, bw, bh, 24);
+    g.lineStyle(4, ink, 1).strokeRoundedRect(-bw / 2, bubbleBottom - bh, bw, bh, 24);
     g.fillStyle(hex(PALETTE.white), 1).fillTriangle(-14, bubbleBottom - 2, 14, bubbleBottom - 2, 0, bubbleBottom + UI_BUBBLE_TAIL);
-    g.lineStyle(4, plum, 1);
+    g.lineStyle(4, ink, 1);
     g.lineBetween(-14, bubbleBottom, 0, bubbleBottom + UI_BUBBLE_TAIL);
     g.lineBetween(14, bubbleBottom, 0, bubbleBottom + UI_BUBBLE_TAIL);
 

@@ -33,6 +33,13 @@ The nose hitbox SHALL be at least 44 × 44 CSS pixels on screen, even when the d
 - **WHEN** the photo is scaled so the nose is drawn smaller than 44 × 44 CSS pixels
 - **THEN** the hitbox stays 44 × 44 CSS pixels, centred on the nose
 
+### Requirement: Nose hitbox is bigger for mouse and trackpad
+A click with a mouse or trackpad SHALL count within twice the drawn nose radius, and within at least 88 × 88 CSS pixels, because chasing a moving nose with a cursor is much harder than tapping it with a finger. Touch and pen taps SHALL keep the phone hitbox.
+
+#### Scenario: Trackpad click near the nose
+- **WHEN** a player on a computer clicks just outside the phone hitbox but within the bigger one
+- **THEN** it counts as a boop, while the same spot tapped with a finger is a miss
+
 ### Requirement: Satisfying boop effects
 Every boop SHALL feel good from the first prototype. A boop SHALL trigger all of these together, starting within one frame of the tap:
 - a squish-and-spring of the photo (squash about 15% toward the tap, then an elastic bounce back), plus a small random head tilt of up to ±8°
@@ -41,7 +48,7 @@ Every boop SHALL feel good from the first prototype. A boop SHALL trigger all of
 - the boop sound (see game-audio)
 - a short haptic pulse (about 15 ms) on devices that support vibration
 
-Each effect SHALL be finished within 400 ms. Effects SHALL NOT block the next boop, and the hitbox SHALL keep following the squished and tilted photo.
+Each effect SHALL be finished within 400 ms, except the rare sneeze (see below). Effects SHALL NOT block the next boop, and the hitbox SHALL keep following the squished and tilted photo.
 
 #### Scenario: Boop feedback
 - **WHEN** the player boops the nose
@@ -67,14 +74,14 @@ Effects SHALL grow a little with consecutive boops without a miss: the burst get
 - **THEN** the next boop plays the base-size effect and base pitch
 
 ### Requirement: Rare sneeze
-About 1 in 25 boops SHALL play a sneeze reaction instead of the usual tilt, such as a quick shake and an "achoo!" pop. The sneeze SHALL count as a normal boop.
+About 1 in 10 boops SHALL play a sneeze reaction instead of the usual tilt. The sneeze SHALL stand out: the dog's movement pauses for under a second while it shakes, and a big "achoo!" pops up in the middle of the play area (not under the finger) and shakes before it fades, with a bigger particle burst. The round timer keeps running. The sneeze SHALL count as a normal boop.
 
 #### Scenario: Sneeze
 - **WHEN** a boop rolls the sneeze reaction
-- **THEN** the dog shakes, "achoo!" appears, and the score goes up by 1 as usual
+- **THEN** the dog stops and shakes, a big "achoo!" appears mid-screen and shakes, and the score goes up by 1 as usual
 
 ### Requirement: Reduced motion is respected
-When the device reports `prefers-reduced-motion: reduce`, the game SHALL drop the tilt, the shake, and the hit-stop, and SHALL shrink the particle burst. The squish, the word pop, the sound, and haptics SHALL remain.
+When the device reports `prefers-reduced-motion: reduce`, the game SHALL drop the tilt, the shake, and the hit-stop, and SHALL shrink the particle burst. The squish, the word pop (including the big "achoo!", without its shake), the sound, and haptics SHALL remain.
 
 #### Scenario: Reduced motion on
 - **WHEN** the player has reduced motion turned on and boops

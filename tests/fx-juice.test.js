@@ -57,12 +57,17 @@ describe('randomTilt', () => {
 });
 
 describe('effect timing budget', () => {
-  it('every effect finishes within 400 ms', () => {
+  it('every effect finishes within 400 ms, except the rare sneeze', () => {
     expect(C.SQUASH_IN_MS + C.SPRING_BACK_MS).toBeLessThanOrEqual(400);
     expect(C.WORD_POP_MS).toBeLessThanOrEqual(400);
     expect(C.PARTICLE_LIFESPAN_MS).toBeLessThanOrEqual(400);
-    expect(C.SNEEZE_SHAKE_MS).toBeLessThanOrEqual(400);
     expect(C.MISS_RING_MS).toBeLessThanOrEqual(400);
     expect(C.HIT_STOP_MS).toBeLessThanOrEqual(400);
+  });
+
+  it('the sneeze stands out but stays short: shake within the pause, all over in about a second', () => {
+    expect(C.SNEEZE_SHAKE_MS).toBeLessThanOrEqual(C.SNEEZE_PAUSE_MS);
+    expect(C.SNEEZE_PAUSE_MS).toBeLessThanOrEqual(1000);
+    expect(C.SNEEZE_WORD_MS).toBeLessThanOrEqual(1200);
   });
 });

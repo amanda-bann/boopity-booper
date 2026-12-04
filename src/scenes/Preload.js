@@ -18,10 +18,10 @@ export class Preload extends Phaser.Scene {
     const x = (GAME_WIDTH - barW) / 2;
     const y = GAME_HEIGHT / 2;
     this.add.text(GAME_WIDTH / 2, y - 70, 'Fetching the dogs…', textStyle(36)).setOrigin(0.5);
-    const frame = this.add.graphics().lineStyle(4, hex(PALETTE.plum)).strokeRoundedRect(x, y, barW, 36, 18);
+    const frame = this.add.graphics().lineStyle(4, hex(PALETTE.text)).strokeRoundedRect(x, y, barW, 36, 18);
     const bar = this.add.graphics();
     this.load.on('progress', (p) => {
-      bar.clear().fillStyle(hex(PALETTE.gold)).fillRoundedRect(x + 4, y + 4, Math.max(28, (barW - 8) * p), 28, 14);
+      bar.clear().fillStyle(hex(PALETTE.button)).fillRoundedRect(x + 4, y + 4, Math.max(28, (barW - 8) * p), 28, 14);
     });
     this.load.once('complete', () => frame.destroy());
 
@@ -39,9 +39,12 @@ export class Preload extends Phaser.Scene {
     await refreshRoster(this);
     this.scene.launch('Hud');
     // Dev only: open the game with ?nosemark to record built-in nose positions (task 6.2).
-    if (import.meta.env.DEV && new URLSearchParams(location.search).has('nosemark')) {
+    // ?nosemark=tek-2,snorri-3 marks just those photos; bare ?nosemark marks them all.
+    const params = new URLSearchParams(location.search);
+    if (import.meta.env.DEV && params.has('nosemark')) {
       const { startDevMarking } = await import('./NoseMark.js');
-      startDevMarking(this.game);
+      const keys = (params.get('nosemark') ?? '').split(',').map((k) => k.trim()).filter(Boolean);
+      startDevMarking(this.game, keys);
       return;
     }
     this.scene.start('Start');

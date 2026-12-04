@@ -7,10 +7,10 @@
       "consent": true,
       "photos": [
         { "key": "tek-1", "src": "assets/dogs/tek-1.webp", "nose": { "x": 0.778, "y": 0.504, "r": 0.08 } },
-        { "key": "tek-2", "src": "assets/dogs/tek-2.webp", "nose": { "x": 0.467, "y": 0.584, "r": 0.08 } },
+        { "key": "tek-2", "src": "assets/dogs/tek-2.webp", "nose": { "x": 0.474, "y": 0.82, "r": 0.11 } },
         { "key": "tek-3", "src": "assets/dogs/tek-3.webp", "nose": { "x": 0.112, "y": 0.54, "r": 0.04 } },
         { "key": "tek-4", "src": "assets/dogs/tek-4.webp", "nose": { "x": 0.743, "y": 0.492, "r": 0.18 } },
-        { "key": "tek-5", "src": "assets/dogs/tek-5.webp", "nose": { "x": 0.405, "y": 0.682, "r": 0.08 } },
+        { "key": "tek-5", "src": "assets/dogs/tek-5.webp", "nose": { "x": 0.479, "y": 0.906, "r": 0.1 } },
         { "key": "tek-6", "src": "assets/dogs/tek-6.webp", "nose": { "x": 0.632, "y": 0.367, "r": 0.06 } }
       ]
     },
@@ -21,9 +21,9 @@
       "consent": true,
       "photos": [
         { "key": "snorri-1", "src": "assets/dogs/snorri-1.webp", "nose": { "x": 0.725, "y": 0.785, "r": 0.09 } },
-        { "key": "snorri-2", "src": "assets/dogs/snorri-2.webp", "nose": { "x": 0.53, "y": 0.261, "r": 0.07 } },
-        { "key": "snorri-3", "src": "assets/dogs/snorri-3.webp", "nose": { "x": 0.71, "y": 0.498, "r": 0.08 } },
-        { "key": "snorri-4", "src": "assets/dogs/snorri-4.webp", "nose": { "x": 0.685, "y": 0.582, "r": 0.12 } },
+        { "key": "snorri-2", "src": "assets/dogs/snorri-2.webp", "nose": { "x": 0.543, "y": 0.434, "r": 0.1 } },
+        { "key": "snorri-3", "src": "assets/dogs/snorri-3.webp", "nose": { "x": 0.718, "y": 0.528, "r": 0.1 } },
+        { "key": "snorri-4", "src": "assets/dogs/snorri-4.webp", "nose": { "x": 0.665, "y": 0.612, "r": 0.15 } },
         { "key": "snorri-5", "src": "assets/dogs/snorri-5.webp", "nose": { "x": 0.584, "y": 0.76, "r": 0.09 } },
         { "key": "snorri-6", "src": "assets/dogs/snorri-6.webp", "nose": { "x": 0.499, "y": 0.267, "r": 0.04 } }
       ]

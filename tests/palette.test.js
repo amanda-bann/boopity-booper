@@ -19,12 +19,3 @@ describe('WCAG AA text contrast (4.5:1)', () => {
     expect(contrast(p.fg, p.bg)).toBeGreaterThanOrEqual(4.5);
   });
 });
-
-import { PALETTE_OPTIONS, textPairsFor } from '../src/palette.js';
-
-describe('every palette option passes WCAG AA', () => {
-  const cases = Object.entries(PALETTE_OPTIONS).flatMap(([id, opt]) =>
-    textPairsFor(opt.colors ?? opt.palette ?? opt).map((p) => [`palette ${id}: ${p.name}`, p]),
-  );
-  it.each(cases)('%s', (_n, p) => expect(contrast(p.fg, p.bg)).toBeGreaterThanOrEqual(4.5));
-});

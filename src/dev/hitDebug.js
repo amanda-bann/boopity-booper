@@ -9,7 +9,7 @@ import { noseCentre, noseRadius } from '../logic/hitbox.js';
 const LAGS_MS = [50, 100, 150];
 const HISTORY_MS = 250;
 
-export function attachHitDebug(scene, { minHitboxCss, cssToGame }) {
+export function attachHitDebug(scene, { minHitboxCss, cssToGame, mouseScale = 1, minHitboxMouseCss = minHitboxCss }) {
   const g = scene.add.graphics().setDepth(10_000);
   const marks = scene.add.graphics().setDepth(10_001);
   const label = scene.add
@@ -19,12 +19,13 @@ export function attachHitDebug(scene, { minHitboxCss, cssToGame }) {
   const history = []; // { t, x, y, r }
   const tally = { hits: 0, misses: 0, lateHits: { 50: 0, 100: 0, 150: 0 }, far: 0 };
   const now = () => scene.game.loop.time;
+  let mouse = !scene.sys.game.device.input.touch; // drawn circle follows the last input type
 
   function sample() {
     const s = scene.sprite;
     if (!s) return null;
     const c = noseCentre(s, scene.photo.nose);
-    const r = noseRadius(s, scene.photo.nose, { minHitboxCss, cssToGame: cssToGame(scene) });
+    const r = noseRadius(s, scene.photo.nose, { minHitboxCss, cssToGame: cssToGame(scene), mouse, mouseScale, minHitboxMouseCss });
     return { t: now(), x: c.x, y: c.y, r };
   }
 
@@ -47,7 +48,8 @@ export function attachHitDebug(scene, { minHitboxCss, cssToGame }) {
       g.clear();
       g.lineStyle(3, 0xff00aa, 1).strokeCircle(cur.x, cur.y, cur.r);
     },
-    tap(point, hit) {
+    tap(point, hit, wasMouse = mouse) {
+      mouse = wasMouse;
       marks.fillStyle(hit ? 0x00c853 : 0xff1744, 1).fillCircle(point.x, point.y, 7);
       scene.time.delayedCall(1200, () => marks.clear());
       if (hit) {

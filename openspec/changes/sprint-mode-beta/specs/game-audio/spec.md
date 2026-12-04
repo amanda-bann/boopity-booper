@@ -32,3 +32,10 @@ If the music track is ready, Sprint mode SHALL play a chiptune arrangement of *I
 #### Scenario: Music missing
 - **WHEN** no music file is present in the build
 - **THEN** the round plays normally without music
+
+### Requirement: Sound plays on iPhone like video does
+On browsers that support it (Safari 17+ on iPhone), the game SHALL ask for a media playback audio session, so sound plays even when the ring/silent switch is on silent, including in headphones, as it does on video sites. The game's own mute button SHALL still silence it.
+
+#### Scenario: iPhone on silent
+- **WHEN** the player's iPhone is on silent, the volume is up, and the game is not muted
+- **THEN** boops play their sound

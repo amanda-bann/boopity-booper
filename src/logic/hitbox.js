@@ -16,11 +16,28 @@ export function noseCentre(sprite, nose) {
 /**
  * Hitbox radius in game px: the drawn nose radius, but never smaller than
  * half of MIN_HITBOX_PX CSS px. `cssToGame` is how many game px make one CSS px
- * (Phaser's scale.displayScale.x).
+ * (Phaser's scale.displayScale.x). For a mouse/trackpad click pass `mouse: true`
+ * with `mouseScale` and `minHitboxMouseCss` for the bigger cursor target.
  */
-export function noseRadius(sprite, nose, { minHitboxCss = 44, cssToGame = 1 } = {}) {
+export function noseRadius(
+  sprite,
+  nose,
+  { minHitboxCss = 44, cssToGame = 1, mouse = false, mouseScale = 1, minHitboxMouseCss = minHitboxCss } = {},
+) {
   const drawn = nose.r * sprite.width * Math.abs(sprite.scaleX);
+  if (mouse) return Math.max(drawn * mouseScale, (minHitboxMouseCss / 2) * cssToGame);
   return Math.max(drawn, (minHitboxCss / 2) * cssToGame);
+}
+
+/**
+ * True when a Phaser pointer is a mouse or trackpad (not a finger or pen).
+ * Phaser listens to mouse and touch events, so `wasTouch` tells them apart;
+ * a PointerEvent's pointerType is used when there is one.
+ */
+export function isMousePointer(pointer) {
+  const type = pointer?.event?.pointerType;
+  if (type) return type === 'mouse';
+  return pointer?.wasTouch === false;
 }
 
 /** True when the tap lands inside the nose hitbox (a circle test). */

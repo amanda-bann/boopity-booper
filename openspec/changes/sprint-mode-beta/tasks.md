@@ -56,7 +56,7 @@
 - [x] 6.7 Name input (≤20 chars, default "Your dog", rendered as plain text)
 - [ ] 6.8 Verify on iPhone and Android: camera photo, library photo, reload keeps dog, no network request carries the photo
 - [x] 6.9 Optional "Remove background": MediaPipe Image Segmenter, self-hosted, loaded only on tap; Undo; fallback to the cropped photo; CSP `'wasm-unsafe-eval'`
-- [ ] 6.10 Verify background removal on real dog photos on iPhone and Android; confirm nothing downloads until tapped
+- [ ] 6.10 (Deferred: beta is crop-only, button hidden by `BG_REMOVE_ENABLED`) Verify background removal on real dog photos on iPhone and Android; confirm nothing downloads until tapped
 
 ## 7. Screens
 

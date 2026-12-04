@@ -32,7 +32,7 @@ export class Results extends Phaser.Scene {
     if (dogName) {
       // Plain Phaser Text: a player-chosen name is never treated as markup.
       this.add
-        .text(cx, GAME_HEIGHT * 0.46, dogName, textStyle(48, { color: PALETTE.plum, align: 'center', wordWrap: { width: GAME_WIDTH - 80 } }))
+        .text(cx, GAME_HEIGHT * 0.46, dogName, textStyle(48, { color: PALETTE.text, align: 'center', wordWrap: { width: GAME_WIDTH - 80 } }))
         .setOrigin(0.5);
     }
 

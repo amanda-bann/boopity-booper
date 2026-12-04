@@ -33,6 +33,8 @@ After choosing a photo, the player SHALL be able to crop it by dragging and resi
 - **THEN** the next step shows only the cropped area, and the stored photo is the cropped one
 
 ### Requirement: Remove the background (optional)
+*Deferred for the beta (Amanda, Dec 4, 2026): the beta is crop-only and the button is hidden (`BG_REMOVE_ENABLED = false`), so nothing downloads. The code stays, to switch on after the beta.*
+
 The player SHALL be able to remove the photo's background on the device with one button, see the result, and undo it. The background-removal files SHALL be downloaded only when the player asks for them, SHALL be served from the game's own site, and SHALL NOT send the photo anywhere. If background removal fails or is unavailable, the player SHALL be able to continue with the cropped photo.
 
 #### Scenario: Remove and keep

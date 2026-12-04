@@ -203,17 +203,28 @@ describe('BoopFx', () => {
     const before = scene.texts.length;
     for (let i = 0; i < 20; i++) fx.play(sprite, { x: i, y: i }, 1);
     expect(scene.texts.length).toBe(before);
-    expect(before).toBe(C.WORD_POOL_SIZE);
+    expect(before).toBe(C.WORD_POOL_SIZE + 1); // the pool plus the one big "achoo!"
   });
 
-  it('sneeze: achoo!, sneeze sound, a shake and no tilt', () => {
-    fx.play(sprite, { x: 5, y: 5 }, 1, { sneeze: true });
-    expect(scene.texts.some((t) => t.visible && t.text === 'achoo!')).toBe(true);
+  it('sneeze: big centred achoo!, sneeze sound, a shake, no tilt, a long pause and a bigger burst', () => {
+    const res = fx.play(sprite, { x: 5, y: 5 }, 1, { sneeze: true });
+    expect(res.hitStopMs).toBe(C.SNEEZE_PAUSE_MS);
+    expect(C.SNEEZE_PAUSE_MS).toBeGreaterThan(C.HIT_STOP_MS);
+    const achoo = scene.texts.find((t) => t.visible && t.text === 'achoo!');
+    expect(achoo).toBeTruthy();
+    expect(achoo.x).toBe(C.GAME_WIDTH / 2); // centred, not under the finger at (5, 5)
+    expect(achoo.y).toBe(C.GAME_HEIGHT * C.SNEEZE_WORD_Y);
+    expect(scene.texts.some((t) => t.visible && t.text === 'boop!')).toBe(false);
+    expect(scene.tweens.list.some((t) => t.cfg.targets === achoo && t.cfg.angle)).toBe(true); // the word shakes
+    expect(scene.emitters[0].explode).toHaveBeenCalledWith(Math.round(C.BURST_BASE * C.SNEEZE_BURST_MULT), 5, 5);
     expect(scene.sound.play.mock.calls[0][0]).toBe('sneeze');
     const shake = scene.tweens.list.find((t) => t.cfg.shakeT === 1);
     expect(shake).toBeTruthy();
     const squish = scene.tweens.list.find((t) => t.cfg.sx !== undefined);
     expect(squish.cfg.tilt).toBe(0);
+    scene.tweens.finishAll();
+    expect(achoo.visible).toBe(false);
+    expect(achoo.angle).toBe(0);
   });
 
   it('reduced motion: squish and word stay; no tilt, shake or hit-stop; small burst', () => {
@@ -226,7 +237,9 @@ describe('BoopFx', () => {
     const squish = s2.tweens.list.find((t) => t.cfg.sx !== undefined);
     expect(squish.cfg.sx).toBeCloseTo(1 + C.SQUASH);
     expect(squish.cfg.tilt).toBe(0);
-    expect(s2.texts.some((t) => t.visible && t.text === 'achoo!')).toBe(true);
+    const achoo = s2.texts.find((t) => t.visible && t.text === 'achoo!');
+    expect(achoo).toBeTruthy(); // the big word still shows, without the shake
+    expect(s2.tweens.list.some((t) => t.cfg.targets === achoo && t.cfg.angle)).toBe(false);
     expect(s2.sound.play).toHaveBeenCalled();
   });
 
@@ -287,6 +300,19 @@ const tapNose = (s) => {
 
 describe('Sprint scene', () => {
   afterEach(() => vi.restoreAllMocks());
+
+  it('a trackpad click just off a small nose boops; the same finger tap misses', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99); // no sneeze, no swap
+    for (const [wasTouch, scored] of [[false, 1], [true, 0]]) {
+      // Drawn noses tiny, so the 44 / 88 CSS px minimums decide.
+      const tiny = ROSTER.map((d) => ({ ...d, photos: d.photos.map((p) => ({ ...p, nose: { ...p.nose, r: 0.001 } })) }));
+      const s = makeSprint({ roster: tiny });
+      const c = noseCentre(s.sprite, s.photo.nose);
+      const off = (C.MIN_HITBOX_PX / 2 + 10) * s.scale.displayScale.x; // outside 44 px, inside 88 px
+      s.input.emit('pointerdown', { x: c.x + off, y: c.y, wasTouch });
+      expect(s.round.score).toBe(scored);
+    }
+  });
 
   it('goes back to Start when there is no dog', () => {
     const parts = fakeSceneParts({ roster: [] });

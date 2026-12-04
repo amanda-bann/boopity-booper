@@ -41,7 +41,7 @@ All boop feedback lives in `src/fx/BoopFx.js`, which has one entry point, `play(
 - **Haptics:** `navigator.vibrate?.(15)`. iOS Safari has no Vibration API, so it silently does nothing there.
 - **Sound:** `sound.play('boop', { detune })`, with ±8% random variation plus about +100 cents per streak step, capped at 5.
 - **Reduced motion:** `matchMedia('(prefers-reduced-motion: reduce)')` turns off the tilt, shake, and hit-stop and shrinks the burst.
-- **Tunables:** squash amount, tilt, hit-stop length, particle counts, sneeze chance (1/25), and streak cap all live in `config.js`, so they can be tuned while playing.
+- **Tunables:** squash amount, tilt, hit-stop length, particle counts, sneeze chance (1/10), and streak cap all live in `config.js`, so they can be tuned while playing.
 - *Alternative:* adding effects after beta. This was rejected because the feel of the boop is what makes the game worth replaying, so it is tuned from the first build.
 
 ### Movement: a bouncing velocity vector

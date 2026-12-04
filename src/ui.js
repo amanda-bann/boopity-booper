@@ -8,7 +8,7 @@ export const prefersReducedMotion = () =>
 export const textStyle = (size, extra = {}) => ({
   fontFamily: FONT,
   fontSize: `${size}px`,
-  color: PALETTE.plum,
+  color: PALETTE.text,
   fontStyle: 'bold',
   ...extra,
 });
@@ -24,15 +24,15 @@ export function addBackground(scene) {
  * A rounded button: Graphics for the look, a Zone for the hit area.
  * Returns { container, zone, setEnabled, setLabel }.
  */
-export function addButton(scene, x, y, label, onTap, { w = 320, h = 100, fill = PALETTE.gold, size = 38 } = {}) {
+export function addButton(scene, x, y, label, onTap, { w = 320, h = 100, fill = PALETTE.button, size = 38 } = {}) {
   const g = scene.add.graphics();
   const draw = (pressed = false) => {
     g.clear();
-    g.fillStyle(hex(PALETTE.plum), 1);
+    g.fillStyle(hex(PALETTE.text), 1);
     g.fillRoundedRect(-w / 2, -h / 2 + 6, w, h, Math.min(28, h / 2));
     g.fillStyle(hex(fill), 1);
     g.fillRoundedRect(-w / 2, -h / 2 + (pressed ? 6 : 0), w, h, Math.min(28, h / 2));
-    g.lineStyle(4, hex(PALETTE.plum), 1);
+    g.lineStyle(4, hex(PALETTE.text), 1);
     g.strokeRoundedRect(-w / 2, -h / 2 + (pressed ? 6 : 0), w, h, Math.min(28, h / 2));
   };
   draw();

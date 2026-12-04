@@ -516,3 +516,10 @@ describe('vendor files are pinned (no surprise code or models)', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('beta is crop-only (background removal deferred, Dec 4)', () => {
+  it('the 18 MB background-removal button is switched off', async () => {
+    const C = await import('../src/config.js');
+    expect(C.BG_REMOVE_ENABLED).toBe(false);
+  });
+});

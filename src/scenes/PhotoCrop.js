@@ -201,7 +201,7 @@ export class PhotoCrop extends Phaser.Scene {
     g.lineStyle(4, 0xffffff, 1);
     g.strokeRect(r.x, r.y, r.w, r.h);
     // Corner handles: thick L shapes.
-    g.lineStyle(10, hex(PALETTE.gold), 1);
+    g.lineStyle(10, hex(PALETTE.button), 1);
     const L = Math.min(HANDLE * 2, r.w / 2, r.h / 2);
     for (const [cx, cy, dx, dy] of [
       [r.x, r.y, 1, 1],

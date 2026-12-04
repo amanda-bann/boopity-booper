@@ -5,6 +5,8 @@ import {
   GAME_HEIGHT,
   HUD_HEIGHT,
   MIN_HITBOX_PX,
+  MIN_HITBOX_MOUSE_PX,
+  MOUSE_HITBOX_SCALE,
   NAME_MAX_CHARS,
   DEFAULT_DOG_NAME,
   NOSE_DEFAULT_R,
@@ -12,10 +14,11 @@ import {
   NOSE_R_MAX,
   BG_REMOVE_TIMEOUT_MS,
   BG_DOWNLOAD_MB,
+  BG_REMOVE_ENABLED,
 } from '../config.js';
 import { PALETTE, FONT, hex } from '../palette.js';
 import { addBackground, addButton, cssToGame, textStyle } from '../ui.js';
-import { noseCentre, noseRadius, isBoop } from '../logic/hitbox.js';
+import { noseCentre, noseRadius, isBoop, isMousePointer } from '../logic/hitbox.js';
 import { BoopFx } from '../fx/BoopFx.js';
 import { addBlobTexture, dogStore, refreshRoster } from '../byod/runtime.js';
 import { DogLimitError, DogSaveError } from '../byod/store.js';
@@ -156,8 +159,11 @@ export class NoseMark extends Phaser.Scene {
     return { x: s.x, y: s.y, width: s.width, height: s.height, scaleX: this.fit, scaleY: this.fit, rotation: 0, originX: 0.5, originY: 0.5 };
   }
 
-  hitOpts() {
-    return { minHitboxCss: MIN_HITBOX_PX, cssToGame: cssToGame(this) };
+  hitOpts(pointer) {
+    const opts = { minHitboxCss: MIN_HITBOX_PX, cssToGame: cssToGame(this) };
+    // "Try it" matches the game: mouse/trackpad clicks get the bigger target.
+    if (pointer && isMousePointer(pointer)) Object.assign(opts, { mouse: true, mouseScale: MOUSE_HITBOX_SCALE, minHitboxMouseCss: MIN_HITBOX_MOUSE_PX });
+    return opts;
   }
 
   // --- input -------------------------------------------------------------
@@ -168,7 +174,7 @@ export class NoseMark extends Phaser.Scene {
     if (over?.length) return; // a button
     const point = { x: pointer.x, y: pointer.y };
     if (this.trying) {
-      if (isBoop(point, this.rest(), this.nose, this.hitOpts())) this.fx.play(this.sprite, point, 1);
+      if (isBoop(point, this.rest(), this.nose, this.hitOpts(pointer))) this.fx.play(this.sprite, point, 1);
       else this.fx.miss(point);
       return;
     }
@@ -193,9 +199,9 @@ export class NoseMark extends Phaser.Scene {
     const hit = noseRadius(rest, this.nose, this.hitOpts());
     const drawn = this.nose.r * rest.width * this.fit;
     // The filled circle is the real hitbox (never under 44 CSS px across).
-    g.fillStyle(hex(PALETTE.pink), this.trying ? 0.15 : 0.3);
+    g.fillStyle(hex(PALETTE.accent), this.trying ? 0.15 : 0.3);
     g.fillCircle(c.x, c.y, hit);
-    g.lineStyle(5, hex(PALETTE.pink), 1);
+    g.lineStyle(5, hex(PALETTE.accent), 1);
     g.strokeCircle(c.x, c.y, hit);
     if (drawn < hit - 2) {
       // The slider is below the minimum: show the requested size too, so it visibly moves.
@@ -232,7 +238,7 @@ export class NoseMark extends Phaser.Scene {
     el.setAttribute('aria-label', 'Nose size');
     // At least 46 CSS px tall to touch, whatever the canvas scale.
     const h = Math.ceil(Math.max(60, 46 * cssToGame(this)));
-    Object.assign(el.style, { width: '360px', height: `${h}px`, accentColor: PALETTE.goldDeep, margin: '0' });
+    Object.assign(el.style, { width: '360px', height: `${h}px`, accentColor: PALETTE.buttonDeep, margin: '0' });
     el.addEventListener('input', () => this.setR(parseFloat(el.value), false));
     this.sliderEl = el;
     this.add.dom(GAME_WIDTH / 2, SLIDER_Y, el);
@@ -262,7 +268,7 @@ export class NoseMark extends Phaser.Scene {
       fontFamily: FONT,
       fontSize: `${Math.ceil(Math.max(28, 14 * ctg))}px`,
       fontWeight: 'bold',
-      color: PALETTE.plum,
+      color: PALETTE.text,
       whiteSpace: 'nowrap',
     });
     this.add.dom(GAME_WIDTH / 2, NAME_LABEL_Y, label);
@@ -284,9 +290,9 @@ export class NoseMark extends Phaser.Scene {
       fontFamily: FONT,
       fontSize: `${fontPx}px`,
       fontWeight: 'bold',
-      color: PALETTE.plum,
+      color: PALETTE.text,
       background: PALETTE.white,
-      border: `4px solid ${PALETTE.plum}`,
+      border: `4px solid ${PALETTE.text}`,
       borderRadius: '24px',
       textAlign: 'center',
       outline: 'none',
@@ -314,9 +320,9 @@ export class NoseMark extends Phaser.Scene {
         boxSizing: 'border-box',
         fontFamily: 'ui-monospace, Menlo, monospace',
         fontSize: '18px',
-        color: PALETTE.plum,
+        color: PALETTE.text,
         background: PALETTE.white,
-        border: `3px solid ${PALETTE.plum}`,
+        border: `3px solid ${PALETTE.text}`,
         borderRadius: '12px',
         padding: '8px',
       });
@@ -330,7 +336,9 @@ export class NoseMark extends Phaser.Scene {
 
   addButtons() {
     const small = { w: 300, h: 96, size: 32 };
-    this.tryBtn = addButton(this, 190, ROW_A, 'Try it', () => this.toggleTry(), { ...small, fill: PALETTE.pinkSoft });
+    // Without "Remove background", "Try it" has the row to itself (beta).
+    const tryX = this.dev || BG_REMOVE_ENABLED ? 190 : GAME_WIDTH / 2;
+    this.tryBtn = addButton(this, tryX, ROW_A, 'Try it', () => this.toggleTry(), { ...small, fill: PALETTE.accentSoft });
     if (this.dev) {
       this.exportBtn = addButton(this, 530, ROW_A, 'Export JSON', () => this.exportDev(), { ...small, fill: PALETTE.white });
       this.prevBtn = addButton(this, 190, ROW_B, 'Prev', () => this.showDevPhoto(this.devIndex - 1), { ...small, fill: PALETTE.white });
@@ -343,7 +351,7 @@ export class NoseMark extends Phaser.Scene {
       });
       return;
     }
-    this.bgBtn = addButton(this, 530, ROW_A, BG_LABEL, () => this.toggleBackground(), { ...small, size: 26, fill: PALETTE.white });
+    if (BG_REMOVE_ENABLED) this.bgBtn = addButton(this, 530, ROW_A, BG_LABEL, () => this.toggleBackground(), { ...small, size: 26, fill: PALETTE.white });
     this.backBtn = addButton(this, 190, ROW_B, 'Back', () => this.back(), { ...small, fill: PALETTE.white });
     this.saveBtn = addButton(this, 530, ROW_B, 'Save', () => this.save(), small);
     if (import.meta.env.DEV) {

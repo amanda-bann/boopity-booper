@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isBoop, noseCentre, noseRadius } from '../src/logic/hitbox.js';
+import { isBoop, isMousePointer, noseCentre, noseRadius } from '../src/logic/hitbox.js';
 
 const sprite = (o = {}) => ({
   x: 360, y: 640, width: 600, height: 400, scaleX: 0.5, scaleY: 0.5, rotation: 0, originX: 0.5, originY: 0.5, ...o,
@@ -54,5 +54,36 @@ describe('44 CSS px minimum hitbox', () => {
   });
   it('keeps the larger drawn radius', () => {
     expect(noseRadius(sprite(), nose, { minHitboxCss: 44, cssToGame: 1 })).toBe(30);
+  });
+});
+
+describe('mouse and trackpad get a bigger nose target', () => {
+  const sprite = { x: 0, y: 0, width: 400, height: 400, scaleX: 1, scaleY: 1, rotation: 0, originX: 0.5, originY: 0.5 };
+  const small = { x: 0.5, y: 0.5, r: 0.02 }; // drawn radius 8 game px
+  const big = { x: 0.5, y: 0.5, r: 0.2 }; // drawn radius 80 game px
+  const mouseOpts = { minHitboxCss: 44, cssToGame: 1, mouse: true, mouseScale: 2, minHitboxMouseCss: 88 };
+
+  it('a small nose gets the 88 CSS px minimum for the mouse, 44 for touch', () => {
+    expect(noseRadius(sprite, small, { minHitboxCss: 44, cssToGame: 1 })).toBe(22);
+    expect(noseRadius(sprite, small, mouseOpts)).toBe(44);
+  });
+
+  it('a big nose gets twice its drawn radius for the mouse only', () => {
+    expect(noseRadius(sprite, big, { minHitboxCss: 44, cssToGame: 1 })).toBeCloseTo(80);
+    expect(noseRadius(sprite, big, mouseOpts)).toBeCloseTo(160);
+  });
+
+  it('a click 30 px off a small nose is a boop with the mouse and a miss with a finger', () => {
+    const p = { x: 30, y: 0 };
+    expect(isBoop(p, sprite, small, mouseOpts)).toBe(true);
+    expect(isBoop(p, sprite, small, { minHitboxCss: 44, cssToGame: 1 })).toBe(false);
+  });
+
+  it('tells mouse pointers from touch and pen', () => {
+    expect(isMousePointer({ wasTouch: false })).toBe(true);
+    expect(isMousePointer({ wasTouch: true })).toBe(false);
+    expect(isMousePointer({ wasTouch: false, event: { pointerType: 'pen' } })).toBe(false);
+    expect(isMousePointer({ wasTouch: true, event: { pointerType: 'mouse' } })).toBe(true);
+    expect(isMousePointer(undefined)).toBe(false);
   });
 });

@@ -11,3 +11,6 @@ raw-photos/
 *.HEIF
 .DS_Store
 coverage/
+
+# Raw sound recordings (originals, trimmed copies go to public/assets/audio)
+raw-sounds/
