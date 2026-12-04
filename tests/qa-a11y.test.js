@@ -169,3 +169,12 @@ describe('storage helper (Mute is remembered; private mode)', () => {
     expect(storage.get(C.STORAGE_MUTED)).toBeNull();
   });
 });
+
+describe('toast timing', () => {
+  it('confirmations clear sooner than errors, and both stay long enough to read', async () => {
+    const C = await import('../src/config.js');
+    expect(C.UI_INFO_TOAST_MS).toBe(2500);
+    expect(C.UI_ERROR_TOAST_MS).toBeGreaterThan(C.UI_INFO_TOAST_MS);
+    expect(C.UI_INFO_TOAST_MS).toBeGreaterThanOrEqual(2000);
+  });
+});

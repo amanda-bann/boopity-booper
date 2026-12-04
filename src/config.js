@@ -85,6 +85,9 @@ export const UI_LOGO_COMPACT_MAX_W = 448;
 export const UI_MIN_TAP_CSS = 46; // every hit area is at least this many CSS px (44 + margin)
 export const UI_CHECK_R = 18; // selected-chip check badge radius
 export const UI_ERROR_TOAST_MS = 5000;
+// Confirmations ("Rex is saved on this device", "Rex was removed") clear sooner than errors:
+// 5 s felt like it lingered (Amanda's iPhone test, Dec 4). A tap still clears either at once.
+export const UI_INFO_TOAST_MS = 2500;
 // Tek pop-up box (the photo is fitted inside) and her speech bubble.
 export const UI_TEK_MAX_W = 300;
 export const UI_TEK_MAX_H = 260;

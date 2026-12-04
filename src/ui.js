@@ -1,7 +1,7 @@
 // Small shared UI helpers. All text is drawn with Phaser Text (plain text, never markup).
 // The look (button shapes, text style, toast) comes from src/theme/: die-cut stickers, Nunito.
 import { PALETTE } from './palette.js';
-import { GAME_WIDTH, GAME_HEIGHT } from './config.js';
+import { GAME_WIDTH, GAME_HEIGHT, UI_INFO_TOAST_MS } from './config.js';
 import { theme } from './theme/index.js';
 import { hashString } from './theme/shapes.js';
 
@@ -69,10 +69,10 @@ export function addButton(scene, x, y, label, onTap, { w = 320, h = 100, fill = 
 }
 
 /** A short message in the middle of the screen. */
-export function toast(scene, message, ms = 5000) {
+export function toast(scene, message, ms = UI_INFO_TOAST_MS) {
   const { style } = theme();
   const t = style.makeToast(scene, message, textStyle);
-  // Stays for `ms` (5 s by default) or until the next tap, whichever comes first.
+  // Stays for `ms` (2.5 s by default; errors pass 5 s) or until the next tap, whichever comes first.
   const hide = () => {
     scene.input?.off('pointerdown', hide);
     if (!t.active) return;

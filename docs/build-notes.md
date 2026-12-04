@@ -105,6 +105,11 @@ Even in Meadow Zing, something still didn't feel modern. The buttons were the gi
 
 **Shipped as the one look (Dec 4).** Die-cut stickers and Nunito are now what every player sees. The other two styles and the 12 fonts I didn't pick came out of the code rather than lingering as dead weight. The whole exploration is bookmarked at the git tag `ui-exploration-dec4`, so I can run it again to take screenshots for the case study. Nunito is self-hosted (about 32 KB for two weights) and loads before any text is drawn. If it ever fails, the game falls back to the system font within 3 seconds rather than hanging.
 
+### First iPhone test of the new look (Dec 4, evening)
+The sticker look, my sounds, the spaced sneezes and the phone difficulty all passed on my iPhone, and adding a dog worked. One tweak: the "saved on this device" message hung around too long, so confirmations now clear after 2.5 s. Errors still stay 5 s, since you need time to read what went wrong.
+
+**Ideas for after the beta:** more than one photo per player dog, and editing a saved dog (name, photo, nose) instead of only removing it.
+
 ## Screenshots to capture
 - [ ] Old lavender look vs Meadow Zing, same screen (start and gameplay). The old look can be rebuilt from commit `02c4bda`.
 - [ ] The `?hitbox` overlay on a laptop, showing the bigger target.
