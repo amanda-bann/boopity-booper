@@ -48,7 +48,7 @@ With a trackpad I could barely land one boop. The numbers explained it: most nos
 
 **Learned:** the same mechanic is a different game with a different input. Measure before tuning.
 
-**Then too easy (later on Dec 4).** With the new look in, booping on the laptop was far too easy. The target came halfway back: 1.5 times the nose size, at least 66 px. Phones are still unchanged. *Waiting on my laptop playtest.*
+**Then too easy (later on Dec 4).** With the new look in, booping on the laptop was far too easy. The target came halfway back: 1.5 times the nose size, at least 66 px. Phones are still unchanged. **Playtested on the laptop: it feels right.** The spaced sneezes feel right too, about every 11 boops.
 
 ### No sound on iPhone
 The likely cause is the iPhone's silent switch: web pages are silenced even in headphones, while YouTube is not. The game now asks Safari for a "playback" audio session (iOS 17+), so it behaves like a video app. *Still to confirm on a real host over HTTPS.*
@@ -71,6 +71,8 @@ Rather than stock effects, I'm recording my own sneeze (and maybe the boop). Raw
 **Recorded (Dec 4): a boop, a sneeze and a huff**, all my own voice. `npm run sounds` trims the silence, so a boop sounds the instant the nose is hit, then adds tiny fades and sets each level. The sneeze is the loudest so it stands out, and the huff is the softest. They ship as small WAVs, because compressed formats add a delay at the start of every sound.
 
 **Where the huff goes:** once, at "Time's up!", like a tired, happy dog. I considered it for missed taps, but misses happen a lot as the dogs speed up, so it would have been a lot of huffing, and it would feel like being told off. **No bark or "woo" for the beta:** players bring their own dogs, and a bark wouldn't match their dog. A husky "woo" for Tek is a maybe for later.
+
+**Huff out, for now (Dec 4).** In play, my huff didn't read as a dog: it wasn't huffy enough. Rather than ship a sound that doesn't land, I took it out. The idea I like better is recording a real "hmph" from my dog. `npm run sounds` now only processes the sounds the game plays, so a raw recording can't ship by accident.
 
 ### Critical-friend review, and what I decided
 I asked for honest pushback against the goals (beta to 3 testers on Thu Dec 10; a portfolio piece built like a real product). The main points raised:

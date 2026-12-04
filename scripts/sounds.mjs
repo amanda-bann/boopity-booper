@@ -1,5 +1,5 @@
-// npm run sounds              every raw-sounds/<name>/ folder
-// npm run sounds -- <name>    just raw-sounds/<name>/ (boop, sneeze, huff)
+// npm run sounds              the sounds the game plays (GAME_SOUNDS: boop, sneeze)
+// npm run sounds -- <name>    just raw-sounds/<name>/, e.g. a new huff to try out
 //
 // Reads Amanda's recordings (gitignored; the first audio file in each folder) and writes
 // game-ready copies to public/assets/audio/<name>.wav:
@@ -21,8 +21,12 @@ const RATE = 44100;
 const EXTS = new Set(['.m4a', '.wav', '.aif', '.aiff', '.caf', '.mp3', '.mp4', '.aac']);
 
 // Peak level in dBFS per sound. The sneeze is the loudest on purpose (it should stand
-// out); the huff is soft. Tune here, then rerun.
+// out); a huff, if one comes back, is soft. Tune here, then rerun.
 export const TARGETS = { boop: -3, sneeze: -1, huff: -5 };
+
+// What the game loads (src/scenes/Preload.js). Other raw-sounds/ folders, such as huff/
+// (out for now, Dec 4), are only processed when named, so they never ship by accident.
+export const GAME_SOUNDS = ['boop', 'sneeze'];
 const DEFAULT_TARGET = -3;
 
 const WIN = Math.round(RATE * 0.01); // 10 ms loudness windows
@@ -124,9 +128,7 @@ export function writeWav16(samples, rate = RATE) {
 
 async function main() {
   const only = process.argv[2];
-  const names = only
-    ? [only]
-    : (await readdir(RAW, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  const names = only ? [only] : GAME_SOUNDS;
   await mkdir(OUT, { recursive: true });
   const tmp = await mkdtemp(path.join(tmpdir(), 'bb-sounds-'));
   try {

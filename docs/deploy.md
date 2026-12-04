@@ -48,7 +48,7 @@ Use either of these:
 
 - `index.html`, the entry JS and everything it imports statically (from `dist/.vite/manifest.json`). This includes the separate `phaser-<hash>.js` chunk.
 - Every photo listed in `src/data/dogs.json`.
-- Every `'assets/...'` path written in `src/scenes/Boot.js` and `src/scenes/Preload.js` (right now the logo, `boop.wav`, `sneeze.wav` and `huff.wav`), plus `MUSIC_SRC` from `src/config.js` once it's set.
+- Every `'assets/...'` path written in `src/scenes/Boot.js` and `src/scenes/Preload.js` (right now the logo, `boop.wav` and `sneeze.wav`), plus `MUSIC_SRC` from `src/config.js` once it's set.
 
 JS, CSS and HTML are measured **gzipped**, because Pages serves them gzipped. Images and audio are measured **raw**. Lazy `import()` chunks and everything under `dist/vendor/` (the on-demand MediaPipe files) are listed separately and don't count. The check fails at 3,000,000 bytes or more. It also fails if a file that Preload loads is missing from `dist/`.
 

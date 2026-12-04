@@ -4,7 +4,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findSound, fade, normalise, processSound, readWav16, writeWav16, envelopeDb, TARGETS } from '../scripts/sounds.mjs';
+import { findSound, fade, normalise, processSound, readWav16, writeWav16, envelopeDb, TARGETS, GAME_SOUNDS } from '../scripts/sounds.mjs';
+import { existsSync } from 'node:fs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RATE = 44100;
@@ -74,13 +75,12 @@ describe('sound processing', () => {
     back.forEach((v, i) => expect(Math.abs(v - x[i])).toBeLessThan(1e-4));
   });
 
-  it('the sneeze is the loudest sound and the huff the softest', () => {
+  it('the sneeze is the loudest sound', () => {
     expect(TARGETS.sneeze).toBeGreaterThan(TARGETS.boop);
-    expect(TARGETS.boop).toBeGreaterThan(TARGETS.huff);
   });
 });
 
-describe.each(['boop', 'sneeze', 'huff'])('shipped sound: %s.wav', (name) => {
+describe.each(GAME_SOUNDS)('shipped sound: %s.wav', (name) => {
   const file = path.join(ROOT, 'public/assets/audio', `${name}.wav`);
   const buf = readFileSync(file);
 
@@ -98,5 +98,12 @@ describe.each(['boop', 'sneeze', 'huff'])('shipped sound: %s.wav', (name) => {
     const loudest = Math.max(...env);
     expect(env.findIndex((d) => d > loudest - 20) * 10).toBeLessThanOrEqual(40);
     expect(peakDb(x)).toBeLessThanOrEqual(-0.9);
+  });
+});
+
+describe('only the sounds the game plays ship', () => {
+  it('the game sounds are the boop and the sneeze', () => expect(GAME_SOUNDS).toEqual(['boop', 'sneeze']));
+  it('no huff.wav in public/ (it is out for now)', () => {
+    expect(existsSync(path.join(ROOT, 'public/assets/audio/huff.wav'))).toBe(false);
   });
 });

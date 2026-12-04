@@ -30,7 +30,6 @@ function makeResults({ staleClock, loopTime }) {
   r.time = { now: staleClock };
   r.add = { text: () => chain, graphics: () => chain };
   r.tweens = { add: () => {} };
-  r.cache = { audio: { exists: (k) => k === 'huff' } };
   r.sound = { play: vi.fn() };
   r.scene = { start: vi.fn(), bringToTop: () => {} };
   return r;
@@ -58,12 +57,9 @@ describe('Results tap guard', () => {
     expect(r.scene.start).toHaveBeenCalledWith('Sprint', { selection: 'random' });
   });
 
-  it('plays the huff once when the screen appears, and nothing more on taps', () => {
+  it('plays no sound (the huff is out for now; Amanda may record her dog instead)', () => {
     const r = makeResults({ staleClock: 0, loopTime: 50_000 });
     r.create({ score: 3, dogName: 'Tek', selection: 'random' });
-    expect(r.sound.play).toHaveBeenCalledTimes(1);
-    expect(r.sound.play).toHaveBeenCalledWith('huff');
-    buttons['Play again']();
-    expect(r.sound.play).toHaveBeenCalledTimes(1);
+    expect(r.sound.play).not.toHaveBeenCalled();
   });
 });

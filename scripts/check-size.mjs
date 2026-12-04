@@ -10,7 +10,7 @@
 //   3. Files Phaser loads at startup, which the bundler cannot see:
 //      - every photo `src` in src/data/dogs.json (Preload loads them all)
 //      - every 'assets/...' string literal in src/scenes/Boot.js and src/scenes/Preload.js
-//        (today: assets/ui/logo.png, assets/audio/boop.wav, sneeze.wav, huff.wav)
+//        (today: assets/ui/logo.png, assets/audio/boop.wav, sneeze.wav)
 //      - MUSIC_SRC from src/config.js when it is set
 //      If Preload starts building paths at runtime, add them to EXTRA_STARTUP_ASSETS below.
 //

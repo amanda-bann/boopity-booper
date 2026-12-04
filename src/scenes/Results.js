@@ -23,9 +23,6 @@ export class Results extends Phaser.Scene {
     const selection = data.selection ?? RANDOM;
 
     addBackground(this);
-    // Amanda's huff: a tired, happy dog at "Time's up!". Once per round, never on misses
-    // (that would be a lot of huffing). The Hud's mute applies to it like every sound.
-    if (this.cache?.audio?.exists('huff')) this.sound.play('huff');
 
     // Measure from the game loop, not this.time.now: a scene's clock is only synced while
     // it runs, so in create() it is stale (boot time, or when Results last ran) and the
