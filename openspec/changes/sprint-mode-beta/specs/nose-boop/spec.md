@@ -34,7 +34,7 @@ The nose hitbox SHALL be at least 44 × 44 CSS pixels on screen, even when the d
 - **THEN** the hitbox stays 44 × 44 CSS pixels, centred on the nose
 
 ### Requirement: Nose hitbox is bigger for mouse and trackpad
-A click with a mouse or trackpad SHALL count within twice the drawn nose radius, and within at least 88 × 88 CSS pixels, because chasing a moving nose with a cursor is much harder than tapping it with a finger. Touch and pen taps SHALL keep the phone hitbox.
+A click with a mouse or trackpad SHALL count within 1.5 times the drawn nose radius, and within at least 66 × 66 CSS pixels, because chasing a moving nose with a cursor is much harder than tapping it with a finger. Touch and pen taps SHALL keep the phone hitbox.
 
 #### Scenario: Trackpad click near the nose
 - **WHEN** a player on a computer clicks just outside the phone hitbox but within the bigger one
@@ -74,7 +74,7 @@ Effects SHALL grow a little with consecutive boops without a miss: the burst get
 - **THEN** the next boop plays the base-size effect and base pitch
 
 ### Requirement: Rare sneeze
-About 1 in 10 boops SHALL play a sneeze reaction instead of the usual tilt. The sneeze SHALL stand out: the dog's movement pauses for under a second while it shakes, and a big "achoo!" pops up in the middle of the play area (not under the finger) and shakes before it fades, with a bigger particle burst. The round timer keeps running. The sneeze SHALL count as a normal boop.
+About 1 in 11 boops SHALL play a sneeze reaction instead of the usual tilt, spaced rather than rolled: each sneeze SHALL come 9 to 13 boops after the previous one (or after the round starts), so there are no early or back-to-back sneezes. The sneeze SHALL stand out: the dog's movement pauses for under a second while it shakes, and a big "achoo!" pops up in the middle of the play area (not under the finger) and shakes before it fades, with a bigger particle burst. The round timer keeps running. The sneeze SHALL count as a normal boop.
 
 #### Scenario: Sneeze
 - **WHEN** a boop rolls the sneeze reaction

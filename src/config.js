@@ -24,9 +24,11 @@ export const PHOTO_SWAP_DELAY_MS = 140;
 // Hitbox
 export const MIN_HITBOX_PX = 44; // CSS px, diameter
 // Mouse/trackpad clicks chase a moving nose with a cursor, which is far harder than a finger tap,
-// so they get a bigger target (Amanda's pick, Dec 4). Touch and pen are unchanged.
-export const MOUSE_HITBOX_SCALE = 2; // times the drawn nose radius
-export const MIN_HITBOX_MOUSE_PX = 88; // CSS px, diameter
+// so they get a bigger target. Touch and pen are unchanged.
+// Dec 4: 2x / 88 px first (Amanda's pick), but on the laptop booping became far too easy,
+// so it came halfway back: 1.5x / 66 px. Awaiting her laptop playtest.
+export const MOUSE_HITBOX_SCALE = 1.5; // times the drawn nose radius
+export const MIN_HITBOX_MOUSE_PX = 66; // CSS px, diameter
 
 // Boop effects
 export const SQUASH = 0.15;

@@ -304,11 +304,13 @@ describe('Sprint scene', () => {
   it('a trackpad click just off a small nose boops; the same finger tap misses', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99); // no sneeze, no swap
     for (const [wasTouch, scored] of [[false, 1], [true, 0]]) {
-      // Drawn noses tiny, so the 44 / 88 CSS px minimums decide.
+      // Drawn noses tiny, so the touch / mouse CSS px minimums decide.
       const tiny = ROSTER.map((d) => ({ ...d, photos: d.photos.map((p) => ({ ...p, nose: { ...p.nose, r: 0.001 } })) }));
       const s = makeSprint({ roster: tiny });
       const c = noseCentre(s.sprite, s.photo.nose);
-      const off = (C.MIN_HITBOX_PX / 2 + 10) * s.scale.displayScale.x; // outside 44 px, inside 88 px
+      // Halfway between the touch radius and the mouse radius: outside one, inside the other.
+      expect(C.MIN_HITBOX_MOUSE_PX).toBeGreaterThan(C.MIN_HITBOX_PX + 8);
+      const off = ((C.MIN_HITBOX_PX + C.MIN_HITBOX_MOUSE_PX) / 4) * s.scale.displayScale.x;
       s.input.emit('pointerdown', { x: c.x + off, y: c.y, wasTouch });
       expect(s.round.score).toBe(scored);
     }

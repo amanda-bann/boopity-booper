@@ -37,6 +37,8 @@ After more than 25 boops on two devices, I had never seen a sneeze. Two causes:
 
 **Learned:** a reward the player can't see is no reward. Put feedback where the eyes are, not where the finger is.
 
+**Then too many (later on Dec 4).** At 1 in 10 it sneezed far too often in real play, sometimes before I'd booped 10 times. That's the problem with a dice roll on every boop: it's streaky. About two rounds in three got a sneeze within the first 10 boops, and back-to-back sneezes happened too. **Fix:** spacing instead of dice. Each sneeze comes a random 9 to 13 boops after the last, so about every 11, never early and never twice in a row.
+
 ### Why laptop play felt impossible
 With a trackpad I could barely land one boop. The numbers explained it: most noses are 44 px targets (the size a finger tap needs), moving up to about 300 px a second. Tapping one with a finger is easy; *chasing* one with a cursor is very hard.
 
@@ -45,6 +47,8 @@ With a trackpad I could barely land one boop. The numbers explained it: most nos
 **Result:** "Play now on the laptop is great." A dev overlay (`?hitbox`) draws the real target, which also proved there was no click-position bug.
 
 **Learned:** the same mechanic is a different game with a different input. Measure before tuning.
+
+**Then too easy (later on Dec 4).** With the new look in, booping on the laptop was far too easy. The target came halfway back: 1.5 times the nose size, at least 66 px. Phones are still unchanged. *Waiting on my laptop playtest.*
 
 ### No sound on iPhone
 The likely cause is the iPhone's silent switch: web pages are silenced even in headphones, while YouTube is not. The game now asks Safari for a "playback" audio session (iOS 17+), so it behaves like a video app. *Still to confirm on a real host over HTTPS.*
@@ -104,3 +108,4 @@ Even in Meadow Zing, something still didn't feel modern. The buttons were the gi
 - [ ] The `?hitbox` overlay on a laptop, showing the bigger target.
 - [ ] The big sneeze, mid-shake (`?sneeze`).
 - [ ] Before/after of a re-trimmed photo (tek-2).
+- [ ] The three UI directions side by side (hand-inked, risograph, die-cut sticker) and a few of the 13 fonts. Run them from the git tag `ui-exploration-dec4` (Claude can set that up).
