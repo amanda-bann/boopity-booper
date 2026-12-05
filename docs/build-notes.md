@@ -122,6 +122,9 @@ The plan was for me to make the chiptune *In the Hall of the Mountain King* myse
 
 **Round 2 approved:** "I think this looks, plays and sounds amazing!"
 
+### Softer edges on two Tek photos (Dec 4, late)
+Two of Tek's cut-outs (tek-1 and tek-2) still had hard edges where the photo met the frame. I softened them in Photoshop to match the rounded, faded edges of the others. Softening tek-1's left and bottom edges moved where the photo gets trimmed, by 105 px and 104 px. Since nose positions are stored as fractions of the trimmed photo, Claude corrected tek-1's nose from the exact pixel shift and checked it against an overlay. No re-marking needed.
+
 ## Screenshots to capture
 - [ ] Old lavender look vs Meadow Zing, same screen (start and gameplay). The old look can be rebuilt from commit `02c4bda`.
 - [ ] The `?hitbox` overlay on a laptop, showing the bigger target.

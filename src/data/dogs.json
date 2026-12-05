@@ -6,7 +6,7 @@
       "owner": "Amanda",
       "consent": true,
       "photos": [
-        { "key": "tek-1", "src": "assets/dogs/tek-1.webp", "nose": { "x": 0.778, "y": 0.504, "r": 0.08 } },
+        { "key": "tek-1", "src": "assets/dogs/tek-1.webp", "nose": { "x": 0.752, "y": 0.544, "r": 0.089 } },
         { "key": "tek-2", "src": "assets/dogs/tek-2.webp", "nose": { "x": 0.474, "y": 0.82, "r": 0.11 } },
         { "key": "tek-3", "src": "assets/dogs/tek-3.webp", "nose": { "x": 0.112, "y": 0.54, "r": 0.04 } },
         { "key": "tek-4", "src": "assets/dogs/tek-4.webp", "nose": { "x": 0.743, "y": 0.492, "r": 0.18 } },
