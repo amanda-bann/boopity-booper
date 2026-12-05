@@ -63,8 +63,11 @@ export const DEFAULT_DOG_NAME = 'Your dog';
 
 // Audio
 export const MUSIC_MAX_RATE = 1.5;
-// Set to e.g. 'assets/audio/mountain-king.mp3' once the track exists (stretch goal).
-export const MUSIC_SRC = null;
+// Sprint music: chiptune "In the Hall of the Mountain King" (npm run music). A draft Claude
+// arranged in code on Dec 4 for Amanda to judge; set to null to play without music.
+export const MUSIC_SRC = 'assets/audio/mountain-king.m4a';
+// Music sits under the boops and sneeze (Amanda's own sounds stay in front).
+export const MUSIC_VOLUME = 0.45;
 
 // Storage keys
 export const STORAGE_MUTED = 'boopity.muted';

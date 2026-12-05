@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "photos": "node scripts/photos.mjs",
     "sounds": "node scripts/sounds.mjs",
+    "music": "node scripts/music.mjs",
     "placeholders": "node scripts/make-placeholders.mjs",
     "size": "node scripts/check-size.mjs"
   },

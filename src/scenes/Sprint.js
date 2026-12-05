@@ -20,6 +20,7 @@ import {
   SQUASH,
   TILT_DEG,
   SNEEZE_SHAKE_DEG,
+  MUSIC_VOLUME,
   SNEEZE_EVERY_MIN,
   SNEEZE_EVERY_MAX,
   STREAK_CAP,
@@ -115,7 +116,7 @@ export class Sprint extends Phaser.Scene {
     this.music = null;
     if (this.cache.audio.exists('music')) {
       try {
-        this.music = this.sound.add('music', { loop: true });
+        this.music = this.sound.add('music', { loop: true, volume: MUSIC_VOLUME });
         this.music.play();
       } catch {
         this.music = null;

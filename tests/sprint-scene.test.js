@@ -430,7 +430,9 @@ describe('Sprint scene', () => {
 
   it('plays looping music with a rising rate when the track exists', () => {
     const s = makeSprint({ audio: ['boop', 'sneeze', 'music'] });
-    expect(s.sound.add).toHaveBeenCalledWith('music', { loop: true });
+    expect(s.sound.add).toHaveBeenCalledWith('music', { loop: true, volume: C.MUSIC_VOLUME });
+    expect(C.MUSIC_VOLUME).toBeGreaterThan(0);
+    expect(C.MUSIC_VOLUME).toBeLessThan(1); // under the boops and sneeze
     for (let i = 0; i < 25 * 60; i++) s.update(0, 1000 / 60);
     const rates = s.music.setRate.mock.calls.map((c) => c[0]);
     expect(rates.length).toBeGreaterThan(0);
