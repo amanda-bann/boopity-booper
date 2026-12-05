@@ -1,6 +1,6 @@
 # Where we left off
 
-**Paused:** Fri Dec 4, 2026, evening. Pick up tonight or tomorrow.
+**Paused:** Fri Dec 4, 2026, late evening. Next session: Sunday.
 **New goal (set Dec 4):** a live link on **Sun Dec 6**, so you can show it in class on **Mon Dec 7**, where people can boop. The beta link for the 3 testers still goes out Thu Dec 10.
 
 ## Done today (all committed locally, nothing pushed)
@@ -8,6 +8,10 @@
 - **Sounds:** your boop and sneeze are in the game. The huff is out for now. Run `npm run sounds` after replacing a boop or sneeze recording.
 - **Sneeze:** now comes every 9 to 13 boops (about 11), never early or twice in a row. You've playtested it and it feels right.
 - **Laptop difficulty:** the mouse target is 1.5 times the nose size, at least 66 px (it was 2 times, at least 88 px). You've playtested it and it feels right.
+- **iPhone test:** passed (look, sound, sneezes, phone difficulty, mute, adding a dog). Confirmation messages now clear after 2.5 s.
+- **Start hint:** Tek's bubble alternates between "Boop my nose to play!" (first) and "Wanna play? Let's go!".
+- **Music:** a chiptune *Hall of the Mountain King*, softer and quieter in round 2. You approved it.
+- **Tek photos:** softer edges on tek-1 and tek-2. tek-1's nose target was corrected, and you checked it with `?hitbox`.
 
 ## Next, in order
 1. **Optional: your dog's "hmph" (you).** If you catch one on your phone, put it in `raw-sounds/huff/` in place of the old file. Claude will run `npm run sounds -- huff` so you can hear it, then put it back in at "Time's up!" if you like it. It isn't needed for the beta.
