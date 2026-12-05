@@ -4,8 +4,12 @@
 // public domain), arranged in code by Claude on Dec 4, 2026 as a draft for Amanda to judge.
 // It replaces nothing she made; she may still make her own in BeepBox.
 //
-// Voices: a 25% pulse lead (the Game Boy sound), an octave-up 12.5% pulse that doubles the
-// lead on the repeats, a triangle bass on root and fifth, a soft kick and a quiet hi-hat.
+// Voices: a soft lead (a square wave blended with a triangle: still chiptune, less bleepy),
+// an octave-up triangle that doubles the lead on the repeats, a triangle bass on root and
+// fifth, a soft kick and a quiet hi-hat.
+// Dec 4, Amanda's first listen: "a little bleepy, speed is good, a little quieter". So the
+// thin 25% / 12.5% pulses became the softer blend, notes are held longer with a gentler
+// attack, the low-pass came down from 7 kHz to 3.5 kHz, and MUSIC_VOLUME went 0.45 -> 0.32.
 // 16 bars at 120 bpm = 32 s, B minor, then the tune again a fifth higher. The game loops it
 // and raises the playback rate from 1.0x to MUSIC_MAX_RATE as the dog speeds up.
 //
@@ -59,10 +63,11 @@ const LEAD = 0.22;
 const DOUBLE = 0.09;
 const BASS = 0.3;
 const KICK = 0.32;
-const HAT = 0.05;
+const HAT = 0.035;
+const LOWPASS_HZ = 3500;
 
 /** Attack-decay-sustain-release envelope at time t (s) for a note held for `hold` s. */
-function env(t, hold, { a = 0.004, d = 0.05, s = 0.7, r = 0.03 } = {}) {
+function env(t, hold, { a = 0.01, d = 0.08, s = 0.7, r = 0.05 } = {}) {
   if (t < 0) return 0;
   if (t < a) return t / a;
   if (t < a + d) return 1 - ((1 - s) * (t - a)) / d;
@@ -73,6 +78,8 @@ function env(t, hold, { a = 0.004, d = 0.05, s = 0.7, r = 0.03 } = {}) {
 
 const pulse = (phase, duty) => (phase % 1 < duty ? 1 : -1);
 const triangle = (phase) => 1 - 4 * Math.abs((phase % 1) - 0.5);
+/** The lead: mostly triangle, some square for the chiptune edge. */
+export const softLead = (phase) => 0.4 * pulse(phase, 0.5) + 0.6 * triangle(phase);
 
 /** Add one note into the buffer (phase-continuous within the note). */
 function addNote(out, start, durS, hz, wave, gain, holdFrac) {
@@ -120,10 +127,10 @@ export function render(peakDb = -3) {
     for (const [name, len] of bar.melody) {
       const t = barStart + pos * EIGHTH_S;
       const dur = len * EIGHTH_S;
-      const hold = len === 1 ? 0.62 : 0.85; // eighths staccato, long notes held
+      const hold = len === 1 ? 0.75 : 0.9; // eighths short but not clipped, long notes held
       const hz = freq(midi(name));
-      addNote(out, t, dur, hz, (p) => pulse(p, 0.25), LEAD, hold);
-      if (bar.double) addNote(out, t, dur, hz * 2, (p) => pulse(p, 0.125), DOUBLE, hold);
+      addNote(out, t, dur, hz, softLead, LEAD, hold);
+      if (bar.double) addNote(out, t, dur, hz * 2, triangle, DOUBLE, hold);
       pos += len;
     }
     for (let q = 0; q < 4; q++) {
@@ -133,8 +140,8 @@ export function render(peakDb = -3) {
       if (bar.hat) addHat(out, t + EIGHTH_S, rng);
     }
   });
-  // Soften the square-wave edges a little (one-pole low-pass, about 7 kHz): soft but happy.
-  const k = 1 - Math.exp((-2 * Math.PI * 7000) / RATE);
+  // Soften the edges (one-pole low-pass at LOWPASS_HZ): soft but happy.
+  const k = 1 - Math.exp((-2 * Math.PI * LOWPASS_HZ) / RATE);
   let y = 0;
   for (let i = 0; i < out.length; i++) out[i] = y += k * (out[i] - y);
   let pk = 0;

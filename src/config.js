@@ -67,7 +67,7 @@ export const MUSIC_MAX_RATE = 1.5;
 // arranged in code on Dec 4 for Amanda to judge; set to null to play without music.
 export const MUSIC_SRC = 'assets/audio/mountain-king.m4a';
 // Music sits under the boops and sneeze (Amanda's own sounds stay in front).
-export const MUSIC_VOLUME = 0.45;
+export const MUSIC_VOLUME = 0.32; // was 0.45; "a little quieter" (Amanda, Dec 4)
 
 // Storage keys
 export const STORAGE_MUTED = 'boopity.muted';

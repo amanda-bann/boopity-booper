@@ -116,7 +116,9 @@ Nothing on the start screen said "tap Tek to play"; I only knew because I built 
 **Going live:** GitHub Pages (already set up), on **Sunday Dec 6**, so I can show it in class on Monday. My art time is Sunday, so anything not ready by then ships as a placeholder.
 
 ### Music: a draft Mountain King (Dec 4, evening)
-The plan was for me to make the chiptune *In the Hall of the Mountain King* myself in BeepBox. With a busy weekend, I asked Claude to make a draft while I was out at dinner. It's arranged and rendered in code (`npm run music`): a pulse-wave lead (the Game Boy sound), a triangle bass, a soft kick and hi-hat, 16 bars at 120 bpm, in B minor and then up a fifth. In the game it loops, plays quieter than my boops, and speeds up from 1.0x to 1.5x as the dog speeds up. Grieg's tune (1875) is public domain; the arrangement was made for this project. *My verdict is still to come.*
+The plan was for me to make the chiptune *In the Hall of the Mountain King* myself in BeepBox. With a busy weekend, I asked Claude to make a draft while I was out at dinner. It's arranged and rendered in code (`npm run music`): a pulse-wave lead (the Game Boy sound), a triangle bass, a soft kick and hi-hat, 16 bars at 120 bpm, in B minor and then up a fifth. In the game it loops, plays quieter than my boops, and speeds up from 1.0x to 1.5x as the dog speeds up. Grieg's tune (1875) is public domain; the arrangement was made for this project.
+
+**My first listen:** "a little bleepy, speed is good, a little quieter. It's hilarious though!" So the lead went from a thin pulse wave to a rounder blend of square and triangle waves. The octave double became a triangle wave, notes are held longer, and the top end is softer. That cut the bright, high-frequency energy by about 80%. The music volume came down from 0.45 to 0.32.
 
 ## Screenshots to capture
 - [ ] Old lavender look vs Meadow Zing, same screen (start and gameplay). The old look can be rebuilt from commit `02c4bda`.

@@ -81,3 +81,17 @@ describe('the shipped track', () => {
     expect(statSync(file).size).toBeLessThan(600_000);
   });
 });
+
+describe('the softer lead (Amanda: "a little bleepy")', () => {
+  it('is mostly triangle: rounder than a pure square wave', async () => {
+    const { softLead } = await import('../scripts/music.mjs');
+    // A pure square spends all its time at +/-1; the soft lead spends most of it in between.
+    const xs = Array.from({ length: 1000 }, (_, i) => Math.abs(softLead(i / 1000)));
+    expect(xs.filter((x) => x > 0.95).length).toBeLessThan(100);
+    expect(Math.max(...xs)).toBeLessThanOrEqual(1);
+  });
+  it('music is quieter than before (0.45 -> 0.32)', async () => {
+    const { MUSIC_VOLUME } = await import('../src/config.js');
+    expect(MUSIC_VOLUME).toBeCloseTo(0.32);
+  });
+});
