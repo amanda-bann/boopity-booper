@@ -92,7 +92,10 @@ export const UI_INFO_TOAST_MS = 2500;
 export const UI_TEK_MAX_W = 300;
 export const UI_TEK_MAX_H = 260;
 export const UI_TEK_MIN_H = 140;
-export const UI_BUBBLE_TEXT = 'Wanna play? Let’s go!';
+// Tek's speech bubble on the start screen: a new line each time she pops up, starting with
+// how to play (Amanda, Dec 4: nothing told new players to tap Tek). Add lines freely; keep
+// each short enough for one line.
+export const UI_BUBBLE_LINES = ['Boop my nose to play!', 'Wanna play? Let’s go!'];
 export const UI_BUBBLE_FONT = 34; // floor: 34 (>= 14 CSS px on an iPhone SE)
 export const UI_BUBBLE_PAD = 18;
 export const UI_BUBBLE_TAIL = 18;

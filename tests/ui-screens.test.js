@@ -77,3 +77,23 @@ describe('mute storage', () => {
     expect(parseMuted(null)).toBe(false);
   });
 });
+
+describe('Tek\'s speech bubble lines', () => {
+  it('starts with how to play, then alternates on every pop-up', async () => {
+    const { bubbleLine } = await import('../src/logic/ui-screens.js');
+    const { UI_BUBBLE_LINES } = await import('../src/config.js');
+    expect(UI_BUBBLE_LINES[0]).toBe('Boop my nose to play!');
+    expect(UI_BUBBLE_LINES).toContain('Wanna play? Let’s go!');
+    expect([0, 1, 2, 3].map((i) => bubbleLine(UI_BUBBLE_LINES, i))).toEqual([
+      'Boop my nose to play!',
+      'Wanna play? Let’s go!',
+      'Boop my nose to play!',
+      'Wanna play? Let’s go!',
+    ]);
+  });
+  it('copes with one line or none', async () => {
+    const { bubbleLine } = await import('../src/logic/ui-screens.js');
+    expect(bubbleLine(['Hi'], 5)).toBe('Hi');
+    expect(bubbleLine([], 0)).toBe('');
+  });
+});

@@ -9,7 +9,7 @@ The product hook is **bring your own dog**: players add a photo of their own dog
 - New Phaser 3 + Vite web game that plays in a phone browser and a desktop browser.
 - Core boop: a real dog photo moves around the screen, and a tap scores only when it lands on the dog's nose hitbox. A hit gets a small boop reaction and a miss gets no penalty.
 - Sprint mode: a 30-second round where the dog moves faster as time runs out, ending with a final score.
-- Start screen: the title logo at the top, with Tek popping up in random spots saying "Wanna play? Let's go!". Tapping Tek starts a round.
+- Start screen: the title logo at the top, with Tek popping up in random spots saying "Boop my nose to play!" and "Wanna play? Let's go!" in turn. Tapping Tek starts a round.
 - Results screen: the final score, with options to play again or go back to the start screen.
 - Dogs: Tek and Snorri, each with 3–8 photos and a recorded nose position for every photo. The built-in photos are background-removed cut-outs (made in Photoshop), so the dogs sit on the game's background instead of moving around as rectangles.
 - Bring your own dog: pick or take a photo, crop it, optionally remove its background on the device, mark the nose, name the dog, and play. The photo is cleaned of location data, resized, and stored only on the player's device, and never uploaded. Players can keep up to 5 dogs and delete them.

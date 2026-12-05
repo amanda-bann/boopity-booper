@@ -110,6 +110,11 @@ The sticker look, my sounds, the spaced sneezes and the phone difficulty all pas
 
 **Ideas for after the beta:** more than one photo per player dog, and editing a saved dog (name, photo, nose) instead of only removing it.
 
+### Telling players how to start (Dec 4, evening)
+Nothing on the start screen said "tap Tek to play"; I only knew because I built it. I considered a line at the top ("Boop the dog to start") and a nudge animation. I chose to let Tek say it: her bubble now alternates between **"Boop my nose to play!"** (always first, so a new player sees the instruction) and "Wanna play? Let's go!" each time she pops up. It teaches the one move in the game, adds nothing to the screen, and keeps her chatty.
+
+**Going live:** GitHub Pages (already set up), on **Sunday Dec 6**, so I can show it in class on Monday. My art time is Sunday, so anything not ready by then ships as a placeholder.
+
 ## Screenshots to capture
 - [ ] Old lavender look vs Meadow Zing, same screen (start and gameplay). The old look can be rebuilt from commit `02c4bda`.
 - [ ] The `?hitbox` overlay on a laptop, showing the bigger target.

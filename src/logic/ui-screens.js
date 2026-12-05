@@ -29,6 +29,9 @@ export const canAddDog = (roster, max) => deviceDogs(roster).length < max;
 export const storeIdFromDogId = (id) => (id.startsWith('user:') ? id.slice('user:'.length) : id);
 
 /** Tek (or the first dog when Tek is missing). */
+/** The bubble line for Tek's nth pop-up (0 = the first): cycles through the lines. */
+export const bubbleLine = (lines, n) => (lines.length ? lines[n % lines.length] : '');
+
 export const findHost = (roster) => roster.find((d) => d.id === 'tek') ?? roster[0] ?? null;
 
 /** The picker's chips, in order: Random, each dog, then Add. */

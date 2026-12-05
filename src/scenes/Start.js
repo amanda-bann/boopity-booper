@@ -20,7 +20,7 @@ import {
   UI_TEK_MAX_W,
   UI_TEK_MAX_H,
   UI_TEK_MIN_H,
-  UI_BUBBLE_TEXT,
+  UI_BUBBLE_LINES,
   UI_BUBBLE_FONT,
   UI_BUBBLE_PAD,
   UI_BUBBLE_TAIL,
@@ -64,6 +64,7 @@ import {
   storeIdFromDogId,
   findHost,
   pickerChips,
+  bubbleLine,
 } from '../logic/ui-screens.js';
 
 const CONTENT_W = GAME_WIDTH - UI_SIDE_MARGIN * 2;
@@ -266,7 +267,7 @@ export class Start extends Phaser.Scene {
     if (!this.host) return;
 
     const bubbleText = this.add
-      .text(0, 0, UI_BUBBLE_TEXT, textStyle(UI_BUBBLE_FONT, { align: 'center', wordWrap: { width: CONTENT_W - UI_BUBBLE_PAD * 2 } }))
+      .text(0, 0, bubbleLine(UI_BUBBLE_LINES, 0), textStyle(UI_BUBBLE_FONT, { align: 'center', wordWrap: { width: CONTENT_W - UI_BUBBLE_PAD * 2 } }))
       .setOrigin(0.5);
     this.bubbleText = bubbleText;
     this.bubble = this.add.graphics();
@@ -281,6 +282,7 @@ export class Start extends Phaser.Scene {
     });
 
     this.photoIndex = Math.floor(Math.random() * this.host.photos.length);
+    this.popCount = 0; // which bubble line: the first pop-up says how to play
     this.popIn();
   }
 
@@ -302,6 +304,7 @@ export class Start extends Phaser.Scene {
     const photos = this.host.photos;
     this.photoIndex = (this.photoIndex + 1) % photos.length;
     this.tekImage.setTexture(photos[this.photoIndex].key).setScale(1);
+    this.bubbleText.setText(bubbleLine(UI_BUBBLE_LINES, this.popCount++));
 
     const bw = this.bubbleText.width + UI_BUBBLE_PAD * 2;
     const bh = this.bubbleText.height + UI_BUBBLE_PAD * 2;

@@ -77,7 +77,7 @@ Goal: everything, on the build you'll send to playtesters. About 45 minutes, so 
 | ID | Device | Do this | You should see | Pass | Notes |
 |---|---|---|---|---|---|
 | M-30 | iPhone Safari | **First visit.** Open the link in a **Private** tab (Safari tabs button → Private). | The whole title logo is at the top. **Random** is selected in the dog picker. The **Add your dog** button is visible without scrolling. The note "saved on this device only" is readable. | [ ] | |
-| M-31 | iPhone Safari | Watch Tek for about 10 seconds. | Tek pops up in different spots with a speech bubble saying "Wanna play? Let's go!". She's always fully on screen and never covers the logo or the picker. | [ ] | |
+| M-31 | iPhone Safari | Watch Tek for about 10 seconds. | Tek pops up in different spots. Her speech bubble says "Boop my nose to play!" the first time, then alternates with "Wanna play? Let's go!" on each pop-up. She's always fully on screen and never covers the logo or the picker. | [ ] | |
 | M-32 | iPhone Safari | Tap some empty space on the start screen (not Tek, not a button). | Nothing happens. | [ ] | |
 | M-33 | iPhone Safari | **Audio unlock** (still in the Private tab, no other taps first). Tap Tek, then boop the nose in the round. | The round starts with the selected dog, and the **first** boop makes a sound. | [ ] | |
 | M-34 | iPhone Safari | **Smoke round.** Play one full round with the final art, checking M-03 to M-08 as you go (effects, misses, double-tap no zoom, streak, timer and speed, photo swap). | All of those still behave as described in Session 1. | [ ] | |

@@ -8,7 +8,7 @@ The start screen SHALL show the title logo as an image at the top of the screen,
 - **THEN** the whole logo is visible at the top without being cropped
 
 ### Requirement: Tek pops up to invite play
-Below the logo, Tek SHALL pop up in random spots, like whack-a-mole, with a speech bubble saying "Wanna play? Let's go!". Each pop-up spot SHALL be fully on screen and SHALL NOT overlap the logo.
+Below the logo, Tek SHALL pop up in random spots, like whack-a-mole, with a speech bubble. The first pop-up SHALL say how to play ("Boop my nose to play!"), and each later pop-up SHALL alternate it with "Wanna play? Let's go!". Each pop-up spot SHALL be fully on screen and SHALL NOT overlap the logo.
 
 #### Scenario: Tek moves between spots
 - **WHEN** Tek has been visible in one spot for her pop-up time
