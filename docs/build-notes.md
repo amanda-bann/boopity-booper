@@ -120,6 +120,8 @@ The plan was for me to make the chiptune *In the Hall of the Mountain King* myse
 
 **My first listen:** "a little bleepy, speed is good, a little quieter. It's hilarious though!" So the lead went from a thin pulse wave to a rounder blend of square and triangle waves. The octave double became a triangle wave, notes are held longer, and the top end is softer. That cut the bright, high-frequency energy by about 80%. The music volume came down from 0.45 to 0.32.
 
+**Round 2 approved:** "I think this looks, plays and sounds amazing!"
+
 ## Screenshots to capture
 - [ ] Old lavender look vs Meadow Zing, same screen (start and gameplay). The old look can be rebuilt from commit `02c4bda`.
 - [ ] The `?hitbox` overlay on a laptop, showing the bigger target.

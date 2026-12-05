@@ -23,7 +23,7 @@ A mute button SHALL be visible on the start screen, during a round, and on the r
 - **THEN** the game starts muted
 
 ### Requirement: Sprint music (stretch goal)
-If the music track is ready, Sprint mode SHALL play a chiptune arrangement of *In the Hall of the Mountain King*, and SHALL raise its playback rate as the dog speeds up. The arrangement SHALL be the project owner's own, or one she approves that was made for this project (Dec 4: a draft rendered in code by Claude, `npm run music`, awaiting her approval). No third-party recordings SHALL be used.
+If the music track is ready, Sprint mode SHALL play a chiptune arrangement of *In the Hall of the Mountain King*, and SHALL raise its playback rate as the dog speeds up. The arrangement SHALL be the project owner's own, or one she approves that was made for this project (Dec 4: rendered in code by Claude, `npm run music`, approved by her the same evening). No third-party recordings SHALL be used.
 
 #### Scenario: Tempo follows speed
 - **WHEN** the dog's speed rises during a round
