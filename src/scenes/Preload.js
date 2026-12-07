@@ -5,6 +5,7 @@ import { refreshRoster } from '../byod/runtime.js';
 import { GAME_WIDTH, GAME_HEIGHT, MUSIC_SRC } from '../config.js';
 import { PALETTE, hex } from '../palette.js';
 import { addBackground, textStyle } from '../ui.js';
+import { DEV_TITLE } from '../dev/warmLook.js';
 
 // Preload: validate dogs.json, load every valid photo plus UI and audio, add the
 // player's saved dogs from IndexedDB, then start the Hud and the Start screen.
@@ -30,7 +31,8 @@ export class Preload extends Phaser.Scene {
     if (problems.length) console.warn('dogs.json problems (skipped):\n' + problems.join('\n'));
     for (const d of dogs) for (const p of d.photos) this.load.image(p.key, p.src);
     // Dev only: ?title=1..5 shows one of the title options (public/assets/ui/title-options/, gitignored).
-    const titleOpt = import.meta.env.DEV && new URLSearchParams(location.search).get('title');
+    // ?cream=0..3 also swaps in the title with the matching edge (title-options/, see src/dev/warmLook.js).
+    const titleOpt = import.meta.env.DEV && (new URLSearchParams(location.search).get('title') || DEV_TITLE);
     this.load.image('logo', titleOpt ? `assets/ui/title-options/${titleOpt}.png` : 'assets/ui/logo.png');
     this.load.audio('boop', 'assets/audio/boop.wav');
     this.load.audio('sneeze', 'assets/audio/sneeze.wav');

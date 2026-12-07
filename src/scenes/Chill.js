@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { addFireflies } from '../fx/fireflies.js';
+import { softenDog } from '../dev/warmLook.js';
 import {
   GAME_WIDTH,
   GAME_HEIGHT,
@@ -90,10 +92,11 @@ export class Chill extends Phaser.Scene {
     this.move = null; // { kind, p, t, speed } while travelling, or { kind: 'peek' | 'edge', boopable }
 
     addBackground(this, { chill: true });
+    addFireflies(this, { chill: true });
     this.buildHud();
 
     this.photoIndex = Math.floor(Math.random() * this.dog.photos.length);
-    this.sprite = this.add.image(-1000, -1000, this.photo.key).setDepth(DOG_DEPTH);
+    this.sprite = softenDog(this.add.image(-1000, -1000, this.photo.key).setDepth(DOG_DEPTH));
     this.fx = new BoopFx(this);
     this.nextMove();
 

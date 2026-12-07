@@ -3,6 +3,7 @@ import { GAME_WIDTH, GAME_HEIGHT, CHILL_BG_SRC } from '../config.js';
 import { PALETTE, hex } from '../palette.js';
 import { makeBackgroundTexture, BG_PAINT, BG_CHILL } from '../art/background.js';
 import { loadUiFont } from '../theme/index.js';
+import { loadTaglineFont } from '../theme/tagline.js';
 
 // Boot: make the generated textures the loading screen needs, then hand over to Preload.
 export class Boot extends Phaser.Scene {
@@ -24,13 +25,13 @@ export class Boot extends Phaser.Scene {
   create() {
     // Load the UI font (Nunito) before any text is drawn. It always resolves, within 3 s at
     // most; if the font fails, text falls back to the system stack.
-    loadUiFont(import.meta.env.BASE_URL).then(() => this.boot());
+    Promise.all([loadUiFont(import.meta.env.BASE_URL), loadTaglineFont(import.meta.env.BASE_URL)]).then(() => this.boot());
   }
   boot() {
     document.getElementById('boot-msg')?.remove(); // the HTML "Loading…" line; Preload's bar takes over
     makeBackgroundTexture(this); // 'bg-tile'
     const g = this.add.graphics();
-    g.fillStyle(hex(PALETTE.white), 1).fillRoundedRect(0, 0, 8, 8, 2);
+    g.fillStyle(0xffffff, 1).fillRoundedRect(0, 0, 8, 8, 2);
     g.generateTexture('px', 8, 8);
     g.destroy();
     this.scene.start('Preload');

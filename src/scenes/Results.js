@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addFireflies } from '../fx/fireflies.js';
 import {
   RESULTS_TAP_GUARD_MS,
   UI_SCORE_FONT,
@@ -25,6 +26,7 @@ export class Results extends Phaser.Scene {
     const chill = data.mode === 'chill';
 
     addBackground(this);
+    addFireflies(this);
 
     // Measure from the game loop, not this.time.now: a scene's clock is only synced while
     // it runs, so in create() it is stale (boot time, or when Results last ran) and the

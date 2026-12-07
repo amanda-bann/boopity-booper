@@ -42,6 +42,10 @@ import {
 import { PALETTE, hex } from '../palette.js';
 import { prefersReducedMotion, textStyle } from '../ui.js';
 import { burstCount, detuneCents, randomTilt, shakeAngle } from './juice.js';
+import { HEARTS, WORDS } from '../dev/warmLook.js';
+
+// Soft hearts (handoff task 2, dev ?hearts=1|2): pinks and golds, not orange-red.
+const SOFT_TINTS = [0xf7a8c0, 0xf9c8d4, 0xffd98c, 0xf5c443, 0xffb98f];
 
 export const FX_TEXTURE = 'fx';
 export const FX_DEPTH = 50;
@@ -90,20 +94,33 @@ export class BoopFx {
     ensureFxTexture(scene);
     const pinks = [hex(PALETTE.accent), hex(PALETTE.accentSoft)];
     const golds = [hex(PALETTE.button), hex(PALETTE.buttonDeep)];
-    this.emitter = scene.add
-      .particles(0, 0, FX_TEXTURE, {
-        frame: ['heart', 'sparkle'],
-        tint: [...pinks, ...golds, hex(PALETTE.accent)],
-        speed: { min: PARTICLE_SPEED_MIN, max: PARTICLE_SPEED_MAX },
-        angle: { min: 0, max: 360 },
-        scale: { start: 1.1, end: 0.3 },
-        alpha: { start: 1, end: 0 },
-        rotate: { min: -40, max: 40 },
-        gravityY: 500,
-        lifespan: { min: PARTICLE_LIFESPAN_MS * 0.7, max: PARTICLE_LIFESPAN_MS },
-        emitting: false,
-      })
-      .setDepth(FX_DEPTH);
+    const popHearts = {
+      frame: ['heart', 'sparkle'],
+      tint: [...pinks, ...golds, hex(PALETTE.accent)],
+      speed: { min: PARTICLE_SPEED_MIN, max: PARTICLE_SPEED_MAX },
+      angle: { min: 0, max: 360 },
+      scale: { start: 1.1, end: 0.3 },
+      alpha: { start: 1, end: 0 },
+      rotate: { min: -40, max: 40 },
+      gravityY: 500,
+      lifespan: { min: PARTICLE_LIFESPAN_MS * 0.7, max: PARTICLE_LIFESPAN_MS },
+      emitting: false,
+    };
+    // Soft: drift upward slowly, swell a little, then fade out instead of popping off.
+    const softHearts = HEARTS && {
+      frame: ['heart', 'heart', 'sparkle'],
+      tint: SOFT_TINTS,
+      speed: { min: 110, max: 240 },
+      angle: { min: 200, max: 340 }, // mostly upward
+      scale: { start: 0.9, end: 1.4, ease: 'Sine.easeOut' },
+      alpha: { start: 0.85, end: 0, ease: 'Sine.easeIn' },
+      rotate: { min: -15, max: 15 },
+      gravityY: -40, // floats up
+      lifespan: { min: 1000, max: 1500 },
+      blendMode: HEARTS.blend,
+      emitting: false,
+    };
+    this.emitter = scene.add.particles(0, 0, FX_TEXTURE, softHearts || popHearts).setDepth(FX_DEPTH);
 
     // Miss puff: a few soft, slow sparkles. Light and quiet on purpose.
     this.puff = scene.add
@@ -122,21 +139,23 @@ export class BoopFx {
     this.words = [];
     for (let i = 0; i < WORD_POOL_SIZE; i++) {
       const t = scene.add
-        .text(0, 0, 'boop!', textStyle(WORD_SIZE, { stroke: PALETTE.white, strokeThickness: 10 }))
+        .text(0, 0, 'boop!', textStyle(WORD_SIZE, { stroke: WORDS?.stroke ?? PALETTE.white, strokeThickness: WORDS?.strokeW ?? 10 }))
         .setOrigin(0.5)
         .setDepth(FX_DEPTH + 1)
         .setVisible(false);
+      if (WORDS) t.setShadow?.(0, 3, WORDS.shadow, 14, true, true);
       this.words.push({ text: t, tween: null });
     }
     this.wordNext = 0;
 
     // One big "achoo!" for the sneeze, centred on the play area, never under the finger.
     this.achoo = scene.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT * SNEEZE_WORD_Y, 'achoo!', textStyle(SNEEZE_WORD_SIZE, { stroke: PALETTE.white, strokeThickness: 18 }))
+      .text(GAME_WIDTH / 2, GAME_HEIGHT * SNEEZE_WORD_Y, 'achoo!', textStyle(SNEEZE_WORD_SIZE, { stroke: WORDS?.sneezeStroke ?? PALETTE.white, strokeThickness: 18 }))
       .setOrigin(0.5)
       .setDepth(FX_DEPTH + 2)
-      .setColor(PALETTE.accent)
+      .setColor(WORDS?.sneezeFill ?? PALETTE.accent)
       .setVisible(false);
+    if (WORDS) this.achoo.setShadow?.(0, 5, WORDS.shadow, 22, true, true);
     this.achooTweens = [];
 
     this.rings = [];
@@ -177,13 +196,13 @@ export class BoopFx {
     const popMs = 180;
     const fadeMs = 300;
     this.achooTweens = [
-      tweens.add({ targets: t, scale: 1, duration: this.reduced ? 1 : popMs, ease: 'Back.Out' }),
+      tweens.add({ targets: t, scale: 1, duration: this.reduced ? 1 : popMs, ease: WORDS ? 'Sine.Out' : 'Back.Out' }),
       tweens.add({
         targets: t,
         alpha: { from: 1, to: 0 },
         delay: SNEEZE_WORD_MS - fadeMs,
         duration: fadeMs,
-        ease: 'Quad.In',
+        ease: WORDS ? 'Sine.In' : 'Quad.In',
         onComplete: () => t.setVisible(false),
       }),
     ];
@@ -341,7 +360,7 @@ export class BoopFx {
     slot.tween?.stop();
     const t = slot.text;
     t.setText(label)
-      .setColor(sneeze ? PALETTE.accent : PALETTE.text)
+      .setColor(sneeze ? (WORDS?.sneezeFill ?? PALETTE.accent) : (WORDS?.fill ?? PALETTE.text))
       .setPosition(point.x, point.y - 40)
       .setAlpha(1)
       .setScale(this.reduced ? 1 : 0.6)
@@ -351,8 +370,8 @@ export class BoopFx {
       y: point.y - 40 - (this.reduced ? 0 : WORD_RISE_PX),
       alpha: { from: 1, to: 0 },
       scale: 1,
-      duration: WORD_POP_MS,
-      ease: 'Cubic.Out',
+      duration: WORDS ? WORD_POP_MS * 2 : WORD_POP_MS, // soft words float up slower
+      ease: WORDS ? 'Sine.Out' : 'Cubic.Out',
       onComplete: () => t.setVisible(false),
     });
   }

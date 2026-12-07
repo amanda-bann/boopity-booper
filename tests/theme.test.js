@@ -1,6 +1,7 @@
 // The UI look (src/theme/): die-cut stickers with Nunito for everyone, self-hosted, and
 // the seeded shape helpers are deterministic.
 import { describe, it, expect } from 'vitest';
+import { TAGLINE_FONT } from '../src/theme/tagline.js';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,7 +88,13 @@ describe('Nunito is self-hosted, small and free to ship', () => {
     const lic = readFileSync(path.join(ROOT, 'public/assets/fonts/licenses/nunito-OFL.txt'), 'utf8');
     expect(lic).toMatch(/SIL Open Font License, Version 1\.1/);
     const shipped = readdirSync(path.join(ROOT, 'public/assets/fonts')).filter((f) => f.endsWith('.woff2'));
-    expect(shipped.sort()).toEqual(NUNITO.files.map((f) => f.file).sort());
+    expect(shipped.sort()).toEqual([...NUNITO.files.map((f) => f.file), TAGLINE_FONT.file].sort());
+  });
+
+  it('the tagline font (Allura) ships its OFL licence and is small', () => {
+    const lic = readFileSync(path.join(ROOT, 'public/assets/fonts/licenses/allura-OFL.txt'), 'utf8');
+    expect(lic).toMatch(/SIL Open Font License, Version 1\.1/);
+    expect(statSync(path.join(ROOT, 'public/assets/fonts', TAGLINE_FONT.file)).size).toBeLessThan(60_000);
   });
 });
 

@@ -1,4 +1,7 @@
 import Phaser from 'phaser';
+import { addTagline } from '../theme/tagline.js';
+import { addFireflies } from '../fx/fireflies.js';
+import { softenDog } from '../dev/warmLook.js';
 import {
   GAME_WIDTH,
   GAME_HEIGHT,
@@ -86,6 +89,7 @@ export class Start extends Phaser.Scene {
     this.popTimer = null;
 
     addBackground(this);
+    addFireflies(this);
     this.roster = this.registry.get('roster') || [];
 
     this.selection = resolveSelection(storage.get(STORAGE_DOG), this.roster);
@@ -154,9 +158,12 @@ export class Start extends Phaser.Scene {
 
     // Built bottom-up so the picker always fits on screen without scrolling.
     const alignX = GAME_WIDTH / 2;
+    // The studio sign-off sits at the very bottom; the footer line goes just above it.
+    const tagline = addTagline(this, GAME_HEIGHT - UI_BOTTOM_MARGIN, textStyle);
+    tagline.objects.forEach(keep);
     const footer = keep(
       this.add
-        .text(alignX, GAME_HEIGHT - UI_BOTTOM_MARGIN, UI_FOOTER_TEXT, textStyle(UI_FOOTER_FONT, {
+        .text(alignX, tagline.top - 6, UI_FOOTER_TEXT, textStyle(UI_FOOTER_FONT, {
           fontStyle: 'normal',
           align: 'center',
           wordWrap: { width: CONTENT_W },
@@ -308,7 +315,7 @@ export class Start extends Phaser.Scene {
       .setOrigin(0.5);
     this.bubbleText = bubbleText;
     this.bubble = this.add.graphics();
-    this.tekImage = this.add.image(0, 0, this.host.photos[0].key).setOrigin(0.5, 1);
+    this.tekImage = softenDog(this.add.image(0, 0, this.host.photos[0].key).setOrigin(0.5, 1));
     this.tek = this.add.container(0, 0, [this.bubble, bubbleText, this.tekImage]).setVisible(false);
 
     this.tekImage.setInteractive({ useHandCursor: true });

@@ -127,8 +127,13 @@ export const sticker = {
   },
 
   /** No bar behind them (Amanda, Dec 6: the painted sky shows through): two stickers, one under the time and one under the score. */
-  hudBar(scene, g, { timeText, scoreText }) {
-    const { tm, sm } = spreadHud(timeText, scoreText, 64); // extra gap for the die-cut margins
+  /** A plain cream sticker card (e.g. behind "Paused"). */
+  drawPanel(g, { cx, cy, w, h, angle = 0 }) {
+    drawSticker(g, rounded(18), { cx, cy, w, h, angle, fill: PALETTE.white });
+  },
+
+  hudBar(scene, g, { timeText, scoreText, gap = 64 }) {
+    const { tm, sm } = spreadHud(timeText, scoreText, gap); // extra gap for the die-cut margins
     const ta = -2.2;
     const sa = 1.6;
     drawSticker(g, rounded(16), { cx: timeText.x + tm.w / 2, cy: timeText.y, w: tm.w + 36, h: tm.h + 12, angle: ta, fill: PALETTE.white });

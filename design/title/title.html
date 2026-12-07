@@ -31,7 +31,7 @@ function arcLetters(ctx, text, cx, baseY, radius, size, track) {
   return out;
 }
 
-function render(family, weight, { size1, size2, track = 0, r1 = 720, gap = 0.98, outlineColor = OUTLINE, edgeK = 0.11 }) {
+function render(family, weight, { size1, size2, track = 0, r1 = 720, gap = 0.98, outlineColor = OUTLINE, edgeK = 0.11, diecut = DIECUT }) {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
@@ -58,7 +58,7 @@ function render(family, weight, { size1, size2, track = 0, r1 = 720, gap = 0.98,
   // 1. Shadow under the die-cut edge.
   each((g) => { ctx.translate(0, g.size * 0.05); ctx.strokeStyle = SHADOW; ctx.lineWidth = edge(g) * 2 + 10; ctx.strokeText(g.ch, 0, 0); });
   // 2. White die-cut edge (drawn for every letter before any outline, so letters merge into one sticker).
-  each((g) => { ctx.strokeStyle = DIECUT; ctx.lineWidth = edge(g) * 2; ctx.strokeText(g.ch, 0, 0); ctx.fillStyle = DIECUT; ctx.fillText(g.ch, 0, 0); });
+  each((g) => { ctx.strokeStyle = diecut; ctx.lineWidth = edge(g) * 2; ctx.strokeText(g.ch, 0, 0); ctx.fillStyle = diecut; ctx.fillText(g.ch, 0, 0); });
   // 3. Plum outline.
   each((g) => { ctx.strokeStyle = outlineColor; ctx.lineWidth = outline(g) * 2; ctx.strokeText(g.ch, 0, 0); ctx.fillStyle = outlineColor; ctx.fillText(g.ch, 0, 0); });
   // 4. Peach -> orange fill.
@@ -112,6 +112,17 @@ window.makeOutlines = async () => {
     'a-indigo': render('Fredoka', 700, { ...opts, outlineColor: '#3B3A7A' }),
     'b-soft-navy': render('Fredoka', 700, { ...opts, outlineColor: '#2E3F6B' }),
     'c-deep-lavender': render('Fredoka', 700, { ...opts, outlineColor: '#5A4A8E' }),
+  };
+};
+
+// Dec 6, warm look (dev ?cream=1..3): the picked title (option 5) with a cream die-cut edge.
+window.makeCream = async () => {
+  await document.fonts.load('700 100px Fredoka');
+  const opts = { size1: 205, size2: 205, track: 4, gap: 0.9 };
+  return {
+    'cream-1': render('Fredoka', 700, { ...opts, diecut: '#FFF9EE' }),
+    'cream-2': render('Fredoka', 700, { ...opts, diecut: '#FCF1DC' }),
+    'cream-3': render('Fredoka', 700, { ...opts, diecut: '#F7E7C9' }),
   };
 };
 

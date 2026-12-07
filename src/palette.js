@@ -1,5 +1,7 @@
 // "Meadow Zing": spring green, honey gold, warm orange. Soft but happy.
 // Amanda (design lead) picked it on Dec 4, 2026, replacing lavender / gold / pink.
+import { DEV_CREAM } from './dev/warmLook.js';
+
 // Text colours are checked for WCAG AA in tests/palette.test.js.
 export const PALETTE = {
   bg: '#DBF7BE', // soft spring green: the background wash
@@ -9,7 +11,7 @@ export const PALETTE = {
   buttonDeep: '#D99E22',
   accent: '#EF7340', // warm orange: "achoo!", highlights
   accentSoft: '#F9E4AE', // pale wheat: selected chip
-  white: '#FFFFFF',
+  white: DEV_CREAM ?? '#FCF1DC', // warm cream, not pure white (Amanda, Dec 6: cream 2). Dev ?cream=0..3 compares.
 };
 
 export const hex = (c) => parseInt(c.slice(1), 16);

@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { addFireflies } from '../fx/fireflies.js';
+import { softenDog } from '../dev/warmLook.js';
 import {
   GAME_WIDTH,
   GAME_HEIGHT,
@@ -29,7 +31,8 @@ import {
   HUD_MUTE_RESERVE,
   HUD_TEXT_SIZE,
 } from '../config.js';
-import { addBackground, textStyle, cssToGame } from '../ui.js';
+import { addBackground, addButton, textStyle, cssToGame } from '../ui.js';
+import { PALETTE, hex } from '../palette.js';
 import { theme } from '../theme/index.js';
 import { isBoop, isMousePointer, noseCentre } from '../logic/hitbox.js';
 import { speedAt, speedFraction } from '../logic/speed.js';
@@ -55,6 +58,11 @@ const DEV_ALWAYS_SNEEZE = import.meta.env.DEV && typeof location !== 'undefined'
 
 const DOG_DEPTH = 10;
 const HUD_DEPTH = 100;
+const PAUSE_DEPTH = 300; // the pause screen, above everything in this scene
+const PAUSE_SIZE = 68; // the pause sticker (its tap area never goes under 46 CSS px)
+const PAUSE_X = 20 + PAUSE_SIZE / 2;
+// Slightly smaller HUD text than Chill's, so pause + Time + Boops fit beside the mute button.
+const SPRINT_HUD_TEXT = HUD_TEXT_SIZE - 6;
 
 // Sprint: a 30-second round. Boop the moving dog's nose as many times as you can.
 // Data in: { selection }. Data out to Results: { dogName, score, selection }.
@@ -83,14 +91,17 @@ export class Sprint extends Phaser.Scene {
     this.swapTimer = null;
     this.leaving = false;
     this.pausedByHide = false;
+    this.userPaused = false; // the pause button (Amanda, Dec 6: a way out before time's up)
+    this.pauseLayer = null;
     this.lastRate = 1;
 
     addBackground(this);
+    addFireflies(this);
     this.buildHud();
 
     // Dog: a transparent cut-out, origin at the centre, no frame.
     this.photoIndex = Math.floor(Math.random() * this.dog.photos.length);
-    this.sprite = this.add.image(GAME_WIDTH / 2, 0, this.photo.key).setDepth(DOG_DEPTH);
+    this.sprite = softenDog(this.add.image(GAME_WIDTH / 2, 0, this.photo.key).setDepth(DOG_DEPTH));
     this.fitDog();
     const b = this.bounds;
     this.sprite.setPosition((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
@@ -133,17 +144,25 @@ export class Sprint extends Phaser.Scene {
   buildHud() {
     const g = this.add.graphics().setDepth(HUD_DEPTH);
     const y = (HUD_HEIGHT - 6) / 2;
+    // Pause sticker, top left: freezes the round and offers Keep playing / Home.
+    this.pauseBtn = addButton(this, PAUSE_X, y, '', () => this.openPause(), { w: PAUSE_SIZE, h: PAUSE_SIZE, size: 10, fill: PALETTE.white });
+    this.pauseBtn.container.setDepth(HUD_DEPTH + 2);
+    const bars = this.add.graphics();
+    bars.fillStyle(hex(PALETTE.text), 1);
+    bars.fillRoundedRect?.(-13, -16, 9, 32, 3);
+    bars.fillRoundedRect?.(4, -16, 9, 32, 3);
+    this.pauseBtn.container.add?.(bars);
     this.timeText = this.add
-      .text(36, y, '', textStyle(HUD_TEXT_SIZE))
+      .text(PAUSE_X + PAUSE_SIZE / 2 + 28, y, '', textStyle(SPRINT_HUD_TEXT))
       .setOrigin(0, 0.5)
       .setDepth(HUD_DEPTH + 1);
     // The score sits in the middle of the space left of the mute button reserve.
     this.scoreText = this.add
-      .text((GAME_WIDTH - HUD_MUTE_RESERVE) / 2 + 60, y, '', textStyle(HUD_TEXT_SIZE))
+      .text((GAME_WIDTH - HUD_MUTE_RESERVE) / 2 + 60, y, '', textStyle(SPRINT_HUD_TEXT))
       .setOrigin(0.5)
       .setDepth(HUD_DEPTH + 1);
     // Two stickers behind the time and score (src/theme/sticker.js).
-    theme().style.hudBar(this, g, { timeText: this.timeText, scoreText: this.scoreText, font: theme().font });
+    theme().style.hudBar(this, g, { timeText: this.timeText, scoreText: this.scoreText, font: theme().font, gap: 46 });
     this.shownSeconds = -1;
     this.shownScore = -1;
     this.updateHud();
@@ -175,7 +194,7 @@ export class Sprint extends Phaser.Scene {
   }
 
   update(_time, delta) {
-    if (!this.round || this.leaving) return;
+    if (!this.round || this.leaving || this.userPaused) return;
     const { timerMs, moveMs } = frameSteps(delta, MAX_FRAME_DELTA_MS, MAX_MOVE_DELTA_MS);
     const ended = this.round.tick(timerMs / 1000);
     this.updateHud();
@@ -208,8 +227,9 @@ export class Sprint extends Phaser.Scene {
   }
 
   onTap(pointer) {
-    if (!this.round || this.round.ended || this.leaving) return;
+    if (!this.round || this.round.ended || this.leaving || this.userPaused) return;
     if (this.scene.get('Hud')?.isOver?.(pointer)) return;
+    if (this.pauseBtn?.zone?.getBounds?.().contains(pointer.x, pointer.y)) return; // the pause button, not a miss
     const point = { x: pointer.x, y: pointer.y };
     const mouse = isMousePointer(pointer);
     const hit = isBoop(point, this.sprite, this.photo.nose, {
@@ -267,7 +287,50 @@ export class Sprint extends Phaser.Scene {
     if (!this.pausedByHide) return;
     this.pausedByHide = false;
     this.scene.resume();
-    this.music?.resume();
+    if (!this.userPaused) this.music?.resume();
+  }
+
+  /** The pause button: freeze the round (timer, dog, effects, music) and show Keep playing / Home. */
+  openPause() {
+    if (!this.round || this.round.ended || this.leaving || this.userPaused) return;
+    this.userPaused = true;
+    this.music?.pause();
+    this.tweens.pauseAll();
+    this.time.paused = true;
+    this.swapTimer?.paused !== undefined && (this.swapTimer.paused = true);
+
+    const cx = GAME_WIDTH / 2;
+    const cy = GAME_HEIGHT * 0.45;
+    const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, hex(PALETTE.text), 0.35).setOrigin(0).setDepth(PAUSE_DEPTH);
+    dim.setInteractive(); // swallows taps so nothing underneath reacts
+    const title = this.add.text(cx, cy - 170, 'Paused', textStyle(64)).setOrigin(0.5).setDepth(PAUSE_DEPTH + 2).setAngle(-2);
+    const card = this.add.graphics().setDepth(PAUSE_DEPTH + 1);
+    theme().style.drawPanel?.(card, { cx, cy: cy - 170, w: title.width + 70, h: title.height + 24, angle: -2 });
+    const opts = { w: 420, h: 104, size: 40 };
+    const keep = addButton(this, cx, cy, 'Keep playing', () => this.closePause(), { ...opts, fill: PALETTE.button });
+    const home = addButton(this, cx, cy + 140, 'Home', () => this.goHome(), { ...opts, fill: PALETTE.white });
+    // The tap zones must sit above the dim layer too, or the dim (interactive, to swallow taps) gets them first.
+    for (const b of [keep, home]) (b.container.setDepth(PAUSE_DEPTH + 2), b.zone.setDepth(PAUSE_DEPTH + 3));
+    this.pauseLayer = [dim, title, card, keep.container, keep.zone, home.container, home.zone];
+  }
+
+  closePause() {
+    if (!this.userPaused || this.leaving) return;
+    this.pauseLayer?.forEach((o) => o.destroy());
+    this.pauseLayer = null;
+    this.userPaused = false;
+    this.time.paused = false;
+    this.tweens.resumeAll();
+    if (!this.pausedByHide) this.music?.resume();
+  }
+
+  /** Leave the round early: straight back to the menu, no score screen. */
+  goHome() {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.time.paused = false;
+    this.tweens.resumeAll();
+    this.scene.start('Start');
   }
 
   endRound() {

@@ -32,6 +32,7 @@ function fakeGO(props = {}) {
     setAngle(a) { o.angle = a; o.rotation = (a * Math.PI) / 180; return o; },
     setAlpha(a) { o.alpha = a; return o; },
     setVisible(v) { o.visible = v; return o; },
+    setDepth(d) { o.depth = d; return o; },
     setText(t) { o.text = t; return o; },
     setData(k, v) { data[k] = v; return o; },
     getData(k) { return data[k]; },
@@ -61,6 +62,9 @@ function fakeTweens() {
     add: vi.fn((cfg) => make(cfg)),
     addCounter: vi.fn((cfg) => make(cfg)),
     /** Run every live tween to its end (one level; repeat for chained tweens). */
+    paused: false,
+    pauseAll() { this.paused = true; },
+    resumeAll() { this.paused = false; },
     finishAll() {
       for (const tw of list.splice(0)) {
         if (tw.stopped || tw.done) continue;
@@ -99,11 +103,21 @@ function fakeSceneParts({ hudOver = false, roster, audio = ['boop', 'sneeze'] } 
   const emitters = [];
   const texts = [];
   const delayed = [];
+  const zones = [];
   return {
     emitters,
     texts,
     delayed,
+    zones,
     add: {
+      container: (x, y) => fakeGO({ x, y, add: () => {} }),
+      rectangle: (x, y) => fakeGO({ x, y }),
+      zone: (x, y, w, h) => {
+        const ev = fakeEvents();
+        const z = fakeGO({ x, y, w, h, on: ev.on.bind(ev), emit: ev.emit.bind(ev), getBounds: () => ({ contains: (px, py) => Math.abs(px - x) <= w / 2 && Math.abs(py - y) <= h / 2 }) });
+        zones.push(z);
+        return z;
+      },
       tileSprite: () => fakeGO(),
       graphics: () => { const g = new Proxy({}, { get: () => () => g }); return g; },
       text: (x, y, t) => { const g = fakeGO({ x, y, text: t }); texts.push(g); return g; },
@@ -126,7 +140,7 @@ function fakeSceneParts({ hudOver = false, roster, audio = ['boop', 'sneeze'] } 
       },
     },
     tweens: fakeTweens(),
-    time: { delayedCall: (ms, fn) => { const t = { ms, fn, remove: vi.fn() }; delayed.push(t); return t; } },
+    time: { paused: false, delayedCall: (ms, fn) => { const t = { ms, fn, remove: vi.fn() }; delayed.push(t); return t; } },
     cache: { audio: { exists: (k) => audio.includes(k) } },
     sound: { play: vi.fn(), add: vi.fn(() => ({ play: vi.fn(), stop: vi.fn(), destroy: vi.fn(), pause: vi.fn(), resume: vi.fn(), setRate: vi.fn() })) },
     registry: { get: (k) => (k === 'roster' ? roster : undefined) },
@@ -390,6 +404,70 @@ describe('Sprint scene', () => {
     expect(s.scene.start).toHaveBeenCalledWith('Results', { dogName: 'Tek', score: 2, selection: 'tek' });
     tapNose(s);
     expect(s.round.score).toBe(2);
+  });
+
+  // Pause (Amanda, Dec 6): zones[0] is the pause sticker; the pause screen adds Keep playing, then Home.
+  const tapZone = (z) => z.emit('pointerup', { x: z.x, y: z.y });
+
+  it('tapping the pause sticker is not a miss, and pauses the round', () => {
+    const s = makeSprint();
+    const miss = vi.spyOn(s.round, 'miss');
+    const pause = s.zones[0];
+    s.input.emit('pointerdown', { x: pause.x, y: pause.y });
+    expect(miss).not.toHaveBeenCalled();
+    tapZone(pause);
+    expect(s.userPaused).toBe(true);
+    expect(s.tweens.paused).toBe(true);
+    expect(s.time.paused).toBe(true);
+  });
+
+  it('while paused the timer and the dog stand still and taps do nothing; Keep playing carries on', () => {
+    const s = makeSprint();
+    s.update(0, 1000);
+    tapZone(s.zones[0]);
+    const elapsed = s.round.elapsed;
+    const { x, y } = s.sprite;
+    for (let i = 0; i < 50; i++) s.update(0, 200);
+    tapNose(s);
+    expect(s.round.elapsed).toBe(elapsed);
+    expect([s.sprite.x, s.sprite.y]).toEqual([x, y]);
+    expect(s.round.score).toBe(0);
+    tapZone(s.zones[1]); // Keep playing
+    expect(s.userPaused).toBe(false);
+    expect(s.tweens.paused).toBe(false);
+    s.update(0, 1000);
+    expect(s.round.elapsed).toBeGreaterThan(elapsed);
+    tapNose(s);
+    expect(s.round.score).toBe(1);
+  });
+
+  it('the pause screen buttons are tappable: their zones sit above the dim layer', () => {
+    // Regression (Amanda, Dec 6): the dim layer swallowed every tap, so Keep playing and Home did nothing.
+    const s = makeSprint();
+    tapZone(s.zones[0]);
+    const dim = s.pauseLayer[0];
+    for (const z of [s.zones[1], s.zones[2]]) expect(z.depth).toBeGreaterThan(dim.depth);
+  });
+
+  it('Home leaves the round for Start, with no score screen', () => {
+    const s = makeSprint();
+    tapZone(s.zones[0]);
+    tapZone(s.zones[2]); // Home
+    expect(s.scene.start).toHaveBeenCalledTimes(1);
+    expect(s.scene.start).toHaveBeenCalledWith('Start');
+    for (let i = 0; i < 200; i++) s.update(0, 200);
+    expect(s.scene.start).toHaveBeenCalledTimes(1);
+  });
+
+  it('pausing pauses the music, and coming back to the tab while paused keeps it quiet', () => {
+    const s = makeSprint({ audio: ['boop', 'sneeze', 'music'] });
+    tapZone(s.zones[0]);
+    expect(s.music.pause).toHaveBeenCalled();
+    s.game.events.emit('hidden');
+    s.game.events.emit('visible');
+    expect(s.music.resume).not.toHaveBeenCalled();
+    tapZone(s.zones[1]);
+    expect(s.music.resume).toHaveBeenCalledTimes(1);
   });
 
   it('photo swap keeps the nose in place and switches the hitbox at once', () => {
