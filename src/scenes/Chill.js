@@ -78,7 +78,7 @@ export class Chill extends Phaser.Scene {
     this.pausedByHide = false;
     this.move = null; // { kind: 'float', p, t } or { kind: 'peek', boopable }
 
-    addBackground(this);
+    addBackground(this, { chill: true });
     this.buildHud();
 
     this.photoIndex = Math.floor(Math.random() * this.dog.photos.length);

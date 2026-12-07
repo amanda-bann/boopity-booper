@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT } from '../config.js';
+import { GAME_WIDTH, GAME_HEIGHT, CHILL_BG_SRC } from '../config.js';
 import { PALETTE, hex } from '../palette.js';
-import { makeBackgroundTexture, BG_PAINT } from '../art/background.js';
+import { makeBackgroundTexture, BG_PAINT, BG_CHILL } from '../art/background.js';
 import { loadUiFont } from '../theme/index.js';
 
 // Boot: make the generated textures the loading screen needs, then hand over to Preload.
@@ -18,6 +18,7 @@ export class Boot extends Phaser.Scene {
     const src = crop ? `assets/ui/bg-compare/bg-1-${crop}.jpg` : 'assets/ui/bg-1.jpg';
     this.load.setPath(import.meta.env.BASE_URL);
     this.load.image(BG_PAINT, src);
+    if (CHILL_BG_SRC) this.load.image(BG_CHILL, CHILL_BG_SRC);
     this.load.on('loaderror', (file) => console.warn(`Could not load ${file.key} (${file.src})`));
   }
   create() {

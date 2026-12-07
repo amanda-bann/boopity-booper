@@ -202,5 +202,8 @@ export const CHILL_NOPE_MS = 480;
 // Loaded when Chill starts (not on first load). Draft by Claude, Dec 6 (npm run music:chill).
 export const CHILL_MUSIC_SRC = 'assets/audio/parting-glass.m4a';
 export const CHILL_MUSIC_VOLUME = 0.4;
+// Chill's own painted background (Amanda is painting a light lavender + gold one). null = Chill
+// uses the main painting. Set to 'assets/ui/bg-chill.jpg' once `npm run backgrounds` has made it.
+export const CHILL_BG_SRC = null;
 export const UI_CHILL_RESULTS_TITLE = 'All done!'; // Sprint's is "Time's up!" (placeholder wording)
 export const UI_MODE_LABELS = { sprint: 'Sprint', chill: 'Chill' };

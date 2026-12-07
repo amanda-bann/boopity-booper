@@ -4,7 +4,7 @@ import { PALETTE } from './palette.js';
 import { GAME_WIDTH, GAME_HEIGHT, UI_INFO_TOAST_MS } from './config.js';
 import { theme } from './theme/index.js';
 import { hashString } from './theme/shapes.js';
-import { BG_PAINT } from './art/background.js';
+import { BG_PAINT, BG_CHILL } from './art/background.js';
 
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -17,9 +17,10 @@ export const textStyle = (size, extra = {}) => {
 /** Game px per CSS px (for the 44 CSS px minimums). */
 export const cssToGame = (scene) => scene?.scale?.displayScale?.x || 1;
 
-export function addBackground(scene) {
-  if (scene.textures.exists(BG_PAINT)) {
-    return scene.add.image(0, 0, BG_PAINT).setOrigin(0).setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setDepth(-100);
+export function addBackground(scene, { chill = false } = {}) {
+  const key = chill && scene.textures.exists(BG_CHILL) ? BG_CHILL : BG_PAINT;
+  if (scene.textures.exists(key)) {
+    return scene.add.image(0, 0, key).setOrigin(0).setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setDepth(-100);
   }
   return scene.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, 'bg-tile').setOrigin(0).setDepth(-100);
 }

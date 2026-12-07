@@ -1,4 +1,5 @@
 // npm run backgrounds                 every painting in raw-photos/background/, sorted by name
+//                                     (a file with "chill" in its name becomes bg-chill.jpg, Chill mode's own)
 // npm run backgrounds -- compare      also writes top / centre / bottom crops for ?bgcrop=
 //
 // Amanda paints the backgrounds (iPhone-shaped, about 1206 x 2622). The game is 720 x 1280,
@@ -45,12 +46,13 @@ if (!files.length) {
 }
 await mkdir(OUT, { recursive: true });
 if (compare) await mkdir(COMPARE, { recursive: true });
-for (const [i, f] of files.entries()) {
-  const n = i + 1;
-  console.log(`${f} -> bg-${n}`);
+let n = 0;
+for (const f of files) {
+  const name = /chill/i.test(f) ? 'bg-chill' : `bg-${++n}`;
+  console.log(`${f} -> ${name}`);
   const src = path.join(RAW, f);
-  await render(src, CROP, path.join(OUT, `bg-${n}.jpg`));
+  await render(src, CROP, path.join(OUT, `${name}.jpg`));
   if (compare) {
-    for (const pos of ['top', 'centre', 'bottom']) await render(src, pos, path.join(COMPARE, `bg-${n}-${pos}.jpg`));
+    for (const pos of ['top', 'centre', 'bottom']) await render(src, pos, path.join(COMPARE, `${name}-${pos}.jpg`));
   }
 }
