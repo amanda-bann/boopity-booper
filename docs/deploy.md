@@ -13,14 +13,11 @@ If any step fails, nothing is published and the live site stays on the last good
 
 ## One-time setup (Amanda)
 
-1. **Create the repo.** On github.com, go to **New repository**. Name it exactly `boopity-booper`. The name matters because Vite's `base` in `vite.config.js` is `/boopity-booper/`. Make it **Public** (Pages on a free account needs a public repo). Don't add a README, .gitignore or licence, because the project already has them.
+1. **Create the repo.** On github.com, go to **New repository**. Name it exactly `boopity-booper`. The name matters because Vite's `base` in `vite.config.js` is `/boopity-booper/`. Make it **Public** (Pages on a free account needs a public repo). Don't add a README, .gitignore or licence. The project already has a .gitignore, and GitHub's own files would clash with the first push. Then, under **Settings → Code security**, turn on **Secret scanning** and **Push protection**.
 2. **Turn on Pages.** In the repo, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**. There's nothing else to set.
-3. **Push for the first time** from the project folder:
+3. **Push for the first time** from the project folder. Do step 2 first, or the first deploy fails (if it does, open **Actions** and choose **Re-run all jobs**). Everything is already committed, so there's nothing to add:
    ```sh
-   git add .
-   git status            # check: no raw-photos/, .env or *.heic in the list
-   git commit -m "First playable build"
-   git branch -M main
+   git status            # should say "nothing to commit, working tree clean"
    git remote add origin https://github.com/<your-github-username>/boopity-booper.git
    git push -u origin main
    ```

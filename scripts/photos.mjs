@@ -28,8 +28,8 @@ async function dogsToProcess() {
   if (onlyDog) return [onlyDog];
   const entries = await readdir(RAW, { withFileTypes: true }).catch(() => []);
   // raw-photos/picks/ holds the source JPGs for Photoshop, not finished cut-outs;
-  // raw-photos/background/ holds painted backgrounds (npm run backgrounds).
-  const notDogs = new Set(['picks', 'background']);
+  // raw-photos/background/ and title/ hold Amanda's painted art, not dogs.
+  const notDogs = new Set(['picks', 'background', 'title']);
   return entries.filter((e) => e.isDirectory() && !notDogs.has(e.name)).map((e) => e.name);
 }
 

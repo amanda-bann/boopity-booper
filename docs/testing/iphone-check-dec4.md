@@ -8,7 +8,7 @@ This covers what changed on Dec 4: the sticker look with Nunito, your boop and s
 - [ ] The iPhone and the Mac are on the **same Wi-Fi**.
 - [ ] The game is running on the Mac. If http://localhost:5173/ doesn't open on the Mac, run `npm run dev` in the VS Code terminal.
 - [ ] Phone volume is about halfway up. Headphones out.
-- [ ] On the iPhone, open Safari and go to **http://192.168.50.22:5173/**
+- [ ] On the iPhone, open Safari and go to **the Network address `npm run dev` prints (http://&lt;your-laptop's-IP&gt;:5173/)**
   - If it doesn't load, the Mac's address may have changed. Ask Claude, or look for the "Network:" line that `npm run dev` prints.
 
 ## The steps
