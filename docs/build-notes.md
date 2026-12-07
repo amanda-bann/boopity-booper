@@ -129,7 +129,7 @@ Two of Tek's cut-outs (tek-1 and tek-2) still had hard edges where the photo met
 The green wash was always a stand-in for a background I'd paint myself. The first one is a sunset sky fading into a meadow, painted at iPhone size. `npm run backgrounds` trims a thin pale line from the export's edge, then crops it to the game's 720×1280 screen as a 28 KB JPEG. The painting is taller than the game, so about 18% has to go. I compared top, centre and bottom crops in the game (`?bgcrop=`) and picked **bottom**, so the meadow keeps its full depth. The wash stays in the code as a fallback if the painting ever fails to load.
 
 ## Screenshots to capture
-- [ ] Old lavender look vs Meadow Zing, same screen (start and gameplay). The old look can be rebuilt from commit `02c4bda`.
+- [ ] Old lavender look vs Meadow Zing, same screen (start and gameplay). The old look can be rebuilt from commit `e26e844`.
 - [ ] The `?hitbox` overlay on a laptop, showing the bigger target.
 - [ ] The big sneeze, mid-shake (`?sneeze`).
 - [ ] Before/after of a re-trimmed photo (tek-2).
