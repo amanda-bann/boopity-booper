@@ -29,7 +29,9 @@ export class Preload extends Phaser.Scene {
     const { dogs, problems } = validateDogs(builtIn.dogs);
     if (problems.length) console.warn('dogs.json problems (skipped):\n' + problems.join('\n'));
     for (const d of dogs) for (const p of d.photos) this.load.image(p.key, p.src);
-    this.load.image('logo', 'assets/ui/logo.png');
+    // Dev only: ?title=1..5 shows one of the title options (public/assets/ui/title-options/, gitignored).
+    const titleOpt = import.meta.env.DEV && new URLSearchParams(location.search).get('title');
+    this.load.image('logo', titleOpt ? `assets/ui/title-options/${titleOpt}.png` : 'assets/ui/logo.png');
     this.load.audio('boop', 'assets/audio/boop.wav');
     this.load.audio('sneeze', 'assets/audio/sneeze.wav');
     if (MUSIC_SRC) this.load.audio('music', MUSIC_SRC);
