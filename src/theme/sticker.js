@@ -5,7 +5,7 @@
 // perfectly square. Dog chips are luggage tags with a punched hole. Tilts are static:
 // nothing sways, so reduced motion needs no special case.
 import { PALETTE, FONT, hex } from '../palette.js';
-import { GAME_WIDTH, GAME_HEIGHT, HUD_HEIGHT, UI_CHECK_R } from '../config.js';
+import { GAME_WIDTH, GAME_HEIGHT, UI_CHECK_R } from '../config.js';
 import { roundedRectPoints, tagPoints, seededAngle, place, ellipsePoints } from './shapes.js';
 import { INK, fillShape, strokeShape, checkMark, buildResultsFromSpec, textBox, spreadHud } from './paint.js';
 
@@ -126,9 +126,8 @@ export const sticker = {
     speaker(g, -10, dy, muted, INK, 5);
   },
 
-  /** No full-width bar: two stickers, one under the time and one under the score. */
+  /** No bar behind them (Amanda, Dec 6: the painted sky shows through): two stickers, one under the time and one under the score. */
   hudBar(scene, g, { timeText, scoreText }) {
-    g.fillStyle(hex(PALETTE.bg), 0.75).fillRect(0, 0, GAME_WIDTH, HUD_HEIGHT);
     const { tm, sm } = spreadHud(timeText, scoreText, 64); // extra gap for the die-cut margins
     const ta = -2.2;
     const sa = 1.6;

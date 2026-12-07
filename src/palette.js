@@ -21,7 +21,7 @@ export const textPairsFor = (p) => [
   { name: 'Chip label on white', fg: p.text, bg: p.white },
   { name: 'Selected chip label on pale wheat', fg: p.text, bg: p.accentSoft },
   { name: 'Speech bubble text on white', fg: p.text, bg: p.white },
-  { name: 'HUD text on the bright green bar', fg: p.text, bg: p.bgDeep },
+  { name: 'Icon ink on the bright green (muted) sticker', fg: p.text, bg: p.bgDeep },
   { name: 'Speech bubble and toast on pale wheat', fg: p.text, bg: p.accentSoft },
 ];
 
