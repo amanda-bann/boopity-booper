@@ -131,6 +131,22 @@ The green wash was always a stand-in for a background I'd paint myself. The firs
 ### Chill mode, its music, and the title (Dec 6, evening)
 Chill mode went in the night before class: no timer, the dog floats by with a peekaboo every few passes, a "nope" head-shake on a miss, and a Done button. I picked the float + peekaboo mix and a Sprint | Chill switch on the start screen. Its music is a lo-fi *The Parting Glass* that Claude arranged in code; round 2 made it more ethereal (reverb, a swelling pad, a glassy sparkle). For the title, Adobe Firefly kept giving me odd results, so Claude rendered five bubbly fonts on rainbow arcs as die-cut stickers, and I picked **Fredoka** in peach and orange with a plum outline (`design/title/`).
 
+### Warmer and glowier: the lo-fi pass (Dec 6, late)
+The game looked clean but not cosy. In a design chat I worked out the feeling I want: warm, like sitting by a fire or watching sunset light come through glass, with a hint of Studio Ghibli and Lo-Fi Girl. That chat gave me a handoff (`aesthetics/`) with one rule I liked a lot: soften everything **in code** with Phaser's effects, not by re-editing the photos. It treats every dog the same, can be tuned live, and keeps the dog photos sharp.
+
+We built it one piece at a time, each as a switch so I could compare it with the old look in the running game:
+- **Cream instead of white.** I tried three creams and picked the middle one (#FCF1DC). It goes everywhere white was: tags, the speech bubble, the timer and score, and the title's die-cut edge.
+- **Glowing dogs.** I tried three levels. The handoff's starting values left a muddy grey halo, so I picked a warm gold glow with no shadow.
+- **"achoo!" font.** I tried four brush-script fonts and went back to plain Nunito: it's cuter.
+- **Fireflies.** Soft glowing dots drift up behind everything. I picked the busiest of three levels. In Chill they're slower and lavender.
+- **Softer boops.** Hearts are now pink, peach and gold, and they float up and fade instead of popping. "boop!" and "achoo!" keep their colours, with a warm glow and a gentler float.
+
+**A pause button for Sprint.** While testing I realised there was no way out of a round before the timer ran out. Because Sprint is fast tapping all over the screen, I chose a pause button over a home button: one tap freezes everything and asks Keep playing / Home, so nobody leaves by accident. On my first try neither button worked: the dimmed layer behind them was catching the taps. That's fixed, with a test so it stays fixed.
+
+**A studio sign-off.** The start screen now ends with *"Chalantify! -we care- / lofi games for the everyday"* and a little heart, in small plum Allura script (picked from four) with a hand-drawn flourish.
+
+All of this is still work in progress: the switches stay in dev so I can keep comparing.
+
 ## Screenshots to capture
 - [ ] Old lavender look vs Meadow Zing, same screen (start and gameplay). The old look can be rebuilt from commit `e26e844`.
 - [ ] The `?hitbox` overlay on a laptop, showing the bigger target.
@@ -138,4 +154,6 @@ Chill mode went in the night before class: no timer, the dog floats by with a pe
 - [ ] Before/after of a re-trimmed photo (tek-2).
 - [ ] Green wash vs the painted background, same screen (`?bg=wash` in dev).
 - [ ] The five title options side by side (`design/title/`, `?title=1..5` in dev).
+- [ ] Before/after of the lo-fi pass, same screen: `?cream=0&soft=0&fireflies=0&hearts=0&words=0` vs the default.
+- [ ] Fireflies in Chill on the lavender background (once it's in).
 - [ ] The three UI directions side by side (hand-inked, risograph, die-cut sticker) and a few of the 13 fonts. Run them from the git tag `ui-exploration-dec4` (Claude can set that up).

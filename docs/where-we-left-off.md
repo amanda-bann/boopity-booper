@@ -1,7 +1,8 @@
 # Where we left off
 
-**Paused:** Fri Dec 4, 2026, late evening. Next session: Sunday.
-**New goal (set Dec 4):** a live link on **Sun Dec 6**, so you can show it in class on **Mon Dec 7**, where people can boop. The beta link for the 3 testers still goes out Thu Dec 10.
+**Paused:** Sun Dec 6, 2026, late evening, while you paint the lavender Chill background. Everything is committed locally (`a06d145` and the notes commit after it); nothing is pushed.
+**Dates are our own targets, not hard deadlines** (your words, Dec 6). Class on Mon Dec 7 is a nudge forward, not a due date. The 3 testers' link was planned for Thu Dec 10.
+**Every look pick is work in progress** until you say it's final.
 
 ## Done today (all committed locally, nothing pushed)
 - **The look:** die-cut stickers with Nunito, for everyone. The other styles and fonts are bookmarked at git tag `ui-exploration-dec4`.
@@ -18,12 +19,18 @@
 
 - **Chill mode is in** (your picks: a Sprint | Chill switch, Done → "All done!", a "nope" wiggle on a miss). After your first try it got five ways to show up (float, wave, balloon, peekaboo, side peek), a different dog each pass when Random is picked, livelier speeds with the odd zoomie, and the stuck-peekaboo fix. `CHILL_ENABLED` in `src/config.js` turns it off.
 - **Chill music:** now Satie's *Gymnopédie No. 1* as 80s dream pop (`npm run music:dream`), **waiting for your listen**. The Parting Glass felt too sad and sleepy; it's kept (`?chillmusic=pg` in dev). The Cure's "Lovesong" isn't public domain, so it's not an option.
-- **Look, decided Dec 6:** title = Fredoka on arcs, peach/orange with the **plum outline and thick white edge** (the indigo/navy/lavender tries were worse). Tags = **B (small)**. Sticker white edges thinner (9 → 5 px), and you like that. Title sits beside the mute button for more room for Tek.
+- **Look, current picks (Dec 6):** title = Fredoka on arcs, peach/orange with the **plum outline and a thick edge, now cream** (the indigo/navy/lavender tries were worse). Tags = **B (small)**, now cream. Sticker edges thinner (9 → 5 px), and you like that. Title sits beside the mute button for more room for Tek.
 - **Coming from you:** a light lavender + gold Chill background (save it in `raw-photos/background/` with "chill" in the name).
 - **Known, not urgent:** with 5 saved dogs with long names on an iPhone SE-size phone, Tek gets squeezed and overlaps the Sprint | Chill switch. Fine with 0–2 saved dogs (what classmates have). Fix ideas for the sticker rethink: switch beside the picker title, or a smaller switch.
 - **Your call:** the game remembers the last mode, so if you demo Chill, the next person on your phone gets Chill too.
 
 ## Next, in order
+**Now (you):** the light lavender + gold Chill background. Save it in `raw-photos/background/` with "chill" in the name and tell Claude; Claude runs `npm run backgrounds`, puts it into Chill, and you check the lavender fireflies on it.
+**Waiting for your test:** the pause button on the phone (0b), the phone smoothness check with the glow and fireflies on (boop fast), and the Satie Chill music.
+
+0. **Warm, glowy look (from your design-chat handoff, `aesthetics/boopity-boopers-visual-style-handoff.md`).** All work in progress. Your direction (Dec 6): warm like a cosy fire or sunset light through glass; lavender only in Chill. **Current picks (now the default):** cream 2 (#FCF1DC) instead of white, title edge included; dogs get a warm glow, no shadow (soft 3); "achoo!" stays Nunito (you tried 4 brush fonts and preferred Nunito). Compare with `?cream=0..3`, `?soft=0..3` (`src/dev/warmLook.js`). **Fireflies are in (Dec 6), you picked 3:** `?fireflies=0..3` (0 off, 1 few, 2 medium, 3 more = your pick), slower and lavender in Chill (`src/fx/fireflies.js`). **Softer hearts and text: you picked hearts 2 and words 2 (now the default).** Switches to compare: `?hearts=0..2` (0 = current pop, 1 = soft pinks and golds that float up and fade, 2 = soft + glowing) and `?words=0..2` (0 = current, 1 = cream letters with a coral edge, 2 = current colours with a warm glow); try with `&sneeze`. Tip: judge the layout in Chrome or on the phone, not the small VS Code browser panel (it makes the tags grow to keep their tap size).
+0b. **Pause in Sprint (your idea, Dec 6, you chose the pause button).** A small pause sticker top left freezes the round and shows Keep playing / Home (Home goes straight to the menu, no score screen). The Sprint top bar text is 6 px smaller so everything fits beside the mute button. **Waiting for your test.**
+0c. **Studio sign-off (your idea, Dec 6).** "Chalantify! -we care- / lofi games for the everyday" with a little heart, small, in plum **Allura** (your pick), with a drawn flourish, at the bottom of the start screen (the "saved on this device" line moved just above it). `src/theme/tagline.js`.
 1. **Optional: your dog's "hmph" (you).** If you catch one on your phone, put it in `raw-sounds/huff/` in place of the old file. Claude will run `npm run sounds -- huff` so you can hear it, then put it back in at "Time's up!" if you like it. It isn't needed for the beta.
 2. **iPhone test: done Dec 4 evening.** You said the new look is great, and the sound, sneezes, phone difficulty, mute and adding a dog all work. One change came out of it: "saved on this device" now clears after 2.5 s instead of 5. Mute re-checked: it works.
 3. **"How to start" hint: done Dec 4.** Tek's bubble alternates between "Boop my nose to play!" (always first) and "Wanna play? Let's go!" each time she pops up. More lines can go in `UI_BUBBLE_LINES` in `src/config.js`. Check it on the start screen.
