@@ -167,3 +167,27 @@ export const BG_DOWNLOAD_MB = 18;
 export const BG_REMOVE_ENABLED = false;
 export const MAX_PHOTOS_PER_DOG = 1; // beta: one photo per player dog
 export const PHOTO_MAX_FILE_BYTES = 40 * 1024 * 1024; // bigger picks get the friendly error before decoding
+
+// ---------------------------------------------------------------------------
+// Chill mode (Amanda, Dec 6): no timer, a slow dog that mostly floats by, with a
+// peekaboo pop-up now and then; a miss gets a "nope" wiggle; Done goes to Results.
+// CHILL_ENABLED = false hides the Sprint | Chill switch, and the game is Sprint-only again.
+export const CHILL_ENABLED = true;
+export const STORAGE_MODE = 'boopity.mode';
+export const CHILL_FLOAT_SPEED = 0.14; // screen widths per second (Sprint starts at START_SPEED 0.25)
+export const CHILL_DRIFT_DEG = 12; // a float-by heads up to this many degrees off level
+export const CHILL_BOB_PX = 22; // gentle up-and-down while floating
+export const CHILL_BOB_HZ = 0.3;
+export const CHILL_FLOATS_BEFORE_PEEK_MIN = 2; // a peekaboo after every 2-3 float-bys
+export const CHILL_FLOATS_BEFORE_PEEK_MAX = 3;
+export const CHILL_PEEK_IN_MS = 650;
+export const CHILL_PEEK_HOLD_MS = 3500; // a boop restarts the wait, so you can keep booping
+export const CHILL_PEEK_OUT_MS = 500;
+export const CHILL_PEEK_RISE_PX = 90; // rises this far into place as it fades in
+export const CHILL_NOPE_DEG = 9; // the miss wiggle
+export const CHILL_NOPE_MS = 480;
+// Loaded when Chill starts (not on first load). Draft by Claude, Dec 6 (npm run music:chill).
+export const CHILL_MUSIC_SRC = 'assets/audio/parting-glass.m4a';
+export const CHILL_MUSIC_VOLUME = 0.4;
+export const UI_CHILL_RESULTS_TITLE = 'All done!'; // Sprint's is "Time's up!" (placeholder wording)
+export const UI_MODE_LABELS = { sprint: 'Sprint', chill: 'Chill' };

@@ -6,6 +6,7 @@ import { Preload } from './scenes/Preload.js';
 import { Start } from './scenes/Start.js';
 import { Sprint } from './scenes/Sprint.js';
 import { Results } from './scenes/Results.js';
+import { Chill } from './scenes/Chill.js';
 import { PhotoCrop } from './scenes/PhotoCrop.js';
 import { NoseMark } from './scenes/NoseMark.js';
 import { Hud } from './scenes/Hud.js';
@@ -33,7 +34,7 @@ export const game = new Phaser.Game({
   disableContextMenu: true,
   banner: false,
   input: { activePointers: 3 },
-  scene: [Boot, Preload, Start, Sprint, Results, PhotoCrop, NoseMark, Hud],
+  scene: [Boot, Preload, Start, Sprint, Chill, Results, PhotoCrop, NoseMark, Hud],
 });
 
 // Dev only: lets the console and test scripts inspect the running game. Stripped from production builds.

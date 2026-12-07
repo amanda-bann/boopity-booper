@@ -40,7 +40,11 @@ import {
   UI_FOOTER_TEXT,
   UI_FOOTER_FONT,
   UI_BOTTOM_MARGIN,
+  CHILL_ENABLED,
+  STORAGE_MODE,
+  UI_MODE_LABELS,
 } from '../config.js';
+import { resolveMode } from '../logic/chill.js';
 import { PALETTE } from '../palette.js';
 import { theme } from '../theme/index.js';
 import { hashString } from '../theme/shapes.js';
@@ -91,6 +95,7 @@ export class Start extends Phaser.Scene {
     this.selection = resolveSelection(storage.get(STORAGE_DOG), this.roster);
     if (data.select && this.roster.some((d) => d.id === data.select)) this.selection = data.select;
     storage.set(STORAGE_DOG, this.selection);
+    this.mode = resolveMode(storage.get(STORAGE_MODE), CHILL_ENABLED);
 
     this.buildLogo();
     this.buildPicker();
@@ -214,12 +219,42 @@ export class Start extends Phaser.Scene {
         .text(alignX, chipsTop - UI_CHIP_GAP, UI_PICKER_TITLE, textStyle(UI_PICKER_TITLE_FONT))
         .setOrigin(0.5, 1),
     );
-    const top = title.y - title.height;
+    let top = title.y - title.height;
+    if (CHILL_ENABLED) top = this.buildModeSwitch(top - UI_CHIP_GAP, chipH, keep);
     this.pickerRect = { x: 0, y: top, w: GAME_WIDTH, h: GAME_HEIGHT - top };
     this.fitLogo();
 
     // If the picker grew into Tek's current spot, move her now.
     if (this.tek && this.tekRect && !this.spotIsClear(this.tekRect)) this.popIn();
+  }
+
+  /**
+   * The Sprint | Chill switch, two tags side by side, bottom edge at `bottom`.
+   * The chosen one looks like a chosen dog (outline + tick, not colour alone). Returns its top.
+   */
+  buildModeSwitch(bottom, chipH, keep) {
+    const { style } = theme();
+    const modes = ['sprint', 'chill'];
+    const labels = modes.map((m) => keep(this.add.text(0, 0, UI_MODE_LABELS[m], textStyle(UI_CHIP_FONT, { align: 'center' })).setOrigin(0.5).setDepth(1)));
+    const w = Math.max(...labels.map((t) => t.width)) + UI_CHIP_PAD_X * 2 + 16;
+    const x0 = GAME_WIDTH / 2 - w - UI_CHIP_GAP / 2;
+    const y = bottom - chipH;
+    modes.forEach((m, i) => {
+      const x = x0 + i * (w + UI_CHIP_GAP);
+      const on = this.mode === m;
+      const g = keep(this.add.graphics());
+      const look = style.drawChip(this, g, { x, y, w, h: chipH, fill: on ? PALETTE.accentSoft : PALETTE.white, on, kind: 'mode', seed: hashString(`mode-${m}`) }, keep);
+      labels[i].setPosition(x + w / 2 + (look.labelDx ?? 0), y + chipH / 2);
+      if (look.labelAngle) labels[i].setAngle(look.labelAngle);
+      const zone = keep(this.add.zone(x, y, w, chipH).setOrigin(0).setInteractive({ useHandCursor: true }));
+      zone.on('pointerup', () => {
+        if (this.busy || this.mode === m) return;
+        this.mode = m;
+        storage.set(STORAGE_MODE, m);
+        this.buildPicker();
+      });
+    });
+    return y;
   }
 
   onChip(chip) {
@@ -278,7 +313,7 @@ export class Start extends Phaser.Scene {
     this.tekImage.on('pointerup', () => {
       if (!this.tekActive || this.busy) return;
       this.tekActive = false;
-      this.scene.start('Sprint', { selection: this.selection });
+      this.scene.start(this.mode === 'chill' ? 'Chill' : 'Sprint', { selection: this.selection });
     });
 
     this.photoIndex = Math.floor(Math.random() * this.host.photos.length);

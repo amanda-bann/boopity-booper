@@ -4,14 +4,15 @@ import {
   UI_SCORE_FONT,
   UI_RESULTS_BUTTON_W,
   UI_RESULTS_BUTTON_H,
+  UI_CHILL_RESULTS_TITLE,
 } from '../config.js';
 import { addBackground, addButton, textStyle } from '../ui.js';
 import { RANDOM } from '../data/roster.js';
 import { boopsLabel, createTapGuard } from '../logic/ui-screens.js';
 import { theme } from '../theme/index.js';
 
-// Results: data { dogName, score, selection }. Buttons ignore taps for the first
-// RESULTS_TAP_GUARD_MS (scene time) and fade in over that time.
+// Results: data { dogName, score, selection, mode }. mode 'chill' changes the title and
+// "Play again" replays Chill. Buttons ignore taps for the first RESULTS_TAP_GUARD_MS (scene time) and fade in over that time.
 export class Results extends Phaser.Scene {
   constructor() {
     super('Results');
@@ -21,6 +22,7 @@ export class Results extends Phaser.Scene {
     const score = Number.isFinite(data.score) ? data.score : 0;
     const dogName = typeof data.dogName === 'string' ? data.dogName : '';
     const selection = data.selection ?? RANDOM;
+    const chill = data.mode === 'chill';
 
     addBackground(this);
 
@@ -32,12 +34,13 @@ export class Results extends Phaser.Scene {
     const guarded = (fn) => () => {
       if (guard.isOpen(loopNow())) fn();
     };
-    const onAgain = guarded(() => this.scene.start('Sprint', { selection }));
+    const onAgain = guarded(() => this.scene.start(chill ? 'Chill' : 'Sprint', { selection }));
     const onHome = guarded(() => this.scene.start('Start'));
 
     // The sticker look lays the screen out: tilted title, score and name stickers (src/theme/).
     const containers = theme().style.buildResults(this, {
       addButton, textStyle, boopsLabel, score, dogName, onAgain, onHome,
+      titleText: chill ? UI_CHILL_RESULTS_TITLE : undefined,
       buttonW: UI_RESULTS_BUTTON_W, buttonH: UI_RESULTS_BUTTON_H, scoreFont: UI_SCORE_FONT,
     });
 

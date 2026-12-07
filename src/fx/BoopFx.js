@@ -237,6 +237,34 @@ export class BoopFx {
     this.puff.explode(MISS_PUFF_COUNT, point.x, point.y);
   }
 
+  /**
+   * Chill mode's miss: the dog shakes its head, "nope", through the same pose as the squish
+   * (so the two never fight). Ignored while a boop's squish is still playing. Nothing under
+   * reduced motion. No sound, no score change.
+   */
+  nope(sprite, { deg = 9, ms = 480 } = {}) {
+    if (this.reduced) return;
+    const p = this.pose(sprite);
+    if (p.tweens.some((t) => t.isPlaying?.())) return;
+    p.tweens = [
+      this.scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: ms,
+        onUpdate: (tw) => {
+          // Two and a half shakes, fading out.
+          const t = tw.getValue();
+          p.tilt = deg * (1 - t) * Math.sin(t * Math.PI * 5);
+          this.applyPose(sprite, p);
+        },
+        onComplete: () => {
+          p.tilt = 0;
+          this.applyPose(sprite, p);
+        },
+      }),
+    ];
+  }
+
   // --- parts -------------------------------------------------------------
 
   pose(sprite) {

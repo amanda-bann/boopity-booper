@@ -33,10 +33,10 @@ export function checkMark(g, cx, cy, r, color, width = 5) {
  * Returns the button containers (Results fades them in behind its tap guard).
  */
 export function buildResultsFromSpec(scene, ctx, spec) {
-  const { addButton, textStyle, score, dogName, boopsLabel, onAgain, onHome, buttonW, buttonH, scoreFont } = ctx;
+  const { addButton, textStyle, score, dogName, boopsLabel, onAgain, onHome, buttonW, buttonH, scoreFont, titleText = 'Time’s up!' } = ctx;
   const deco = scene.add.graphics();
   const title = scene.add
-    .text(spec.title.x, spec.title.y, 'Time’s up!', textStyle(52, spec.title.style ?? {}))
+    .text(spec.title.x, spec.title.y, titleText, textStyle(52, spec.title.style ?? {}))
     .setOrigin(...(spec.title.origin ?? [0.5, 0.5]))
     .setAngle(spec.title.angle ?? 0);
   const scoreText = scene.add
