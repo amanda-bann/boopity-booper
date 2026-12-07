@@ -215,8 +215,8 @@ export const CHILL_NOPE_MS = 480;
 const DEV_PG = import.meta.env?.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('chillmusic') === 'pg';
 export const CHILL_MUSIC_SRC = DEV_PG ? 'assets/audio/parting-glass.m4a' : 'assets/audio/gymnopedie.m4a';
 export const CHILL_MUSIC_VOLUME = 0.4;
-// Chill's own painted background (Amanda is painting a light lavender + gold one). null = Chill
-// uses the main painting. Set to 'assets/ui/bg-chill.jpg' once `npm run backgrounds` has made it.
-export const CHILL_BG_SRC = null;
+// Chill's own painted background (Amanda, Dec 7: lavender + pink cloud sky,
+// raw-photos/background/BB-bkgrnd-chill.png -> `npm run backgrounds`). null = Chill uses the main painting.
+export const CHILL_BG_SRC = 'assets/ui/bg-chill.jpg';
 export const UI_CHILL_RESULTS_TITLE = 'All done!'; // Sprint's is "Time's up!" (placeholder wording)
 export const UI_MODE_LABELS = { sprint: 'Sprint', chill: 'Chill' };
