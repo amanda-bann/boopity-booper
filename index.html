@@ -63,7 +63,8 @@
         z-index: 1;
         pointer-events: none;
       }
-      /* Phones held sideways: the game is portrait-only. Laptops (fine pointer) never see this. */
+      /* Phones held sideways: the game is portrait-only. src/turnMessage.js adds .show from the
+         device's orientation (not the page's shape, which the iPhone keyboard changes). */
       #turn-msg {
         display: none;
         z-index: 10;
@@ -77,10 +78,8 @@
         border: 4px solid #dbf7be;
         border-radius: 8px;
       }
-      @media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
-        #turn-msg {
-          display: flex;
-        }
+      #turn-msg.show {
+        display: flex;
       }
     </style>
   </head>

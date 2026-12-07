@@ -16,20 +16,24 @@ import {
   BG_DOWNLOAD_MB,
   BG_REMOVE_ENABLED,
 } from '../config.js';
-import { PALETTE, FONT, hex } from '../palette.js';
+import { PALETTE, hex } from '../palette.js';
 import { addBackground, addButton, cssToGame, textStyle } from '../ui.js';
 import { noseCentre, noseRadius, isBoop, isMousePointer } from '../logic/hitbox.js';
 import { BoopFx } from '../fx/BoopFx.js';
 import { addBlobTexture, dogStore, refreshRoster } from '../byod/runtime.js';
 import { DogLimitError, DogSaveError } from '../byod/store.js';
 import { cleanName } from '../byod/names.js';
+import { theme } from '../theme/index.js';
+import { fontStack } from '../theme/sticker.js';
 import { noseIntoRect, noseOutOfRect } from '../byod/crop.js';
 import { formatNoseExport, roundNose } from '../byod/noseExport.js';
 
 // Layout (game px)
 // The name field sits in the upper half so the on-screen keyboard never covers it.
-const TITLE_Y = HUD_HEIGHT + 20;
-const NAME_LABEL_Y = HUD_HEIGHT + 58;
+// The heading sits up in the band beside the mute button, so it doesn't crowd the name label
+// (Amanda's iPhone test, Dec 6: "Boop it! Does it feel right?" sat right on "Your dog's name").
+const TITLE_Y = HUD_HEIGHT - 34;
+const NAME_LABEL_Y = HUD_HEIGHT + 54;
 const NAME_Y = HUD_HEIGHT + 122;
 const AREA = { x: 40, y: HUD_HEIGHT + 190, w: GAME_WIDTH - 80, h: 430 };
 const SIZE_LABEL_Y = AREA.y + AREA.h + 25;
@@ -265,7 +269,7 @@ export class NoseMark extends Phaser.Scene {
     label.htmlFor = 'byod-dog-name';
     label.textContent = "Your dog's name"; // textContent: plain text
     Object.assign(label.style, {
-      fontFamily: FONT,
+      fontFamily: fontStack(theme().font), // Nunito, like the rest of the game
       fontSize: `${Math.ceil(Math.max(28, 14 * ctg))}px`,
       fontWeight: 'bold',
       color: PALETTE.text,
@@ -287,7 +291,7 @@ export class NoseMark extends Phaser.Scene {
       height: `${heightPx}px`,
       boxSizing: 'border-box',
       padding: '0 24px',
-      fontFamily: FONT,
+      fontFamily: fontStack(theme().font), // Nunito, like the rest of the game
       fontSize: `${fontPx}px`,
       fontWeight: 'bold',
       color: PALETTE.text,
