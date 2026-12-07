@@ -209,8 +209,11 @@ export const CHILL_EDGE_SHOW = 0.6; // a side peek shows this much of the dog's 
 export const CHILL_EDGE_IN_MS = 700;
 export const CHILL_NOPE_DEG = 9; // the miss wiggle
 export const CHILL_NOPE_MS = 480;
-// Loaded when Chill starts (not on first load). Draft by Claude, Dec 6 (npm run music:chill).
-export const CHILL_MUSIC_SRC = 'assets/audio/parting-glass.m4a';
+// Loaded when Chill starts (not on first load). Drafts made in code by Claude, Dec 6:
+// Satie's Gymnopédie No. 1 as 80s dream pop (npm run music:dream; Amanda: Parting Glass felt
+// too sad and sleepy), and The Parting Glass (npm run music:chill). Dev only: ?chillmusic=pg.
+const DEV_PG = import.meta.env?.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('chillmusic') === 'pg';
+export const CHILL_MUSIC_SRC = DEV_PG ? 'assets/audio/parting-glass.m4a' : 'assets/audio/gymnopedie.m4a';
 export const CHILL_MUSIC_VOLUME = 0.4;
 // Chill's own painted background (Amanda is painting a light lavender + gold one). null = Chill
 // uses the main painting. Set to 'assets/ui/bg-chill.jpg' once `npm run backgrounds` has made it.

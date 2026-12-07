@@ -14,6 +14,7 @@
     "sounds": "node scripts/sounds.mjs",
     "music": "node scripts/music.mjs",
     "music:chill": "node scripts/music-chill.mjs",
+    "music:dream": "node scripts/music-chill-dream.mjs",
     "placeholders": "node scripts/make-placeholders.mjs",
     "size": "node scripts/check-size.mjs",
     "backgrounds": "node scripts/backgrounds.mjs"
