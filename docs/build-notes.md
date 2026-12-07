@@ -147,6 +147,17 @@ We built it one piece at a time, each as a switch so I could compare it with the
 
 All of this is still work in progress: the switches stay in dev so I can keep comparing.
 
+### Pets, not just dogs, as round bubbles (Dec 6, late)
+Testing "add your own dog" on my iPhone turned up two bugs and a few ideas.
+
+**Bugs.** I couldn't type my pet's name: when the keyboard opened, the "turn your phone upright" message covered everything. That check looked at the page's shape, and the iPhone keyboard makes the page short and wide. It now asks the phone which way it's actually held, and never shows while you're typing. The second bug: removing Miette froze the game, because her picture was deleted while she was still popping up on the start screen. Now she leaves first and the next pet (or Tek) takes over.
+
+**Ideas I made:**
+- **"Pet" instead of "dog"** everywhere players read, so people can boop their cats too. Tek and Snorri stay dogs. The add tag is now just **"+ Your pet"**, since the "+" already says "add".
+- **Round bubbles.** Players' photos were rectangles next to my soft cut-outs of Tek and Snorri. Now the crop screen has a circle frame, and in the game the pet is a round bubble with the same soft, feathered edge and warm glow as the dogs. I first chose a cream rim with a shine, then changed my mind: it should look just like the other dogs, only round.
+- **Your pet hosts the start screen.** If you've added a pet, it pops up and says "Boop my nose to play!" instead of Tek.
+- **Up to 3 pets** for now (it was 5): the start screen's tags got crowded.
+
 ## Screenshots to capture
 - [ ] Old lavender look vs Meadow Zing, same screen (start and gameplay). The old look can be rebuilt from commit `e26e844`.
 - [ ] The `?hitbox` overlay on a laptop, showing the bigger target.
@@ -156,4 +167,5 @@ All of this is still work in progress: the switches stay in dev so I can keep co
 - [ ] The five title options side by side (`design/title/`, `?title=1..5` in dev).
 - [ ] Before/after of the lo-fi pass, same screen: `?cream=0&soft=0&fireflies=0&hearts=0&words=0` vs the default.
 - [ ] Fireflies in Chill on the lavender background (once it's in).
+- [ ] A player's pet as a round bubble, popping up on the start screen, and the circle crop screen.
 - [ ] The three UI directions side by side (hand-inked, risograph, die-cut sticker) and a few of the 13 fonts. Run them from the git tag `ui-exploration-dec4` (Claude can set that up).
