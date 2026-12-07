@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { createDogStore, DogLimitError, DogSaveError } from '../src/byod/store.js';
+import { MAX_PLAYER_DOGS } from '../src/config.js';
 
 const photo = () => ({ blob: new Blob(['x'], { type: 'image/webp' }), nose: { x: 0.5, y: 0.5, r: 0.1 } });
 let store;
@@ -18,11 +19,11 @@ describe('dog store', () => {
     all = await store.list();
     expect(all).toEqual([]);
   });
-  it('keeps at most 5 dogs', async () => {
-    for (let i = 0; i < 5; i++) await store.save({ name: `D${i}`, photos: [photo()] });
+  it(`keeps at most ${MAX_PLAYER_DOGS} pets`, async () => {
+    for (let i = 0; i < MAX_PLAYER_DOGS; i++) await store.save({ name: `D${i}`, photos: [photo()] });
     expect(await store.canAdd()).toBe(false);
-    await expect(store.save({ name: 'Six', photos: [photo()] })).rejects.toBeInstanceOf(DogLimitError);
-    expect(await store.count()).toBe(5);
+    await expect(store.save({ name: 'One too many', photos: [photo()] })).rejects.toBeInstanceOf(DogLimitError);
+    expect(await store.count()).toBe(MAX_PLAYER_DOGS);
   });
   it('a reopened store still has the dog (return visit)', async () => {
     const idb = new IDBFactory();
@@ -67,7 +68,7 @@ describe('dog store: input checks (security review)', () => {
     expect(saved.name).toBe('Rex');
     expect((await store.list())[0].name).toBe('Rex');
     const blank = await store.save({ name: '   ', photos: [photo()] });
-    expect(blank.name).toBe('Your dog');
+    expect(blank.name).toBe('Your pet');
   });
   it('stores only blob and nose for each photo', async () => {
     await store.save({ name: 'Rex', photos: [{ ...photo(), extra: 'x', src: 'https://example.com' }] });
@@ -76,8 +77,8 @@ describe('dog store: input checks (security review)', () => {
 });
 
 describe('dog store: one transaction for the limit', () => {
-  it('parallel saves never make a sixth dog', async () => {
-    for (let i = 0; i < 4; i++) await store.save({ name: `D${i}`, photos: [photo()] });
+  it('parallel saves never go over the limit', async () => {
+    for (let i = 0; i < MAX_PLAYER_DOGS - 1; i++) await store.save({ name: `D${i}`, photos: [photo()] });
     const results = await Promise.allSettled([
       store.save({ name: 'A', photos: [photo()] }),
       store.save({ name: 'B', photos: [photo()] }),
@@ -85,7 +86,7 @@ describe('dog store: one transaction for the limit', () => {
     ]);
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     expect(results.filter((r) => r.reason instanceof DogLimitError)).toHaveLength(2);
-    expect(await store.count()).toBe(5);
+    expect(await store.count()).toBe(MAX_PLAYER_DOGS);
   });
 });
 

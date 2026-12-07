@@ -8,14 +8,14 @@ const IMAGE_TYPES = new Set(['image/webp', 'image/jpeg', 'image/png']);
 
 export class DogLimitError extends Error {
   constructor() {
-    super(`You have ${MAX_PLAYER_DOGS} dogs saved. Remove one first.`);
+    super(`You have ${MAX_PLAYER_DOGS} pets saved. Remove one first.`);
     this.name = 'DogLimitError';
   }
 }
 export class DogSaveError extends Error {
   constructor(cause) {
     const quota = cause?.name === 'QuotaExceededError';
-    super(quota ? 'Your device is out of space for dog photos.' : "Couldn't save your dog on this device.");
+    super(quota ? 'Your device is out of space for pet photos.' : "Couldn't save your pet on this device.");
     this.name = 'DogSaveError';
     this.cause = cause;
   }

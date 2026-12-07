@@ -7,11 +7,11 @@ import { cropPhoto } from '../byod/photo.js';
 import {
   clampRect,
   hitCorner,
-  initialCrop,
+  initialSquare,
+  resizeSquareFromCorner,
   insideRect,
   moveRect,
   pinchRect,
-  resizeFromCorner,
   zoomRect,
 } from '../byod/crop.js';
 
@@ -49,7 +49,7 @@ export class PhotoCrop extends Phaser.Scene {
       return;
     }
     this.add
-      .text(GAME_WIDTH / 2, HUD_HEIGHT + 40, 'Frame your dog: drag, or tap to centre', textStyle(34, { align: 'center' }))
+      .text(GAME_WIDTH / 2, HUD_HEIGHT + 30, 'Fit your pet in the circle\nDrag, or tap to centre', textStyle(32, { align: 'center', lineSpacing: 4 }))
       .setOrigin(0.5);
     this.status = this.add.text(GAME_WIDTH / 2, AREA.y + AREA.h / 2, 'Loading…', textStyle(34)).setOrigin(0.5);
     this.overlay = this.add.graphics().setDepth(2);
@@ -84,7 +84,7 @@ export class PhotoCrop extends Phaser.Scene {
     this.top = AREA.y + (AREA.h - h * this.fit) / 2;
     this.image = this.add.image(this.left, this.top, this.textureKey).setOrigin(0).setScale(this.fit).setDepth(1);
     this.status.setVisible(false);
-    this.rect = clampRect(initialCrop(w, h), w, h);
+    this.rect = clampRect(initialSquare(w, h), w, h); // square: the pet becomes a round bubble
     this.draw();
     this.nextBtn.setEnabled(true);
     this.zoomOut.setEnabled(true);
@@ -150,7 +150,7 @@ export class PhotoCrop extends Phaser.Scene {
       this.rect = moveRect(this.rect, p.x - g.last.x, p.y - g.last.y, w, h);
       g.last = p;
     } else if (g.type === 'corner') {
-      this.rect = resizeFromCorner(this.rect, g.corner, p.x, p.y, w, h);
+      this.rect = resizeSquareFromCorner(this.rect, g.corner, p.x, p.y, w, h);
     } else if (g.type === 'pinch') {
       const a = this.pointers.get(g.ids[0]);
       const b = this.pointers.get(g.ids[1]);
@@ -186,20 +186,28 @@ export class PhotoCrop extends Phaser.Scene {
     const s = this.fit;
     const r = { x: this.left + this.rect.x * s, y: this.top + this.rect.y * s, w: this.rect.w * s, h: this.rect.h * s };
     const img = { x: this.left, y: this.top, w: this.photo.width * s, h: this.photo.height * s };
-    // Dim everything outside the frame.
+    // Dim everything outside the circle: around the square, then its four corners.
     g.fillStyle(0x000000, 0.55);
     g.fillRect(img.x, img.y, img.w, r.y - img.y);
     g.fillRect(img.x, r.y + r.h, img.w, img.y + img.h - (r.y + r.h));
     g.fillRect(img.x, r.y, r.x - img.x, r.h);
     g.fillRect(r.x + r.w, r.y, img.x + img.w - (r.x + r.w), r.h);
-    // Frame and rule-of-thirds guides.
-    g.lineStyle(2, 0xffffff, 0.5);
-    for (let i = 1; i < 3; i++) {
-      g.lineBetween(r.x + (r.w * i) / 3, r.y, r.x + (r.w * i) / 3, r.y + r.h);
-      g.lineBetween(r.x, r.y + (r.h * i) / 3, r.x + r.w, r.y + (r.h * i) / 3);
+    const cx = r.x + r.w / 2;
+    const cy = r.y + r.h / 2;
+    const rad = r.w / 2;
+    for (const [qx, qy, a0] of [[r.x, r.y, Math.PI], [r.x + r.w, r.y, Math.PI * 1.5], [r.x + r.w, r.y + r.h, 0], [r.x, r.y + r.h, Math.PI / 2]]) {
+      const pts = [{ x: qx, y: qy }];
+      for (let i = 0; i <= 16; i++) {
+        const a = a0 + (i / 16) * (Math.PI / 2);
+        pts.push({ x: cx + rad * Math.cos(a), y: cy + rad * Math.sin(a) });
+      }
+      g.fillPoints(pts, true);
     }
-    g.lineStyle(4, 0xffffff, 1);
+    // The circle: what you see is the bubble you'll boop. A faint square shows the handles' box.
+    g.lineStyle(2, 0xffffff, 0.35);
     g.strokeRect(r.x, r.y, r.w, r.h);
+    g.lineStyle(4, 0xffffff, 1);
+    g.strokeCircle(cx, cy, rad);
     // Corner handles: thick L shapes.
     g.lineStyle(10, hex(PALETTE.button), 1);
     const L = Math.min(HANDLE * 2, r.w / 2, r.h / 2);

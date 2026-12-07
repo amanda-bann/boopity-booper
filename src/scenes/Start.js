@@ -273,7 +273,7 @@ export class Start extends Phaser.Scene {
       return;
     }
     if (!canAddDog(this.roster, MAX_PLAYER_DOGS)) {
-      toast(this, `You have ${MAX_PLAYER_DOGS} dogs saved. Remove one first.`, UI_ERROR_TOAST_MS);
+      toast(this, `You have ${MAX_PLAYER_DOGS} pets saved. Remove one first.`, UI_ERROR_TOAST_MS);
       return;
     }
     // Must stay synchronous inside the tap handler (iOS only opens the file picker on a user gesture).
@@ -290,15 +290,22 @@ export class Start extends Phaser.Scene {
     if (this.busy) return;
     if (!window.confirm(`Remove ${dog.name} from this device?`)) return;
     this.busy = true;
+    // If this pet is the one popping up, take it down first: refreshRoster deletes its
+    // picture, and drawing a deleted picture stopped the whole game (Amanda, Dec 6: Miette).
+    const hosting = this.host?.id === dog.id;
+    if (hosting) this.stopTek();
     try {
       await dogStore.remove(storeIdFromDogId(dog.id));
       this.roster = await refreshRoster(this);
       if (!this.sys.isActive()) return;
       this.select(RANDOM);
+      if (hosting) this.startTek(); // the next host: another of their pets, else Tek
       toast(this, `${dog.name} was removed`);
     } catch (e) {
-      console.warn('Could not remove the dog', e);
-      if (this.sys.isActive()) toast(this, 'Could not remove that dog. Try again.', UI_ERROR_TOAST_MS);
+      console.warn('Could not remove the pet', e);
+      if (!this.sys.isActive()) return;
+      if (hosting && !this.tek) this.startTek();
+      toast(this, 'Could not remove that pet. Try again.', UI_ERROR_TOAST_MS);
     } finally {
       this.busy = false;
     }
@@ -306,8 +313,20 @@ export class Start extends Phaser.Scene {
 
   // ---- Tek pop-ups ------------------------------------------------------
 
+  /** Take the pop-up host (Tek or the player's pet) off the screen for good. */
+  stopTek() {
+    this.popTimer?.remove();
+    this.popTimer = null;
+    if (this.tek) {
+      this.tweens.killTweensOf(this.tek);
+      this.tek.destroy();
+    }
+    this.tek = this.tekImage = this.bubble = this.bubbleText = this.host = this.tekRect = null;
+    this.tekActive = false;
+  }
+
   startTek() {
-    this.host = findHost(this.roster);
+    this.host = findHost(this.roster, this.selection);
     if (!this.host) return;
 
     const bubbleText = this.add

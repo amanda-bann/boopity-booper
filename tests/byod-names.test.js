@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { cleanName } from '../src/byod/names.js';
 
 describe('cleanName', () => {
-  it('defaults to "Your dog"', () => {
-    expect(cleanName('')).toBe('Your dog');
-    expect(cleanName('   ')).toBe('Your dog');
-    expect(cleanName(undefined)).toBe('Your dog');
+  it('defaults to "Your pet"', () => {
+    expect(cleanName('')).toBe('Your pet');
+    expect(cleanName('   ')).toBe('Your pet');
+    expect(cleanName(undefined)).toBe('Your pet');
   });
   it('keeps markup characters as literal text', () => {
     expect(cleanName('<b>Rex</b>')).toBe('<b>Rex</b>');

@@ -153,3 +153,36 @@ describe('nose across a trim', () => {
     expect(noseIntoRect({ x: 0, y: 0, r: 0.05 }, W, H, box)).toMatchObject({ x: 0, y: 0 });
   });
 });
+
+// Round crop (Amanda, Dec 6): the frame is a square so the pet becomes a round bubble.
+import { initialSquare, resizeSquareFromCorner } from '../src/byod/crop.js';
+
+describe('square frame for the round crop', () => {
+  it('starts as a centred square covering most of the short side', () => {
+    const r = initialSquare(720, 480, 0.8);
+    expect(r.w).toBe(r.h);
+    expect(r.w).toBeCloseTo(384);
+    expect(r.x + r.w / 2).toBeCloseTo(360);
+    expect(r.y + r.h / 2).toBeCloseTo(240);
+  });
+
+  it('dragging a corner keeps it square, with the opposite corner fixed', () => {
+    const start = { x: 100, y: 100, w: 200, h: 200 };
+    const r = resizeSquareFromCorner(start, 'br', 400, 350, 720, 720);
+    expect(r).toEqual({ x: 100, y: 100, w: 300, h: 300 }); // follows the farther direction
+    const l = resizeSquareFromCorner(start, 'tl', 50, 80, 720, 720);
+    expect(l.w).toBe(l.h);
+    expect(l.x + l.w).toBe(300);
+    expect(l.y + l.h).toBe(300);
+  });
+
+  it('never leaves the photo or drops under the minimum', () => {
+    const start = { x: 400, y: 100, w: 200, h: 200 };
+    const big = resizeSquareFromCorner(start, 'br', 2000, 2000, 720, 480);
+    expect(big.x + big.w).toBeLessThanOrEqual(720);
+    expect(big.y + big.h).toBeLessThanOrEqual(480);
+    expect(big.w).toBe(big.h);
+    const tiny = resizeSquareFromCorner(start, 'br', 401, 101, 720, 480, 120);
+    expect(tiny.w).toBe(120);
+  });
+});

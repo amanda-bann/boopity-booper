@@ -18,7 +18,7 @@ export class Preload extends Phaser.Scene {
     const barW = 440;
     const x = (GAME_WIDTH - barW) / 2;
     const y = GAME_HEIGHT / 2;
-    this.add.text(GAME_WIDTH / 2, y - 70, 'Fetching the dogs…', textStyle(36)).setOrigin(0.5);
+    this.add.text(GAME_WIDTH / 2, y - 70, 'Fetching the pets…', textStyle(36)).setOrigin(0.5);
     const frame = this.add.graphics().lineStyle(4, hex(PALETTE.text)).strokeRoundedRect(x, y, barW, 36, 18);
     const bar = this.add.graphics();
     this.load.on('progress', (p) => {

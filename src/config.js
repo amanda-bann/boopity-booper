@@ -55,11 +55,11 @@ export const RESULTS_TAP_GUARD_MS = 500;
 export const TEK_POPUP_MS = 1600;
 
 // Bring your own dog
-export const MAX_PLAYER_DOGS = 5;
+export const MAX_PLAYER_DOGS = 3; // Amanda, Dec 6: 3 for now (the start screen's tags got crowded)
 export const PHOTO_MAX_PX = 720;
 export const PHOTO_QUALITY = 0.8;
 export const NAME_MAX_CHARS = 20;
-export const DEFAULT_DOG_NAME = 'Your dog';
+export const DEFAULT_DOG_NAME = 'Your pet';
 
 // Audio
 export const MUSIC_MAX_RATE = 1.5;
@@ -130,7 +130,7 @@ export const UI_PICKER_TITLE_FONT = 36; // floor: 36
 export const UI_REMOVE_W = 460;
 export const UI_REMOVE_H = 108;
 export const UI_REMOVE_FONT = 34;
-export const UI_FOOTER_TEXT = 'Your dogs are saved on this device only.';
+export const UI_FOOTER_TEXT = 'Your pets are saved on this device only.';
 export const UI_FOOTER_FONT = 34; // floor: 34
 export const UI_BOTTOM_MARGIN = 24;
 // Results screen.

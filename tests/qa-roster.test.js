@@ -117,14 +117,14 @@ describe('bring-your-own-dog: name with markup characters', () => {
 
   it('a name that is only spaces and control characters becomes the default', () => {
     expect(cleanName('\u0000 \t \n')).toBe(DEFAULT_DOG_NAME);
-    expect(DEFAULT_DOG_NAME).toBe('Your dog');
+    expect(DEFAULT_DOG_NAME).toBe('Your pet');
   });
 });
 
 describe('bring-your-own-dog: saving tells the player instead of failing silently', () => {
-  it('the sixth-dog message asks the player to remove one first', () => {
+  it('the sixth-pet message asks the player to remove one first', () => {
     const e = new DogLimitError();
-    expect(e.message).toMatch(new RegExp(`${MAX_PLAYER_DOGS} dogs`));
+    expect(e.message).toMatch(new RegExp(`${MAX_PLAYER_DOGS} pets`));
     expect(e.message).toMatch(/remove one first/i);
   });
   it('a quota error gets a friendly out-of-space message', () => {

@@ -58,10 +58,17 @@ describe('player dogs', () => {
   it('strips the user: prefix for the store', () => {
     expect(storeIdFromDogId('user:a1')).toBe('a1');
   });
-  it('finds Tek, else the first dog', () => {
-    expect(findHost(roster).id).toBe('tek');
-    expect(findHost(roster.slice(1)).id).toBe('snorri');
+  it('finds Tek, else the first dog, when the player has no pets', () => {
+    const builtIns = roster.filter((d) => d.source !== 'device');
+    expect(findHost(builtIns).id).toBe('tek');
+    expect(findHost(builtIns.slice(1)).id).toBe('snorri');
     expect(findHost([])).toBeNull();
+  });
+  it("hosts the player's own pet: the selected one, else the one added last", () => {
+    const pets = [...roster, { id: 'user:b2', name: 'Mochi', source: 'device' }];
+    expect(findHost(pets).id).toBe('user:b2'); // newest
+    expect(findHost(pets, 'user:a1').id).toBe('user:a1'); // selected
+    expect(findHost(pets, 'snorri').id).toBe('user:b2'); // a built-in selected: still their pet
   });
   it('lists chips as Random, dogs, then Add, keeping names as plain strings', () => {
     const chips = pickerChips(roster);

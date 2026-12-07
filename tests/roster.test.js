@@ -47,9 +47,9 @@ describe('nextPhotoIndex', () => {
 });
 
 describe('cleanName', () => {
-  it('defaults to "Your dog"', () => {
-    expect(cleanName('')).toBe('Your dog');
-    expect(cleanName('   ')).toBe('Your dog');
+  it('defaults to "Your pet"', () => {
+    expect(cleanName('')).toBe('Your pet');
+    expect(cleanName('   ')).toBe('Your pet');
   });
   it('caps at 20 characters without splitting emoji', () => {
     expect(cleanName('a'.repeat(30))).toHaveLength(20);

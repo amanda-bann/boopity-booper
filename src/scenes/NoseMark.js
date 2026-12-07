@@ -31,7 +31,7 @@ import { formatNoseExport, roundNose } from '../byod/noseExport.js';
 // Layout (game px)
 // The name field sits in the upper half so the on-screen keyboard never covers it.
 // The heading sits up in the band beside the mute button, so it doesn't crowd the name label
-// (Amanda's iPhone test, Dec 6: "Boop it! Does it feel right?" sat right on "Your dog's name").
+// (Amanda's iPhone test, Dec 6: "Boop it! Does it feel right?" sat right on "Your pet's name").
 const TITLE_Y = HUD_HEIGHT - 34;
 const NAME_LABEL_Y = HUD_HEIGHT + 54;
 const NAME_Y = HUD_HEIGHT + 122;
@@ -44,7 +44,7 @@ const ROW_B = GAME_HEIGHT - 100;
 const SIZE_STEP = 0.01;
 const BG_LABEL = `Remove background\n(about ${BG_DOWNLOAD_MB} MB)`;
 const BG_UNAVAILABLE = "Background removal isn't available — your cropped photo is fine";
-const BG_NO_DOG = "Couldn't find a dog to cut out — your cropped photo is fine";
+const BG_NO_DOG = "Couldn't find a pet to cut out — your cropped photo is fine";
 
 let textureSeq = 0;
 
@@ -96,7 +96,7 @@ export class NoseMark extends Phaser.Scene {
     }
 
     this.title = this.add
-      .text(GAME_WIDTH / 2, TITLE_Y, "Tap your dog's nose", textStyle(32, { align: 'center' }))
+      .text(GAME_WIDTH / 2, TITLE_Y, "Tap your pet's nose", textStyle(32, { align: 'center' }))
       .setOrigin(0.5);
     this.circle = this.add.graphics().setDepth(5);
     this.msg = this.add
@@ -127,7 +127,7 @@ export class NoseMark extends Phaser.Scene {
     const key = `byod-nose-${++textureSeq}`;
     this.owned.add(key);
     try {
-      await addBlobTexture(this, key, blob);
+      await addBlobTexture(this, key, blob, { bubble: true });
     } catch {
       if (this.alive) this.say("That photo didn't work — try another");
       return null;
@@ -267,7 +267,7 @@ export class NoseMark extends Phaser.Scene {
     const heightPx = Math.ceil(Math.max(84, 46 * ctg, fontPx * 1.8));
     const label = document.createElement('label');
     label.htmlFor = 'byod-dog-name';
-    label.textContent = "Your dog's name"; // textContent: plain text
+    label.textContent = "Your pet's name"; // textContent: plain text
     Object.assign(label.style, {
       fontFamily: fontStack(theme().font), // Nunito, like the rest of the game
       fontSize: `${Math.ceil(Math.max(28, 14 * ctg))}px`,
@@ -398,7 +398,7 @@ export class NoseMark extends Phaser.Scene {
     if (!this.nose) return;
     this.trying = !this.trying;
     this.tryBtn.setLabel(this.trying ? 'Move nose' : 'Try it');
-    this.title.setText(this.trying ? 'Boop it! Does it feel right?' : "Tap your dog's nose");
+    this.title.setText(this.trying ? 'Boop it! Does it feel right?' : "Tap your pet's nose");
     this.drawNose();
   }
 
@@ -422,7 +422,7 @@ export class NoseMark extends Phaser.Scene {
     } catch (e) {
       if (!this.alive) return;
       this.setBusy(false);
-      this.say(e instanceof DogLimitError || e instanceof DogSaveError ? e.message : "Couldn't save your dog on this device.");
+      this.say(e instanceof DogLimitError || e instanceof DogSaveError ? e.message : "Couldn't save your pet on this device.");
       return;
     }
     try {

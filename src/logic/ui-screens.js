@@ -32,14 +32,22 @@ export const storeIdFromDogId = (id) => (id.startsWith('user:') ? id.slice('user
 /** The bubble line for Tek's nth pop-up (0 = the first): cycles through the lines. */
 export const bubbleLine = (lines, n) => (lines.length ? lines[n % lines.length] : '');
 
-export const findHost = (roster) => roster.find((d) => d.id === 'tek') ?? roster[0] ?? null;
+/**
+ * Who pops up on the start screen. A player's own pet when they have one (Amanda, Dec 6): the
+ * selected one if it's theirs, else the one added last. Otherwise Tek, else the first dog.
+ */
+export const findHost = (roster, selection = null) => {
+  const mine = roster.filter((d) => d.source === 'device');
+  if (mine.length) return mine.find((d) => d.id === selection) ?? mine[mine.length - 1];
+  return roster.find((d) => d.id === 'tek') ?? roster[0] ?? null;
+};
 
 /** The picker's chips, in order: Random, each dog, then Add. */
 export function pickerChips(roster) {
   return [
     { kind: 'random', id: RANDOM, label: 'Random' },
     ...roster.map((d) => ({ kind: 'dog', id: d.id, label: d.name, device: d.source === 'device' })),
-    { kind: 'add', id: null, label: '+ Add your dog' },
+    { kind: 'add', id: null, label: '+ Your pet' },
   ];
 }
 

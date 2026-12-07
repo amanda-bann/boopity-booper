@@ -47,7 +47,7 @@ describe('spec values pinned in config.js', () => {
   });
   it('game-audio pitch variation is +/- 8%', () => expect(C.PITCH_VARIATION).toBeCloseTo(0.08));
   it('bring-your-own-dog limits', () => {
-    expect(C.MAX_PLAYER_DOGS).toBe(5);
+    expect(C.MAX_PLAYER_DOGS).toBe(3); // Amanda, Dec 6: 3 for now
     expect(C.NAME_MAX_CHARS).toBe(20);
     expect(C.PHOTO_MAX_PX).toBe(720);
   });

@@ -16,6 +16,29 @@ export function initialCrop(imgW, imgH, cover = CROP_START_COVER) {
   return { x: (imgW - w) / 2, y: (imgH - h) / 2, w, h };
 }
 
+/** The starting square frame for the round crop: centred, covering most of the short side. */
+export function initialSquare(imgW, imgH, cover = CROP_START_COVER) {
+  const s = Math.min(imgW, imgH) * cover;
+  return { x: (imgW - s) / 2, y: (imgH - s) / 2, w: s, h: s };
+}
+
+/**
+ * Drag one corner of a square frame to (px, py) while the opposite corner stays put. The
+ * side follows the farther of the two directions, and is held inside the photo and at least
+ * the minimum size. (The frame is square because the pet becomes a round bubble.)
+ */
+export function resizeSquareFromCorner(rect, corner, px, py, imgW, imgH, minPx = CROP_MIN_PX) {
+  const m = minSide(imgW, imgH, minPx);
+  const left = corner === 'tl' || corner === 'bl';
+  const top = corner === 'tl' || corner === 'tr';
+  const fixedX = left ? rect.x + rect.w : rect.x;
+  const fixedY = top ? rect.y + rect.h : rect.y;
+  const room = Math.min(left ? fixedX : imgW - fixedX, top ? fixedY : imgH - fixedY);
+  const want = Math.max(left ? fixedX - px : px - fixedX, top ? fixedY - py : py - fixedY);
+  const side = clamp(want, Math.min(m, room), room);
+  return { x: left ? fixedX - side : fixedX, y: top ? fixedY - side : fixedY, w: side, h: side };
+}
+
 /**
  * Keep a rect inside the photo and at least the minimum size. Width and height are
  * independent (the frame has no fixed aspect ratio). A rect that is too big shrinks to
