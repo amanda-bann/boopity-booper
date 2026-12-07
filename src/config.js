@@ -215,8 +215,13 @@ export const CHILL_NOPE_MS = 480;
 const DEV_PG = import.meta.env?.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('chillmusic') === 'pg';
 export const CHILL_MUSIC_SRC = DEV_PG ? 'assets/audio/parting-glass.m4a' : 'assets/audio/gymnopedie.m4a';
 export const CHILL_MUSIC_VOLUME = 0.4;
-// Chill's own painted background (Amanda, Dec 7: lavender + pink cloud sky,
-// raw-photos/background/BB-bkgrnd-chill.png -> `npm run backgrounds`). null = Chill uses the main painting.
-export const CHILL_BG_SRC = 'assets/ui/bg-chill.jpg';
+// One painting per screen (Amanda, Dec 7: "every mode has a different background").
+// `npm run backgrounds` turns a painting with the screen's word in its file name
+// (raw-photos/background/*chill*, *start*, *pet*) into assets/ui/bg-<word>.jpg. Turn one on by
+// setting it to true. Off (false) = that screen uses the main painting, bg-1.jpg (the sunset).
+//   chill: the Chill play screen (lavender + pink cloud sky, Dec 7)
+//   start: the start (splash) screen
+//   pet:   adding your own pet (the crop and nose screens)
+export const SCREEN_BGS = { chill: true, start: false, pet: false };
 export const UI_CHILL_RESULTS_TITLE = 'All done!'; // Sprint's is "Time's up!" (placeholder wording)
 export const UI_MODE_LABELS = { sprint: 'Sprint', chill: 'Chill' };

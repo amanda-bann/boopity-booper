@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, CHILL_BG_SRC } from '../config.js';
+import { GAME_WIDTH, GAME_HEIGHT, SCREEN_BGS } from '../config.js';
 import { PALETTE, hex } from '../palette.js';
-import { makeBackgroundTexture, BG_PAINT, BG_CHILL } from '../art/background.js';
+import { makeBackgroundTexture, BG_PAINT, screenBgKey } from '../art/background.js';
 import { loadUiFont } from '../theme/index.js';
 import { loadTaglineFont } from '../theme/tagline.js';
 
@@ -19,7 +19,9 @@ export class Boot extends Phaser.Scene {
     const src = crop ? `assets/ui/bg-compare/bg-1-${crop}.jpg` : 'assets/ui/bg-1.jpg';
     this.load.setPath(import.meta.env.BASE_URL);
     this.load.image(BG_PAINT, src);
-    if (CHILL_BG_SRC) this.load.image(BG_CHILL, crop ? `assets/ui/bg-compare/bg-chill-${crop}.jpg` : CHILL_BG_SRC);
+    for (const [screen, on] of Object.entries(SCREEN_BGS)) {
+      if (on) this.load.image(screenBgKey(screen), crop ? `assets/ui/bg-compare/bg-${screen}-${crop}.jpg` : `assets/ui/bg-${screen}.jpg`);
+    }
     this.load.on('loaderror', (file) => console.warn(`Could not load ${file.key} (${file.src})`));
   }
   create() {

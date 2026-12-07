@@ -169,3 +169,7 @@ Testing "add your own dog" on my iPhone turned up two bugs and a few ideas.
 - [ ] Fireflies in Chill on the lavender background (once it's in).
 - [ ] A player's pet as a round bubble, popping up on the start screen, and the circle crop screen.
 - [ ] The three UI directions side by side (hand-inked, risograph, die-cut sticker) and a few of the 13 fonts. Run them from the git tag `ui-exploration-dec4` (Claude can set that up).
+
+## Mon Dec 7, 2026: a background per screen
+- Amanda's lavender and pink cloud painting is Chill's background. She approved it in the game ("looks great!").
+- Her direction: every mode gets its own background, to make the game more eye-catching. She's painting one for the start screen and one for adding your own pet. A painting's file name says which screen it's for (`chill`, `start`/`splash`, `pet`). `SCREEN_BGS` in `src/config.js` turns each one on. A screen without its own painting falls back to the sunset.

@@ -88,7 +88,7 @@ export class Start extends Phaser.Scene {
     this.lastSpot = null;
     this.popTimer = null;
 
-    addBackground(this);
+    addBackground(this, { screen: 'start' });
     addFireflies(this);
     this.roster = this.registry.get('roster') || [];
 

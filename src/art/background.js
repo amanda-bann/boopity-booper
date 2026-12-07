@@ -12,7 +12,8 @@ import { GAME_WIDTH, GAME_HEIGHT } from '../config.js';
 // Amanda's painted background (Dec 6): loaded by Boot from assets/ui/bg-1.jpg. When it is
 // there, addBackground() draws it; otherwise the generated green wash below stands in.
 export const BG_PAINT = 'bg-paint';
-export const BG_CHILL = 'bg-chill';
+/** Texture key for a screen's own painting (see SCREEN_BGS in config.js). */
+export const screenBgKey = (screen) => `bg-${screen}`;
 
 // ---- FALLBACK: a soft wash of green (Amanda, Dec 4). No pattern. ----
 // One full-screen texture: a lighter glow up top, easing to a brighter green at the

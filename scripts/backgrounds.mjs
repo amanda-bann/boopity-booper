@@ -1,5 +1,8 @@
 // npm run backgrounds                 every painting in raw-photos/background/, sorted by name
-//                                     (a file with "chill" in its name becomes bg-chill.jpg, Chill mode's own)
+//                                     a file with a screen's word in its name becomes that screen's own:
+//                                     chill -> bg-chill.jpg, start (or splash) -> bg-start.jpg,
+//                                     pet -> bg-pet.jpg (turn it on in SCREEN_BGS, src/config.js);
+//                                     any other file becomes bg-1.jpg, bg-2.jpg, ...
 // npm run backgrounds -- compare      also writes top / centre / bottom crops for ?bgcrop=
 //
 // Amanda paints the backgrounds (iPhone-shaped, about 1206 x 2622). The game is 720 x 1280,
@@ -22,6 +25,8 @@ const CROP = 'bottom'; // Amanda's pick (Dec 6); compare others with ?bgcrop=
 const EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.tif', '.tiff']);
 
 const compare = process.argv.includes('compare');
+// Which screen a painting is for, from its file name (Amanda's names: BB-bkgrnd-<word>).
+const SCREENS = [['chill', /chill/i], ['start', /start|splash/i], ['pet', /pet/i]];
 
 async function render(file, position, out) {
   const meta = await sharp(file).metadata();
@@ -48,7 +53,8 @@ await mkdir(OUT, { recursive: true });
 if (compare) await mkdir(COMPARE, { recursive: true });
 let n = 0;
 for (const f of files) {
-  const name = /chill/i.test(f) ? 'bg-chill' : `bg-${++n}`;
+  const screen = SCREENS.find(([, re]) => re.test(f))?.[0];
+  const name = screen ? `bg-${screen}` : `bg-${++n}`;
   console.log(`${f} -> ${name}`);
   const src = path.join(RAW, f);
   await render(src, CROP, path.join(OUT, `${name}.jpg`));

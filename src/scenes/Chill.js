@@ -91,7 +91,7 @@ export class Chill extends Phaser.Scene {
     this.pausedByHide = false;
     this.move = null; // { kind, p, t, speed } while travelling, or { kind: 'peek' | 'edge', boopable }
 
-    addBackground(this, { chill: true });
+    addBackground(this, { screen: 'chill' });
     addFireflies(this, { chill: true });
     this.buildHud();
 

@@ -88,7 +88,7 @@ export class NoseMark extends Phaser.Scene {
   }
 
   create() {
-    addBackground(this);
+    addBackground(this, { screen: 'pet' });
     this.events.once('shutdown', this.cleanup, this);
     if (!this.photo && !(this.dev && this.devKeys.length)) {
       this.scene.start('Start');

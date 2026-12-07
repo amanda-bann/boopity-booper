@@ -25,7 +25,8 @@
 - **Your call:** the game remembers the last mode, so if you demo Chill, the next person on your phone gets Chill too.
 
 ## Next, in order
-**Chill background: in (Mon Dec 7), waiting for your look.** Your lavender + pink cloud sky (`raw-photos/background/BB-bkgrnd-chill.png`) is `public/assets/ui/bg-chill.jpg` (21 KB, bottom crop), switched on with `CHILL_BG_SRC` in `src/config.js`. Only the Chill play screen uses it; the start and "All done!" screens keep the sunset. Check the lavender fireflies and the dogs on it. Other crops: `?bgcrop=` (top / centre).
+**Chill background: in and approved (Mon Dec 7, "looks great!").** Your lavender + pink cloud sky (`raw-photos/background/BB-bkgrnd-chill.png`) is `public/assets/ui/bg-chill.jpg` (21 KB, bottom crop), switched on with `CHILL_BG_SRC` in `src/config.js`. Only the Chill play screen uses it; the start and "All done!" screens keep the sunset. Check the lavender fireflies and the dogs on it. Other crops: `?bgcrop=` (top / centre).
+**Now (you): more backgrounds, so every screen has its own (Dec 7).** One for the start (splash) screen and one for adding your own pet. Save them in `raw-photos/background/` with `start` (or `splash`) or `pet` in the name, iPhone shape like the others. Claude runs `npm run backgrounds` and turns each on in `SCREEN_BGS` (`src/config.js`). Sprint, loading and the results screens keep the sunset unless you say otherwise.
 **Next (together):** walk through everything and decide what to build next to make it more playable and enjoyable; testers play it this week.
 **Waiting for your test (iPhone):** removing the pet that's popping up (the Miette freeze, fixed in `63deaa4`); adding pets up to 3 and whether the tags still feel crowded; the pause button (0b); boop fast with the glow and fireflies on to check smoothness; the Satie Chill music. Done and confirmed by you: typing a pet's name works again, and the round pet bubbles "look so cute".
 

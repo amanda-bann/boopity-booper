@@ -4,7 +4,7 @@ import { PALETTE } from './palette.js';
 import { GAME_WIDTH, GAME_HEIGHT, UI_INFO_TOAST_MS } from './config.js';
 import { theme } from './theme/index.js';
 import { hashString } from './theme/shapes.js';
-import { BG_PAINT, BG_CHILL } from './art/background.js';
+import { BG_PAINT, screenBgKey } from './art/background.js';
 
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -17,8 +17,10 @@ export const textStyle = (size, extra = {}) => {
 /** Game px per CSS px (for the 44 CSS px minimums). */
 export const cssToGame = (scene) => scene?.scale?.displayScale?.x || 1;
 
-export function addBackground(scene, { chill = false } = {}) {
-  const key = chill && scene.textures.exists(BG_CHILL) ? BG_CHILL : BG_PAINT;
+/** screen: 'chill' | 'start' | 'pet' uses that screen's own painting if it's on and loaded. */
+export function addBackground(scene, { screen = null } = {}) {
+  const own = screen && screenBgKey(screen);
+  const key = own && scene.textures.exists(own) ? own : BG_PAINT;
   if (scene.textures.exists(key)) {
     return scene.add.image(0, 0, key).setOrigin(0).setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setDepth(-100);
   }
