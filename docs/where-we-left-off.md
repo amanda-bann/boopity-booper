@@ -13,6 +13,9 @@
 - **Music:** a chiptune *Hall of the Mountain King*, softer and quieter in round 2. You approved it.
 - **Tek photos:** softer edges on tek-1 and tek-2. tek-1's nose target was corrected, and you checked it with `?hitbox`.
 
+## Sun Dec 6
+- **Your first painted background is in** (`raw-photos/background/BB-bkgrnd-wash-1.png`, sunset sky into meadow). `npm run backgrounds` trims its pale edge line and crops it to the game's shape (`public/assets/ui/bg-1.jpg`, 28 KB). It's on every screen; the green wash is now only a fallback. You picked the **bottom** crop.
+
 ## Next, in order
 1. **Optional: your dog's "hmph" (you).** If you catch one on your phone, put it in `raw-sounds/huff/` in place of the old file. Claude will run `npm run sounds -- huff` so you can hear it, then put it back in at "Time's up!" if you like it. It isn't needed for the beta.
 2. **iPhone test: done Dec 4 evening.** You said the new look is great, and the sound, sneezes, phone difficulty, mute and adding a dog all work. One change came out of it: "saved on this device" now clears after 2.5 s instead of 5. Mute re-checked: it works.

@@ -14,7 +14,8 @@
     "sounds": "node scripts/sounds.mjs",
     "music": "node scripts/music.mjs",
     "placeholders": "node scripts/make-placeholders.mjs",
-    "size": "node scripts/check-size.mjs"
+    "size": "node scripts/check-size.mjs",
+    "backgrounds": "node scripts/backgrounds.mjs"
   },
   "engines": {
     "node": ">=20"

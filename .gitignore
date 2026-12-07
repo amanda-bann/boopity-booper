@@ -14,3 +14,6 @@ coverage/
 
 # Raw sound recordings (originals, trimmed copies go to public/assets/audio)
 raw-sounds/
+
+# Crop comparisons from npm run backgrounds -- compare (dev only)
+public/assets/ui/bg-compare/

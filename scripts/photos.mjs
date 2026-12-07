@@ -27,8 +27,10 @@ const [onlyDog, ...namedFiles] = process.argv.slice(2);
 async function dogsToProcess() {
   if (onlyDog) return [onlyDog];
   const entries = await readdir(RAW, { withFileTypes: true }).catch(() => []);
-  // raw-photos/picks/ holds the source JPGs for Photoshop, not finished cut-outs.
-  return entries.filter((e) => e.isDirectory() && e.name !== 'picks').map((e) => e.name);
+  // raw-photos/picks/ holds the source JPGs for Photoshop, not finished cut-outs;
+  // raw-photos/background/ holds painted backgrounds (npm run backgrounds).
+  const notDogs = new Set(['picks', 'background']);
+  return entries.filter((e) => e.isDirectory() && !notDogs.has(e.name)).map((e) => e.name);
 }
 
 // sharp's prebuilt binaries cannot decode HEIC, so convert those with macOS `sips` first.

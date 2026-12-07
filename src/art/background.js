@@ -9,7 +9,11 @@
 import { PALETTE, hex } from '../palette.js';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config.js';
 
-// ---- CURRENT DEFAULT: a soft wash of green (Amanda, Dec 4). No pattern. ----
+// Amanda's painted background (Dec 6): loaded by Boot from assets/ui/bg-1.jpg. When it is
+// there, addBackground() draws it; otherwise the generated green wash below stands in.
+export const BG_PAINT = 'bg-paint';
+
+// ---- FALLBACK: a soft wash of green (Amanda, Dec 4). No pattern. ----
 // One full-screen texture: a lighter glow up top, easing to a brighter green at the
 // edges and bottom. Stands in until Amanda's watercolour backgrounds arrive.
 export function makeBackgroundTexture(scene, key = 'bg-tile', palette = PALETTE) {
