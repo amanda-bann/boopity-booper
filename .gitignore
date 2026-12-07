@@ -19,3 +19,4 @@ raw-sounds/
 public/assets/ui/bg-compare/
 # Title options to compare in dev (?title=1..5); the picked one becomes logo.png
 public/assets/ui/title-options/
+design/title/profile/

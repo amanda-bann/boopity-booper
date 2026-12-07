@@ -128,10 +128,14 @@ Two of Tek's cut-outs (tek-1 and tek-2) still had hard edges where the photo met
 ### My painted background (Dec 6)
 The green wash was always a stand-in for a background I'd paint myself. The first one is a sunset sky fading into a meadow, painted at iPhone size. `npm run backgrounds` trims a thin pale line from the export's edge, then crops it to the game's 720×1280 screen as a 28 KB JPEG. The painting is taller than the game, so about 18% has to go. I compared top, centre and bottom crops in the game (`?bgcrop=`) and picked **bottom**, so the meadow keeps its full depth. The wash stays in the code as a fallback if the painting ever fails to load. The pale-green strip behind the play screen's timer and score was made for the wash and looked washed-out over the sky, so I had it removed: the timer and score keep their own stickers.
 
+### Chill mode, its music, and the title (Dec 6, evening)
+Chill mode went in the night before class: no timer, the dog floats by with a peekaboo every few passes, a "nope" head-shake on a miss, and a Done button. I picked the float + peekaboo mix and a Sprint | Chill switch on the start screen. Its music is a lo-fi *The Parting Glass* that Claude arranged in code; round 2 made it more ethereal (reverb, a swelling pad, a glassy sparkle). For the title, Adobe Firefly kept giving me odd results, so Claude rendered five bubbly fonts on rainbow arcs as die-cut stickers, and I picked **Fredoka** in peach and orange with a plum outline (`design/title/`).
+
 ## Screenshots to capture
 - [ ] Old lavender look vs Meadow Zing, same screen (start and gameplay). The old look can be rebuilt from commit `e26e844`.
 - [ ] The `?hitbox` overlay on a laptop, showing the bigger target.
 - [ ] The big sneeze, mid-shake (`?sneeze`).
 - [ ] Before/after of a re-trimmed photo (tek-2).
 - [ ] Green wash vs the painted background, same screen (`?bg=wash` in dev).
+- [ ] The five title options side by side (`design/title/`, `?title=1..5` in dev).
 - [ ] The three UI directions side by side (hand-inked, risograph, die-cut sticker) and a few of the 13 fonts. Run them from the git tag `ui-exploration-dec4` (Claude can set that up).

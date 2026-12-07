@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Modak; src: url(modak-latin-400-normal.woff2); }
+@font-face { font-family: TitanOne; src: url(titan-one-latin-400-normal.woff2); }
+@font-face { font-family: Sniglet; src: url(sniglet-latin-800-normal.woff2); font-weight: 800; }
+@font-face { font-family: Chewy; src: url(chewy-latin-400-normal.woff2); }
+@font-face { font-family: Fredoka; src: url(fredoka-latin-700-normal.woff2); font-weight: 700; }
+body { margin: 0; background: transparent; }
+</style></head>
+<body>
+<script>
+// Bubbly "Boopity / Booper" on two concentric rainbow arcs, as a die-cut sticker.
+// Layers, back to front: soft shadow, white die-cut edge, plum outline, peach->orange fill, a glossy highlight.
+const W = 1700, H = 900;
+const FILL_TOP = '#FFD9B0', FILL_MID = '#FFB07A', FILL_BOT = '#F47E45';
+const OUTLINE = '#5E2741', DIECUT = '#FFFFFF', SHADOW = 'rgba(40, 20, 40, 0.28)';
+
+function arcLetters(ctx, text, cx, baseY, radius, size, track) {
+  // Letter centres along an arc bulging upward; returns [{ch, x, y, rot}].
+  const widths = [...text].map((ch) => ctx.measureText(ch).width + track);
+  const total = widths.reduce((a, b) => a + b, 0) - track;
+  const out = [];
+  let s = -total / 2;
+  [...text].forEach((ch, i) => {
+    const mid = s + (widths[i] - track) / 2;
+    const th = mid / radius;
+    out.push({ ch, x: cx + radius * Math.sin(th), y: baseY + radius - radius * Math.cos(th), rot: th });
+    s += widths[i];
+  });
+  return out;
+}
+
+function render(family, weight, { size1, size2, track = 0, r1 = 720, gap = 0.98 }) {
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineJoin = 'round';
+  const lines = [
+    { text: 'Boopity', size: size1, baseY: H * 0.36, r: r1 },
+    { text: 'Booper', size: size2, baseY: H * 0.36 + size1 * gap, r: r1 - size1 * gap },
+  ];
+  const all = [];
+  for (const L of lines) {
+    ctx.font = `${weight} ${L.size}px ${family}`;
+    for (const g of arcLetters(ctx, L.text, W / 2, L.baseY, L.r, L.size, track)) all.push({ ...g, size: L.size });
+  }
+  const each = (fn) => all.forEach((g) => {
+    ctx.save();
+    ctx.font = `${weight} ${g.size}px ${family}`;
+    ctx.translate(g.x, g.y); ctx.rotate(g.rot);
+    fn(g); ctx.restore();
+  });
+  const outline = (g) => Math.round(g.size * 0.085);
+  const edge = (g) => outline(g) + Math.round(g.size * 0.11);
+  // 1. Shadow under the die-cut edge.
+  each((g) => { ctx.translate(0, g.size * 0.05); ctx.strokeStyle = SHADOW; ctx.lineWidth = edge(g) * 2 + 10; ctx.strokeText(g.ch, 0, 0); });
+  // 2. White die-cut edge (drawn for every letter before any outline, so letters merge into one sticker).
+  each((g) => { ctx.strokeStyle = DIECUT; ctx.lineWidth = edge(g) * 2; ctx.strokeText(g.ch, 0, 0); ctx.fillStyle = DIECUT; ctx.fillText(g.ch, 0, 0); });
+  // 3. Plum outline.
+  each((g) => { ctx.strokeStyle = OUTLINE; ctx.lineWidth = outline(g) * 2; ctx.strokeText(g.ch, 0, 0); ctx.fillStyle = OUTLINE; ctx.fillText(g.ch, 0, 0); });
+  // 4. Peach -> orange fill.
+  each((g) => {
+    const grad = ctx.createLinearGradient(0, -g.size * 0.75, 0, g.size * 0.05);
+    grad.addColorStop(0, FILL_TOP); grad.addColorStop(0.5, FILL_MID); grad.addColorStop(1, FILL_BOT);
+    ctx.fillStyle = grad; ctx.fillText(g.ch, 0, 0);
+  });
+  // 5. Glossy highlight on the upper part of each letter.
+  each((g) => {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(-g.size, -g.size * 1.2, g.size * 2, g.size * 0.62); ctx.clip();
+    ctx.globalAlpha = 0.35; ctx.fillStyle = '#FFFFFF'; ctx.fillText(g.ch, 0, 0);
+    ctx.restore();
+  });
+  // Fill see-through pin-holes enclosed by the sticker (some fonts draw tiny counters) with the outline colour.
+  {
+    const img = ctx.getImageData(0, 0, W, H); const p = img.data;
+    const seen = new Uint8Array(W * H); const stack = [];
+    for (let x = 0; x < W; x++) { stack.push(x, (H - 1) * W + x); }
+    for (let y = 0; y < H; y++) { stack.push(y * W, y * W + W - 1); }
+    while (stack.length) {
+      const i = stack.pop();
+      if (seen[i] || p[i * 4 + 3] > 200) continue;
+      seen[i] = 1;
+      const x = i % W, y = (i / W) | 0;
+      if (x > 0) stack.push(i - 1); if (x < W - 1) stack.push(i + 1);
+      if (y > 0) stack.push(i - W); if (y < H - 1) stack.push(i + W);
+    }
+    const [r, g, b] = [0x5e, 0x27, 0x41];
+    let filled = 0;
+    for (let i = 0; i < W * H; i++) if (!seen[i] && p[i * 4 + 3] <= 200) { p[i*4] = r; p[i*4+1] = g; p[i*4+2] = b; p[i*4+3] = 255; filled++; }
+    ctx.putImageData(img, 0, 0);
+    window.__filled = (window.__filled || 0) + filled;
+  }
+  // Trim to the drawn area (plus a margin).
+  const d = ctx.getImageData(0, 0, W, H).data;
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const m = 6, out = document.createElement('canvas');
+  out.width = x1 - x0 + 2 * m; out.height = y1 - y0 + 2 * m;
+  out.getContext('2d').drawImage(c, x0 - m, y0 - m, out.width, out.height, 0, 0, out.width, out.height);
+  return { data: out.toDataURL('image/png'), w: out.width, h: out.height, clipped: x0 <= 0 || y0 <= 0 || x1 >= W - 1 || y1 >= H - 1 };
+}
+
+window.makeAll = async () => {
+  await document.fonts.load('400 100px Modak'); await document.fonts.load('400 100px TitanOne');
+  await document.fonts.load('800 100px Sniglet'); await document.fonts.load('400 100px Chewy'); await document.fonts.load('700 100px Fredoka');
+  return {
+    '1-modak': render('Modak', 400, { size1: 240, size2: 240, track: -4, gap: 0.74 }),
+    '2-titan-one': render('TitanOne', 400, { size1: 200, size2: 200, track: 6, gap: 0.92 }),
+    '3-sniglet': render('Sniglet', 800, { size1: 210, size2: 210, track: 4, gap: 0.9 }),
+    '4-chewy': render('Chewy', 400, { size1: 220, size2: 220, track: 6, gap: 0.88 }),
+    '5-fredoka': render('Fredoka', 700, { size1: 205, size2: 205, track: 4, gap: 0.9 }),
+  };
+};
+</script>
+</body></html>
