@@ -16,6 +16,10 @@
 ## Sun Dec 6
 - **Your first painted background is in** (`raw-photos/background/BB-bkgrnd-wash-1.png`, sunset sky into meadow). `npm run backgrounds` trims its pale edge line and crops it to the game's shape (`public/assets/ui/bg-1.jpg`, 28 KB). It's on every screen; the green wash is now only a fallback. You picked the **bottom** crop.
 
+- **Chill mode is in** (your picks: float + peekaboo, Sprint | Chill switch, Done → "All done!", "nope" wiggle on a miss). Music: Claude's draft lo-fi *The Parting Glass* (`npm run music:chill`), **waiting for your listen**. `CHILL_ENABLED` in `src/config.js` turns it off.
+- **Known, not urgent:** with 5 saved dogs with long names on an iPhone SE-size phone, Tek gets squeezed and overlaps the Sprint | Chill switch. Fine with 0–2 saved dogs (what classmates have). Fix ideas for the sticker rethink: switch beside the picker title, or a smaller switch.
+- **Your call:** the game remembers the last mode, so if you demo Chill, the next person on your phone gets Chill too.
+
 ## Next, in order
 1. **Optional: your dog's "hmph" (you).** If you catch one on your phone, put it in `raw-sounds/huff/` in place of the old file. Claude will run `npm run sounds -- huff` so you can hear it, then put it back in at "Time's up!" if you like it. It isn't needed for the beta.
 2. **iPhone test: done Dec 4 evening.** You said the new look is great, and the sound, sneezes, phone difficulty, mute and adding a dog all work. One change came out of it: "saved on this device" now clears after 2.5 s instead of 5. Mute re-checked: it works.

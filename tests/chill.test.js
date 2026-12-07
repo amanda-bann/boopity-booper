@@ -79,3 +79,21 @@ describe('bobOffset and resolveMode', () => {
     expect(resolveMode('nonsense', true)).toBe('sprint');
   });
 });
+
+describe('a float-by always ends', () => {
+  it('leaves the far side within a bounded time, for any start (incl. a play area squeezed to a line)', () => {
+    const squeezed = { minX: 360, maxX: 360, minY: 640, maxY: 640 };
+    for (const b of [bounds, squeezed]) {
+      for (let i = 0; i < 500; i++) {
+        let p = floatStart({ bounds: b, hw: 200, width: 720, driftDeg: 12 });
+        let steps = 0;
+        while (!p.done && steps < 10000) {
+          p = floatStep(p, 5, { bounds: b, hw: 200, width: 720 });
+          steps++;
+        }
+        // (720 + 400) / (5 * cos 12°) ≈ 229 steps at most
+        expect(steps).toBeLessThanOrEqual(230);
+      }
+    }
+  });
+});

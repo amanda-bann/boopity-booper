@@ -270,7 +270,8 @@ export class Chill extends Phaser.Scene {
     if (!this.pausedByHide) return;
     this.pausedByHide = false;
     this.scene.resume();
-    this.music?.resume();
+    if (this.music) this.music.resume();
+    else this.startMusic(); // the music finished loading while the page was hidden: start it now
   }
 
   finish() {
