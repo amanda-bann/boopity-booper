@@ -79,8 +79,8 @@ export const UI_SIDE_MARGIN = 16;
 export const UI_MUTE_SIZE = 104;
 export const UI_MUTE_MARGIN = 16;
 // Start screen: logo sits below the mute button row, fitted to the width.
-export const UI_LOGO_TOP = 128;
-export const UI_LOGO_MAX_H = 260;
+export const UI_LOGO_TOP = 40; // was 128; the logo sits beside the mute button, not under it (Dec 6: more room for Tek)
+export const UI_LOGO_MAX_H = 230; // was 260
 export const UI_LOGO_MIN_H = 80; // the logo shrinks (down to this) when the picker needs room
 // When the logo is narrow enough it moves up beside the mute button (compact layout).
 export const UI_LOGO_COMPACT_TOP = 16;
@@ -120,7 +120,7 @@ export const TAG_LOOKS = {
   a: { h: 84, pad: 20, font: 32 }, // snug: tag = the minimum tap size on most phones
   b: { h: 70, pad: 26, font: 30 }, // small: tag smaller than the tap area around it
 };
-export const TAG_LOOK = 'now';
+export const TAG_LOOK = 'b'; // Amanda picked B (small), Dec 6
 export function tagLook() {
   const dev = import.meta.env?.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('tags');
   return TAG_LOOKS[dev] ?? TAG_LOOKS[TAG_LOOK];
@@ -182,21 +182,31 @@ export const MAX_PHOTOS_PER_DOG = 1; // beta: one photo per player dog
 export const PHOTO_MAX_FILE_BYTES = 40 * 1024 * 1024; // bigger picks get the friendly error before decoding
 
 // ---------------------------------------------------------------------------
-// Chill mode (Amanda, Dec 6): no timer, a slow dog that mostly floats by, with a
-// peekaboo pop-up now and then; a miss gets a "nope" wiggle; Done goes to Results.
+// Chill mode (Amanda, Dec 6): no timer; the dog floats, waves, rises like a balloon, peeks up or
+// peeks in from a side; with Random picked, each pass can be a different dog; a miss gets a "nope" wiggle; Done goes to Results.
 // CHILL_ENABLED = false hides the Sprint | Chill switch, and the game is Sprint-only again.
 export const CHILL_ENABLED = true;
 export const STORAGE_MODE = 'boopity.mode';
-export const CHILL_FLOAT_SPEED = 0.14; // screen widths per second (Sprint starts at START_SPEED 0.25)
+// Each pass gets its own gentle speed (screen widths per second; Sprint starts at 0.25), and now and
+// then a "zoomie" (Amanda, Dec 6: "a little faster here and there, nothing frantic").
+export const CHILL_SPEED_MIN = 0.17;
+export const CHILL_SPEED_MAX = 0.24;
+export const CHILL_ZOOM_CHANCE = 0.2;
+export const CHILL_ZOOM_SPEED = 0.32;
+// How often each way of showing up is picked (never the same twice in a row).
+export const CHILL_MOVE_WEIGHTS = { float: 3, wave: 2, balloon: 2, peek: 1.5, edge: 1.5 };
 export const CHILL_DRIFT_DEG = 12; // a float-by heads up to this many degrees off level
-export const CHILL_BOB_PX = 22; // gentle up-and-down while floating
+export const CHILL_BOB_PX = 22; // float: gentle up-and-down
 export const CHILL_BOB_HZ = 0.3;
-export const CHILL_FLOATS_BEFORE_PEEK_MIN = 2; // a peekaboo after every 2-3 float-bys
-export const CHILL_FLOATS_BEFORE_PEEK_MAX = 3;
+export const CHILL_WAVE_PX = 70; // wave: a bigger, slower swell
+export const CHILL_WAVE_HZ = 0.22;
+export const CHILL_BALLOON_DRIFT_DEG = 15;
 export const CHILL_PEEK_IN_MS = 650;
-export const CHILL_PEEK_HOLD_MS = 3500; // a boop restarts the wait, so you can keep booping
+export const CHILL_PEEK_HOLD_MS = 3000; // fixed: boops don't keep it there (it used to get stuck)
 export const CHILL_PEEK_OUT_MS = 500;
 export const CHILL_PEEK_RISE_PX = 90; // rises this far into place as it fades in
+export const CHILL_EDGE_SHOW = 0.6; // a side peek shows this much of the dog's width
+export const CHILL_EDGE_IN_MS = 700;
 export const CHILL_NOPE_DEG = 9; // the miss wiggle
 export const CHILL_NOPE_MS = 480;
 // Loaded when Chill starts (not on first load). Draft by Claude, Dec 6 (npm run music:chill).

@@ -9,7 +9,7 @@ import { GAME_WIDTH, GAME_HEIGHT, UI_CHECK_R } from '../config.js';
 import { roundedRectPoints, tagPoints, seededAngle, place, ellipsePoints } from './shapes.js';
 import { INK, fillShape, strokeShape, checkMark, buildResultsFromSpec, textBox, spreadHud } from './paint.js';
 
-const BORDER = 9; // the white die-cut margin
+const BORDER = 5; // the white die-cut margin (was 9; Amanda, Dec 6: dial back the white)
 const WHITE = hex(PALETTE.white);
 
 const rounded = (r) => (w, h) => roundedRectPoints(w, h, Math.min(r, h / 2), { step: 1e9 });

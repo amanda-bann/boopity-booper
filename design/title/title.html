@@ -31,7 +31,7 @@ function arcLetters(ctx, text, cx, baseY, radius, size, track) {
   return out;
 }
 
-function render(family, weight, { size1, size2, track = 0, r1 = 720, gap = 0.98 }) {
+function render(family, weight, { size1, size2, track = 0, r1 = 720, gap = 0.98, outlineColor = OUTLINE, edgeK = 0.11 }) {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
@@ -54,13 +54,13 @@ function render(family, weight, { size1, size2, track = 0, r1 = 720, gap = 0.98 
     fn(g); ctx.restore();
   });
   const outline = (g) => Math.round(g.size * 0.085);
-  const edge = (g) => outline(g) + Math.round(g.size * 0.11);
+  const edge = (g) => outline(g) + Math.round(g.size * edgeK);
   // 1. Shadow under the die-cut edge.
   each((g) => { ctx.translate(0, g.size * 0.05); ctx.strokeStyle = SHADOW; ctx.lineWidth = edge(g) * 2 + 10; ctx.strokeText(g.ch, 0, 0); });
   // 2. White die-cut edge (drawn for every letter before any outline, so letters merge into one sticker).
   each((g) => { ctx.strokeStyle = DIECUT; ctx.lineWidth = edge(g) * 2; ctx.strokeText(g.ch, 0, 0); ctx.fillStyle = DIECUT; ctx.fillText(g.ch, 0, 0); });
   // 3. Plum outline.
-  each((g) => { ctx.strokeStyle = OUTLINE; ctx.lineWidth = outline(g) * 2; ctx.strokeText(g.ch, 0, 0); ctx.fillStyle = OUTLINE; ctx.fillText(g.ch, 0, 0); });
+  each((g) => { ctx.strokeStyle = outlineColor; ctx.lineWidth = outline(g) * 2; ctx.strokeText(g.ch, 0, 0); ctx.fillStyle = outlineColor; ctx.fillText(g.ch, 0, 0); });
   // 4. Peach -> orange fill.
   each((g) => {
     const grad = ctx.createLinearGradient(0, -g.size * 0.75, 0, g.size * 0.05);
@@ -88,7 +88,7 @@ function render(family, weight, { size1, size2, track = 0, r1 = 720, gap = 0.98 
       if (x > 0) stack.push(i - 1); if (x < W - 1) stack.push(i + 1);
       if (y > 0) stack.push(i - W); if (y < H - 1) stack.push(i + W);
     }
-    const [r, g, b] = [0x5e, 0x27, 0x41];
+    const [r, g, b] = [1, 3, 5].map((k) => parseInt(outlineColor.slice(k, k + 2), 16));
     let filled = 0;
     for (let i = 0; i < W * H; i++) if (!seen[i] && p[i * 4 + 3] <= 200) { p[i*4] = r; p[i*4+1] = g; p[i*4+2] = b; p[i*4+3] = 255; filled++; }
     ctx.putImageData(img, 0, 0);
@@ -103,6 +103,17 @@ function render(family, weight, { size1, size2, track = 0, r1 = 720, gap = 0.98 
   out.getContext('2d').drawImage(c, x0 - m, y0 - m, out.width, out.height, 0, 0, out.width, out.height);
   return { data: out.toDataURL('image/png'), w: out.width, h: out.height, clipped: x0 <= 0 || y0 <= 0 || x1 >= W - 1 || y1 >= H - 1 };
 }
+
+// Dec 6, round 2 (Amanda picked Fredoka): a thinner white edge and a cooler outline instead of the plum.
+window.makeOutlines = async () => {
+  await document.fonts.load('700 100px Fredoka');
+  const opts = { size1: 205, size2: 205, track: 4, gap: 0.9, edgeK: 0.055 };
+  return {
+    'a-indigo': render('Fredoka', 700, { ...opts, outlineColor: '#3B3A7A' }),
+    'b-soft-navy': render('Fredoka', 700, { ...opts, outlineColor: '#2E3F6B' }),
+    'c-deep-lavender': render('Fredoka', 700, { ...opts, outlineColor: '#5A4A8E' }),
+  };
+};
 
 window.makeAll = async () => {
   await document.fonts.load('400 100px Modak'); await document.fonts.load('400 100px TitanOne');

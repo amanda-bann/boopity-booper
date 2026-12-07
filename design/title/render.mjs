@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs';
 // Renders title.html in headless Chrome and saves each option as a transparent PNG.
 // Usage: node design/title/render.mjs "$PWD/design/title"   (Amanda picked option 5, Fredoka, Dec 6)
 const dir = process.argv[2];
+const fn = process.argv[3] || 'makeAll'; // or makeOutlines
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=9334', `--user-data-dir=${dir}/profile`, '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
@@ -14,7 +15,7 @@ const send = (method, params = {}) => new Promise((r) => { const i = ++id; pendi
 await send('Page.enable');
 await send('Page.navigate', { url: `file://${dir}/title.html` });
 await sleep(1500);
-const r = await send('Runtime.evaluate', { expression: 'makeAll()', awaitPromise: true, returnByValue: true });
+const r = await send('Runtime.evaluate', { expression: `${fn}()`, awaitPromise: true, returnByValue: true });
 if (r.result.exceptionDetails) console.log(JSON.stringify(r.result.exceptionDetails));
 for (const [k, v] of Object.entries(r.result.result.value)) {
   writeFileSync(`${dir}/title-${k}.png`, Buffer.from(v.data.split(',')[1], 'base64'));

@@ -1,22 +1,74 @@
 // Chill mode logic: no Phaser, so it can be unit tested.
 
+/** Chill's moves. float: across, gentle bob. wave: across, big slow swell. balloon: rises from the
+ * bottom. peek: rises into view in place. edge: slides in from a side for a look. */
+export const MOVES = ['float', 'wave', 'balloon', 'peek', 'edge'];
+
 /**
- * Which move comes next: mostly 'float', with a 'peek' after every min..max floats
- * (never two peeks in a row). next() returns 'float' or 'peek'.
+ * Which move comes next: a weighted random pick that never repeats the previous move.
+ * weights = { float: 3, wave: 2, ... } (missing moves are never picked). next() returns a move name.
  */
-export function movePlanner({ min, max, rng = Math.random }) {
-  const draw = () => min + Math.floor(rng() * (max - min + 1));
-  let floatsLeft = draw();
+export function movePlanner({ weights, rng = Math.random }) {
+  let last = null;
   return {
     next() {
-      if (floatsLeft > 0) {
-        floatsLeft -= 1;
-        return 'float';
+      const options = Object.entries(weights).filter(([m, w]) => w > 0 && m !== last);
+      const total = options.reduce((t, [, w]) => t + w, 0);
+      let r = rng() * total;
+      let pick = options[options.length - 1][0];
+      for (const [m, w] of options) {
+        if (r < w) {
+          pick = m;
+          break;
+        }
+        r -= w;
       }
-      floatsLeft = draw();
-      return 'peek';
+      last = pick;
+      return pick;
     },
   };
+}
+
+/** Speed for one pass (screen widths per second): min..max, and now and then a zoomie. */
+export function passSpeed({ min, max, zoomChance, zoom, rng = Math.random }) {
+  if (rng() < zoomChance) return zoom;
+  return min + rng() * (max - min);
+}
+
+/** A balloon: starts fully below the screen at a random x, rising with a slight sideways drift. */
+export function balloonStart({ bounds, hh, height, driftDeg, rng = Math.random }) {
+  const x = bounds.minX + rng() * Math.max(0, bounds.maxX - bounds.minX);
+  const a = ((rng() * 2 - 1) * driftDeg * Math.PI) / 180;
+  return { x, y: height + hh, dx: Math.sin(a), dy: -Math.cos(a) };
+}
+
+/** One balloon step: rise, bouncing softly off the sides; done once fully above the screen. */
+export function balloonStep(p, dist, { bounds, hh }) {
+  let x = p.x + p.dx * dist;
+  const y = p.y + p.dy * dist;
+  let dx = p.dx;
+  if (x < bounds.minX) {
+    x = bounds.minX;
+    dx = Math.abs(dx);
+  } else if (x > bounds.maxX) {
+    x = bounds.maxX;
+    dx = -Math.abs(dx);
+  }
+  return { ...p, x, y, dx, done: y + hh < 0 };
+}
+
+/**
+ * A side peek: off-screen start and the in-view spot, showing `show` of the dog's width, and
+ * always far enough in that the nose is at least `noseMargin` px inside the screen.
+ * noseDx = the nose's x offset from the dog's centre (px; negative = left of centre).
+ */
+export function edgePeek({ bounds, hw, width, show, noseDx = 0, noseMargin = 70, rng = Math.random }) {
+  const left = rng() < 0.5;
+  const y = bounds.minY + rng() * Math.max(0, bounds.maxY - bounds.minY);
+  let inX = left ? -hw + 2 * hw * show : width + hw - 2 * hw * show;
+  if (left) inX = Math.max(inX, noseMargin - noseDx);
+  else inX = Math.min(inX, width - noseMargin - noseDx);
+  return { side: left ? 'left' : 'right', y, fromX: left ? -hw : width + hw, inX };
 }
 
 /**

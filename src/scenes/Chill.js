@@ -19,16 +19,23 @@ import {
   MAX_MOVE_DELTA_MS,
   HUD_MUTE_RESERVE,
   HUD_TEXT_SIZE,
-  CHILL_FLOAT_SPEED,
+  CHILL_SPEED_MIN,
+  CHILL_SPEED_MAX,
+  CHILL_ZOOM_CHANCE,
+  CHILL_ZOOM_SPEED,
+  CHILL_MOVE_WEIGHTS,
   CHILL_DRIFT_DEG,
   CHILL_BOB_PX,
   CHILL_BOB_HZ,
-  CHILL_FLOATS_BEFORE_PEEK_MIN,
-  CHILL_FLOATS_BEFORE_PEEK_MAX,
+  CHILL_WAVE_PX,
+  CHILL_WAVE_HZ,
+  CHILL_BALLOON_DRIFT_DEG,
   CHILL_PEEK_IN_MS,
   CHILL_PEEK_HOLD_MS,
   CHILL_PEEK_OUT_MS,
   CHILL_PEEK_RISE_PX,
+  CHILL_EDGE_SHOW,
+  CHILL_EDGE_IN_MS,
   CHILL_NOPE_DEG,
   CHILL_NOPE_MS,
   CHILL_MUSIC_SRC,
@@ -40,8 +47,8 @@ import { drawSticker } from '../theme/sticker.js';
 import { roundedRectPoints } from '../theme/shapes.js';
 import { isBoop, isMousePointer } from '../logic/hitbox.js';
 import { RoundState, sneezeSpacing } from '../logic/round.js';
-import { movePlanner, floatStart, floatStep, bobOffset } from '../logic/chill.js';
-import { chooseDog, nextPhotoIndex } from '../data/roster.js';
+import { movePlanner, passSpeed, floatStart, floatStep, balloonStart, balloonStep, edgePeek, bobOffset } from '../logic/chill.js';
+import { chooseDog, RANDOM } from '../data/roster.js';
 import { BoopFx } from '../fx/BoopFx.js';
 import { fitScale, worstCaseHalfExtents, playBounds, clampToBounds } from '../fx/motion.js';
 
@@ -50,7 +57,8 @@ const HUD_DEPTH = 100;
 const MUSIC_KEY = 'music-chill';
 const pill = (w, h) => roundedRectPoints(w, h, Math.min(16, h / 2), { step: 1e9 });
 
-// Chill: no timer. The dog mostly floats by, with a peekaboo now and then. Boop as long
+// Chill: no timer. The dog floats by, waves, rises like a balloon, peeks up or peeks in from a
+// side (CHILL_MOVE_WEIGHTS). With Random picked, each pass can be a different dog. Boop as long
 // as you like; Done goes to Results. Data in: { selection }. Out: { dogName, score, selection, mode }.
 export class Chill extends Phaser.Scene {
   constructor() {
@@ -63,7 +71,9 @@ export class Chill extends Phaser.Scene {
 
   create() {
     this.round = null;
-    this.dog = chooseDog(this.registry.get('roster') || [], this.selection);
+    this.roster = this.registry.get('roster') || [];
+    this.randomDogs = !this.selection || this.selection === RANDOM;
+    this.dog = chooseDog(this.roster, this.selection);
     if (!this.dog || !this.dog.photos?.length) {
       this.scene.start('Start');
       return;
@@ -72,11 +82,12 @@ export class Chill extends Phaser.Scene {
     // No timer: the round never ends by itself. RoundState still keeps the score and streak.
     this.round = new RoundState({ roundSeconds: Infinity, streakCap: STREAK_CAP });
     this.sneezes = sneezeSpacing({ min: SNEEZE_EVERY_MIN, max: SNEEZE_EVERY_MAX });
-    this.planner = movePlanner({ min: CHILL_FLOATS_BEFORE_PEEK_MIN, max: CHILL_FLOATS_BEFORE_PEEK_MAX });
+    this.planner = movePlanner({ weights: CHILL_MOVE_WEIGHTS });
+    this.holdTimer = null;
     this.freezeMs = 0;
     this.leaving = false;
     this.pausedByHide = false;
-    this.move = null; // { kind: 'float', p, t } or { kind: 'peek', boopable }
+    this.move = null; // { kind, p, t, speed } while travelling, or { kind: 'peek' | 'edge', boopable }
 
     addBackground(this, { chill: true });
     this.buildHud();
@@ -137,26 +148,60 @@ export class Chill extends Phaser.Scene {
       maxTiltDeg: Math.max(TILT_DEG, SNEEZE_SHAKE_DEG, CHILL_NOPE_DEG),
     });
     this.hw = hw;
-    // Leave room for the bob, so the dog never drifts under the HUD.
-    this.bounds = playBounds({ width: GAME_WIDTH, height: GAME_HEIGHT, top: HUD_HEIGHT, inset: PLAY_INSET, hw, hh: hh + CHILL_BOB_PX });
+    this.hh = hh;
+    // Leave room for the bob and the wave, so the dog never drifts under the HUD.
+    this.bounds = playBounds({ width: GAME_WIDTH, height: GAME_HEIGHT, top: HUD_HEIGHT, inset: PLAY_INSET, hw, hh: hh + Math.max(CHILL_BOB_PX, CHILL_WAVE_PX) });
   }
 
   nextMove() {
     if (this.leaving) return;
-    if (this.dog.photos.length > 1 && this.move) this.photoIndex = nextPhotoIndex(this.dog.photos.length, this.photoIndex);
+    // A new dog each pass when Random is picked, otherwise another photo of the same dog.
+    if (this.randomDogs && this.move) this.dog = chooseDog(this.roster, RANDOM);
+    this.photoIndex = Math.floor(Math.random() * this.dog.photos.length);
     this.sprite.setTexture(this.photo.key);
     this.fitDog();
     this.tweens.killTweensOf(this.sprite);
     this.holdTimer?.remove(false);
+    this.holdTimer = null;
     this.sprite.setAlpha(1);
 
-    if (this.planner.next() === 'peek') return this.peek();
-    const p = floatStart({ bounds: this.bounds, hw: this.hw, width: GAME_WIDTH, driftDeg: CHILL_DRIFT_DEG });
-    this.move = { kind: 'float', p, t: 0 };
+    const kind = this.planner.next();
+    if (kind === 'peek') return this.peek();
+    if (kind === 'edge') return this.edgePeek();
+    const speed = passSpeed({ min: CHILL_SPEED_MIN, max: CHILL_SPEED_MAX, zoomChance: CHILL_ZOOM_CHANCE, zoom: CHILL_ZOOM_SPEED });
+    const p =
+      kind === 'balloon'
+        ? balloonStart({ bounds: this.bounds, hh: this.hh, height: GAME_HEIGHT, driftDeg: CHILL_BALLOON_DRIFT_DEG })
+        : floatStart({ bounds: this.bounds, hw: this.hw, width: GAME_WIDTH, driftDeg: CHILL_DRIFT_DEG });
+    this.move = { kind, p, t: 0, speed };
     this.sprite.setPosition(p.x, p.y);
   }
 
-  /** Peekaboo: rise and fade in somewhere, wait (a boop restarts the wait), then sink away. */
+  /** Side peek: slide in from an edge, have a look, slide back out. */
+  edgePeek() {
+    const noseDx = (this.photo.nose.x - 0.5) * this.sprite.displayWidth;
+    const e = edgePeek({ bounds: this.bounds, hw: this.hw, width: GAME_WIDTH, show: CHILL_EDGE_SHOW, noseDx });
+    this.move = { kind: 'edge', boopable: false };
+    this.sprite.setPosition(e.fromX, e.y);
+    this.tweens.add({
+      targets: this.sprite,
+      x: e.inX,
+      duration: CHILL_EDGE_IN_MS,
+      ease: this.reduced ? 'Linear' : 'Back.Out',
+      onUpdate: () => {
+        if (Math.abs(this.sprite.x - e.fromX) > this.hw * 0.5) this.move.boopable = true;
+      },
+      onComplete: () => {
+        this.move.boopable = true;
+        this.holdTimer = this.time.delayedCall(CHILL_PEEK_HOLD_MS, () => {
+          this.move.boopable = false;
+          this.tweens.add({ targets: this.sprite, x: e.fromX, duration: CHILL_EDGE_IN_MS * 0.8, ease: 'Quad.In', onComplete: () => this.time.delayedCall(200, () => this.nextMove()) });
+        });
+      },
+    });
+  }
+
+  /** Peekaboo: rise and fade in somewhere, wait CHILL_PEEK_HOLD_MS (boops don't extend it), then sink away. */
   peek() {
     const b = this.bounds;
     const at = clampToBounds(Phaser.Math.Between(b.minX, b.maxX), Phaser.Math.Between(b.minY, b.maxY), b);
@@ -172,13 +217,11 @@ export class Chill extends Phaser.Scene {
       onUpdate: () => {
         if (this.sprite.alpha > 0.4) this.move.boopable = true;
       },
-      onComplete: () => this.holdPeek(),
+      onComplete: () => {
+        this.move.boopable = true;
+        this.holdTimer = this.time.delayedCall(CHILL_PEEK_HOLD_MS, () => this.peekOut());
+      },
     });
-  }
-
-  holdPeek() {
-    this.holdTimer?.remove(false);
-    this.holdTimer = this.time.delayedCall(CHILL_PEEK_HOLD_MS, () => this.peekOut());
   }
 
   peekOut() {
@@ -195,17 +238,25 @@ export class Chill extends Phaser.Scene {
   }
 
   update(_time, delta) {
-    if (!this.round || this.leaving || this.move?.kind !== 'float') return;
+    if (!this.round || this.leaving) return;
+    const m = this.move;
+    if (!m || (m.kind !== 'float' && m.kind !== 'wave' && m.kind !== 'balloon')) return;
     const moveMs = Math.min(delta, MAX_FRAME_DELTA_MS, MAX_MOVE_DELTA_MS);
     if (this.freezeMs > 0) {
       this.freezeMs -= moveMs;
       return;
     }
-    const m = this.move;
     m.t += moveMs / 1000;
-    m.p = floatStep(m.p, (CHILL_FLOAT_SPEED * GAME_WIDTH * moveMs) / 1000, { bounds: this.bounds, hw: this.hw, width: GAME_WIDTH });
-    const bob = this.reduced ? 0 : bobOffset(m.t, CHILL_BOB_PX, CHILL_BOB_HZ);
-    this.sprite.setPosition(m.p.x, m.p.y + bob);
+    const dist = (m.speed * GAME_WIDTH * moveMs) / 1000;
+    if (m.kind === 'balloon') {
+      m.p = balloonStep(m.p, dist, { bounds: this.bounds, hh: this.hh });
+      this.sprite.setPosition(m.p.x, m.p.y);
+    } else {
+      m.p = floatStep(m.p, dist, { bounds: this.bounds, hw: this.hw, width: GAME_WIDTH });
+      const [amp, hz] = m.kind === 'wave' ? [CHILL_WAVE_PX, CHILL_WAVE_HZ] : [CHILL_BOB_PX, CHILL_BOB_HZ];
+      const bob = this.reduced ? 0 : bobOffset(m.t, amp, hz);
+      this.sprite.setPosition(m.p.x, m.p.y + bob);
+    }
     if (m.p.done) this.nextMove();
   }
 
@@ -215,7 +266,7 @@ export class Chill extends Phaser.Scene {
     if (!this.round || this.leaving) return;
     if (this.scene.get('Hud')?.isOver?.(pointer)) return;
     if (this.doneBtn.zone.getBounds().contains(pointer.x, pointer.y)) return;
-    if (this.move?.kind === 'peek' && !this.move.boopable) return;
+    if ((this.move?.kind === 'peek' || this.move?.kind === 'edge') && !this.move.boopable) return;
     const point = { x: pointer.x, y: pointer.y };
     const mouse = isMousePointer(pointer);
     const hit = isBoop(point, this.sprite, this.photo.nose, {
@@ -234,7 +285,6 @@ export class Chill extends Phaser.Scene {
     this.updateHud();
     const { hitStopMs } = this.fx.play(this.sprite, point, level, { sneeze: this.sneezes.boop() });
     this.freezeMs = Math.max(this.freezeMs, hitStopMs);
-    if (this.move?.kind === 'peek' && this.holdTimer) this.holdPeek();
   }
 
   // ---- Music, pause, finish -------------------------------------------------
@@ -277,7 +327,7 @@ export class Chill extends Phaser.Scene {
   finish() {
     if (this.leaving) return;
     this.leaving = true;
-    this.scene.start('Results', { dogName: this.dog.name, score: this.round.score, selection: this.selection, mode: 'chill' });
+    this.scene.start('Results', { dogName: this.randomDogs ? '' : this.dog.name, score: this.round.score, selection: this.selection, mode: 'chill' });
   }
 
   cleanup() {
