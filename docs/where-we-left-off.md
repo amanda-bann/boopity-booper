@@ -16,7 +16,10 @@
 ## Sun Dec 6
 - **Your first painted background is in** (`raw-photos/background/BB-bkgrnd-wash-1.png`, sunset sky into meadow). `npm run backgrounds` trims its pale edge line and crops it to the game's shape (`public/assets/ui/bg-1.jpg`, 28 KB). It's on every screen; the green wash is now only a fallback. You picked the **bottom** crop.
 
-- **Chill mode is in** (your picks: float + peekaboo, Sprint | Chill switch, Done → "All done!", "nope" wiggle on a miss). Music: Claude's draft lo-fi *The Parting Glass* (`npm run music:chill`), **waiting for your listen**. `CHILL_ENABLED` in `src/config.js` turns it off.
+- **Chill mode is in** (your picks: a Sprint | Chill switch, Done → "All done!", a "nope" wiggle on a miss). After your first try it got five ways to show up (float, wave, balloon, peekaboo, side peek), a different dog each pass when Random is picked, livelier speeds with the odd zoomie, and the stuck-peekaboo fix. `CHILL_ENABLED` in `src/config.js` turns it off.
+- **Chill music:** now Satie's *Gymnopédie No. 1* as 80s dream pop (`npm run music:dream`), **waiting for your listen**. The Parting Glass felt too sad and sleepy; it's kept (`?chillmusic=pg` in dev). The Cure's "Lovesong" isn't public domain, so it's not an option.
+- **Look, decided Dec 6:** title = Fredoka on arcs, peach/orange with the **plum outline and thick white edge** (the indigo/navy/lavender tries were worse). Tags = **B (small)**. Sticker white edges thinner (9 → 5 px), and you like that. Title sits beside the mute button for more room for Tek.
+- **Coming from you:** a light lavender + gold Chill background (save it in `raw-photos/background/` with "chill" in the name).
 - **Known, not urgent:** with 5 saved dogs with long names on an iPhone SE-size phone, Tek gets squeezed and overlaps the Sprint | Chill switch. Fine with 0–2 saved dogs (what classmates have). Fix ideas for the sticker rethink: switch beside the picker title, or a smaller switch.
 - **Your call:** the game remembers the last mode, so if you demo Chill, the next person on your phone gets Chill too.
 
