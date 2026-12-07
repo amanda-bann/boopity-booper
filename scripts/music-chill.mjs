@@ -13,12 +13,27 @@
 //
 // Voices: a plucked-string lead (Karplus-Strong, nylon / bouzouki-ish, with a second string
 // a few cents sharp for a gentle double-course shimmer), plucked arpeggios and a plucked
-// bass on the chord roots, a soft sine pad following the chords, a very quiet E-B drone,
+// bass on the chord roots, a soft pad following the chords, a very quiet E-B drone,
 // a soft heartbeat thump on beats 1 and 3, a brushed shaker, and a whisper of tape hiss and
 // vinyl crackle. Then a slight tape wow, a gentle 2-pole low-pass and a DC blocker.
 // 16 bars of 4/4 (the whole verse: A A B A, "Of all the money..." to "...joy be with you
 // all") at 72 bpm = 53.3 s, E minor. The last bar's B-A pickup leads back into bar 1, and
-// every tail (notes, pad, filters, wow) wraps around the loop point, so it loops seamlessly.
+// every tail (notes, pad, reverb, filters, wow) wraps around the loop point, so it loops
+// seamlessly.
+//
+// Round 2, Dec 6: Amanda asked for more ethereal ("sounds good, but could be more ethereal").
+// Same tune, tempo and plucked character; what changed:
+// - a soft hall reverb (Freeverb-style: 8 damped combs + 4 all-passes, ~3.3 s tail,
+//   low-passed), fed through per-voice sends: pad and bell mostly wet, arpeggio fairly
+//   wet, lead lighter.
+//   Its tail runs through the loop twice so the start already carries the end's tail.
+// - the pad is now the bed: three slowly drifting voices (slow chorus) plus an airy octave-up
+//   layer, slower swells in and out, twice as loud.
+// - lead: softer pluck onset, longer sustain, notes ring on under the next one; a quiet glassy
+//   bell an octave up on the held downbeat notes only (about 1 note in 5).
+// - earthy parts pulled back: thump, shaker and crackle much quieter, hiss a faint whisper.
+// - a touch brighter (low-pass 2.8 -> 4 kHz) and less tape squash, so it shimmers.
+// Constants below show the round 1 value in brackets where round 2 changed it.
 //
 // Output: public/assets/audio/parting-glass.m4a (AAC mono, 64 kbps). macOS afconvert encodes.
 import { mkdtemp, rm, writeFile, mkdir } from 'node:fs/promises';
@@ -96,12 +111,13 @@ const LEAD_VERB = 0.35;
 const ARP_VERB = 0.7;
 const PAD_VERB = 0.9;
 const BELL_VERB = 1;
-const REVERB_MIX = 1; // overall wet level (0 = dry, as in round 1)
-const REVERB_FEEDBACK = 0.92; // tail length: 0.88 ~ 2 s, 0.92 ~ 3 s, 0.95 ~ 5 s
+const REVERB_MIX = 2.5; // overall wet level (0 = dry, as in round 1)
+// Tail length (T60): 0.88 ~ 1.7 s, 0.92 ~ 2.5 s, 0.94 ~ 3.3 s, 0.95 ~ 4 s.
+const REVERB_FEEDBACK = 0.94;
 const REVERB_DAMP = 0.35; // how quickly the tail loses its top end
 const WOW_MS = 0.5; // tape wow depth (pitch wobble); 0 = steady
 const LOWPASS_HZ = 4000; // a touch brighter so it shimmers [2800]
-const TAPE_DRIVE = 1.2; // soft saturation on the peaks; 0 = clean, higher = squashier [1.6]
+const TAPE_DRIVE = 0.8; // soft saturation on the peaks; 0 = clean, higher = squashier [1.6]
 const HUMANISE_S = 0.008; // random timing push/pull per note
 
 // --- deterministic noise -----------------------------------------------------------------

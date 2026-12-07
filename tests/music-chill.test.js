@@ -1,12 +1,14 @@
 // npm run music:chill (scripts/music-chill.mjs): the lo-fi "Parting Glass" for Chill mode.
 // Checks the transcription (every bar adds up, the tune matches the reference, notes in a
-// sensible range), the plucked string, the render (level, loop seam), and the shipped file.
+// sensible range), the plucked string, the round 2 reverb and bell, the render (level, loop
+// seam), and the shipped file.
 import { describe, it, expect } from 'vitest';
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   SCORE, CHORDS, EIGHTHS_PER_BAR, EIGHTH_S, BPM, LENGTH_S, RATE, midi, freq, pluck, render, leadNotes,
+  bellNotes, makeReverb,
 } from '../scripts/music-chill.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -165,5 +167,26 @@ describe('the shipped track', () => {
     const file = path.join(ROOT, 'public/assets/audio/parting-glass.m4a');
     expect(existsSync(file)).toBe(true);
     expect(statSync(file).size).toBeLessThan(600_000);
+  });
+});
+
+describe('round 2: more ethereal (reverb and bell)', () => {
+  it('the reverb has a long, soft tail that still dies away (stable)', () => {
+    const step = makeReverb();
+    const y = new Float32Array(RATE * 8);
+    for (let i = 0; i < y.length; i++) y[i] = step(i === 0 ? 1 : 0);
+    const early = rms(y.subarray(0, RATE / 2));
+    const at2s = rms(y.subarray(2 * RATE, 2.5 * RATE));
+    const at7s = rms(y.subarray(7 * RATE, 8 * RATE));
+    expect(at2s / early).toBeGreaterThan(10 ** (-45 / 20)); // still ringing at 2 s (~3 s tail)
+    expect(at7s / early).toBeLessThan(10 ** (-80 / 20)); // gone by 7 s, never builds up
+  });
+
+  it('the bell is sparse: held downbeat notes only, at most a quarter of the tune', () => {
+    const lead = leadNotes();
+    const bells = bellNotes();
+    expect(bells.length).toBeGreaterThanOrEqual(8);
+    expect(bells.length).toBeLessThanOrEqual(lead.length / 4);
+    for (const n of bells) expect(n.len >= 3 || n.pos === 0).toBe(true);
   });
 });
