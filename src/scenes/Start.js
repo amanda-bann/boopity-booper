@@ -14,7 +14,6 @@ import {
   UI_MIN_TAP_CSS,
   UI_CHECK_R,
   UI_ERROR_TOAST_MS,
-  UI_REMOVE_FONT,
   UI_MUTE_SIZE,
   UI_MUTE_MARGIN,
   UI_TEK_MAX_W,
@@ -29,20 +28,17 @@ import {
   UI_TEK_MIN_MOVE,
   UI_TEK_OVERSHOOT,
   UI_AREA_GAP,
-  UI_CHIP_H,
-  UI_CHIP_PAD_X,
   UI_CHIP_GAP,
-  UI_CHIP_FONT,
   UI_PICKER_TITLE,
   UI_PICKER_TITLE_FONT,
   UI_REMOVE_W,
-  UI_REMOVE_H,
   UI_FOOTER_TEXT,
   UI_FOOTER_FONT,
   UI_BOTTOM_MARGIN,
   CHILL_ENABLED,
   STORAGE_MODE,
   UI_MODE_LABELS,
+  tagLook,
 } from '../config.js';
 import { resolveMode } from '../logic/chill.js';
 import { PALETTE } from '../palette.js';
@@ -149,8 +145,12 @@ export class Start extends Phaser.Scene {
     this.pickerObjects = [];
     const keep = (o) => (this.pickerObjects.push(o), o);
     const c2g = cssToGame(this);
-    const chipH = minTapGamePx(UI_CHIP_H, c2g, UI_MIN_TAP_CSS);
-    const removeH = minTapGamePx(UI_REMOVE_H, c2g, UI_MIN_TAP_CSS);
+    // hitH: the tap area (never under UI_MIN_TAP_CSS). chipH: the tag as drawn (can be smaller).
+    const look = tagLook();
+    const hitH = minTapGamePx(look.h, c2g, UI_MIN_TAP_CSS);
+    const chipH = look.h;
+    const rowGap = Math.max(UI_CHIP_GAP, hitH - chipH);
+    const removeH = look.h; // addButton keeps its own tap area of at least UI_MIN_TAP_CSS
 
     // Built bottom-up so the picker always fits on screen without scrolling.
     const alignX = GAME_WIDTH / 2;
@@ -163,7 +163,7 @@ export class Start extends Phaser.Scene {
         }))
         .setOrigin(0.5, 1),
     );
-    const removeCy = footer.y - footer.height - UI_CHIP_GAP - removeH / 2;
+    const removeCy = footer.y - footer.height - rowGap - removeH / 2;
 
     // Remove button (space is always reserved so the layout doesn't jump).
     const selected = this.roster.find((d) => d.id === this.selection);
@@ -172,30 +172,31 @@ export class Start extends Phaser.Scene {
         w: UI_REMOVE_W,
         h: removeH,
         fill: PALETTE.white,
-        size: UI_REMOVE_FONT,
+        size: look.font,
       });
-      const maxText = UI_REMOVE_W - UI_CHIP_PAD_X * 2;
+      const maxText = UI_REMOVE_W - look.pad * 2;
       btn.setLabel(truncateToWidth(`Remove ${selected.name}`, maxText, (t) => btn.text.setText(t).width));
       keep(btn);
     }
 
     // Chip labels are truncated (never scaled) so two always fit in a row.
     const chips = pickerChips(this.roster);
-    const maxLabel = Math.floor((CONTENT_W - UI_CHIP_GAP) / 2) - UI_CHIP_PAD_X * 2;
+    const maxLabel = Math.floor((CONTENT_W - UI_CHIP_GAP) / 2) - look.pad * 2;
     const labels = chips.map((c) => {
-      const t = keep(this.add.text(0, 0, c.label, textStyle(UI_CHIP_FONT, { align: 'center' })).setOrigin(0.5).setDepth(1));
+      const t = keep(this.add.text(0, 0, c.label, textStyle(look.font, { align: 'center' })).setOrigin(0.5).setDepth(1));
       t.setText(truncateToWidth(c.label, maxLabel, (s) => t.setText(s).width));
       return t;
     });
-    const widths = labels.map((t) => Math.max(chipH * 1.4, t.width + UI_CHIP_PAD_X * 2));
+    const widths = labels.map((t) => Math.max(chipH * 1.4, hitH, t.width + look.pad * 2));
 
-    const chipsBottom = removeCy - removeH / 2 - UI_CHIP_GAP;
-    const probe = wrapRows(widths, { maxWidth: CONTENT_W, rowHeight: chipH, gap: UI_CHIP_GAP });
+    const chipsBottom = removeCy - removeH / 2 - rowGap;
+    const probe = wrapRows(widths, { maxWidth: CONTENT_W, rowHeight: chipH, gap: UI_CHIP_GAP, rowGap });
     const chipsTop = chipsBottom - probe.height;
     const { positions } = wrapRows(widths, {
       maxWidth: CONTENT_W,
       rowHeight: chipH,
       gap: UI_CHIP_GAP,
+      rowGap,
       x: UI_SIDE_MARGIN,
       y: chipsTop,
     });
@@ -207,10 +208,11 @@ export class Start extends Phaser.Scene {
       const fill = chip.kind === 'add' ? PALETTE.button : on ? PALETTE.accentSoft : PALETTE.white;
       const g = keep(this.add.graphics());
       // Drawn by the theme. Selected chips never rely on colour alone (outline + check badge).
-      const look = style.drawChip(this, g, { x: p.x, y: p.y, w: p.w, h: p.h, fill, on, kind: chip.kind, seed: hashString(chip.label) }, keep);
-      labels[i].setPosition(p.x + p.w / 2 + (look.labelDx ?? 0), p.y + p.h / 2);
-      if (look.labelAngle) labels[i].setAngle(look.labelAngle);
-      const zone = keep(this.add.zone(p.x, p.y, p.w, p.h).setOrigin(0).setInteractive({ useHandCursor: true }));
+      const drawn = style.drawChip(this, g, { x: p.x, y: p.y, w: p.w, h: p.h, fill, on, kind: chip.kind, seed: hashString(chip.label) }, keep);
+      labels[i].setPosition(p.x + p.w / 2 + (drawn.labelDx ?? 0), p.y + p.h / 2);
+      if (drawn.labelAngle) labels[i].setAngle(drawn.labelAngle);
+      // The tap area keeps its full height, reaching into the gap above and below a small tag.
+      const zone = keep(this.add.zone(p.x + p.w / 2, p.y + p.h / 2, p.w, hitH).setInteractive({ useHandCursor: true }));
       zone.on('pointerup', () => this.onChip(chip));
     });
 
@@ -220,7 +222,7 @@ export class Start extends Phaser.Scene {
         .setOrigin(0.5, 1),
     );
     let top = title.y - title.height;
-    if (CHILL_ENABLED) top = this.buildModeSwitch(top - UI_CHIP_GAP, chipH, keep);
+    if (CHILL_ENABLED) top = this.buildModeSwitch(top - rowGap, { chipH, hitH, look }, keep);
     this.pickerRect = { x: 0, y: top, w: GAME_WIDTH, h: GAME_HEIGHT - top };
     this.fitLogo();
 
@@ -232,21 +234,21 @@ export class Start extends Phaser.Scene {
    * The Sprint | Chill switch, two tags side by side, bottom edge at `bottom`.
    * The chosen one looks like a chosen dog (outline + tick, not colour alone). Returns its top.
    */
-  buildModeSwitch(bottom, chipH, keep) {
+  buildModeSwitch(bottom, { chipH, hitH, look }, keep) {
     const { style } = theme();
     const modes = ['sprint', 'chill'];
-    const labels = modes.map((m) => keep(this.add.text(0, 0, UI_MODE_LABELS[m], textStyle(UI_CHIP_FONT, { align: 'center' })).setOrigin(0.5).setDepth(1)));
-    const w = Math.max(...labels.map((t) => t.width)) + UI_CHIP_PAD_X * 2 + 16;
+    const labels = modes.map((m) => keep(this.add.text(0, 0, UI_MODE_LABELS[m], textStyle(look.font, { align: 'center' })).setOrigin(0.5).setDepth(1)));
+    const w = Math.max(hitH, ...labels.map((t) => t.width)) + look.pad * 2 + 16;
     const x0 = GAME_WIDTH / 2 - w - UI_CHIP_GAP / 2;
     const y = bottom - chipH;
     modes.forEach((m, i) => {
       const x = x0 + i * (w + UI_CHIP_GAP);
       const on = this.mode === m;
       const g = keep(this.add.graphics());
-      const look = style.drawChip(this, g, { x, y, w, h: chipH, fill: on ? PALETTE.accentSoft : PALETTE.white, on, kind: 'mode', seed: hashString(`mode-${m}`) }, keep);
-      labels[i].setPosition(x + w / 2 + (look.labelDx ?? 0), y + chipH / 2);
-      if (look.labelAngle) labels[i].setAngle(look.labelAngle);
-      const zone = keep(this.add.zone(x, y, w, chipH).setOrigin(0).setInteractive({ useHandCursor: true }));
+      const drawn = style.drawChip(this, g, { x, y, w, h: chipH, fill: on ? PALETTE.accentSoft : PALETTE.white, on, kind: 'mode', seed: hashString(`mode-${m}`) }, keep);
+      labels[i].setPosition(x + w / 2 + (drawn.labelDx ?? 0), y + chipH / 2);
+      if (drawn.labelAngle) labels[i].setAngle(drawn.labelAngle);
+      const zone = keep(this.add.zone(x + w / 2, y + chipH / 2, w, hitH).setInteractive({ useHandCursor: true }));
       zone.on('pointerup', () => {
         if (this.busy || this.mode === m) return;
         this.mode = m;

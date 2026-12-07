@@ -54,7 +54,7 @@ export function pickSpot({ bounds, size, avoid = [], last = null, minMove = 0, r
  * Returns { rows: [[index...]], positions: [{ x, y, w, h }] (per item, top-left), height }.
  * An item wider than maxWidth is clamped to maxWidth and gets its own row.
  */
-export function wrapRows(widths, { maxWidth, rowHeight, gap = 0, x = 0, y = 0 }) {
+export function wrapRows(widths, { maxWidth, rowHeight, gap = 0, rowGap = gap, x = 0, y = 0 }) {
   const rows = [];
   let row = [];
   let rowW = 0;
@@ -76,14 +76,14 @@ export function wrapRows(widths, { maxWidth, rowHeight, gap = 0, x = 0, y = 0 })
   rows.forEach((r, ri) => {
     const total = r.reduce((s, i) => s + Math.min(widths[i], maxWidth), 0) + gap * (r.length - 1);
     let cx = x + (maxWidth - total) / 2;
-    const cy = y + ri * (rowHeight + gap);
+    const cy = y + ri * (rowHeight + rowGap);
     for (const i of r) {
       const w = Math.min(widths[i], maxWidth);
       positions[i] = { x: cx, y: cy, w, h: rowHeight };
       cx += w + gap;
     }
   });
-  const height = rows.length ? rows.length * rowHeight + (rows.length - 1) * gap : 0;
+  const height = rows.length ? rows.length * rowHeight + (rows.length - 1) * rowGap : 0;
   return { rows, positions, height };
 }
 

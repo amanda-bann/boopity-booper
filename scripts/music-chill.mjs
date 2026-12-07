@@ -70,21 +70,38 @@ export const SCORE = [
 export const LENGTH_S = SCORE.length * EIGHTHS_PER_BAR * EIGHTH_S;
 
 // Levels (linear, before the final normalise) and tone. These are the knobs.
-const LEAD = 0.65; // plucked melody
+// (round 1 values in brackets where round 2 changed them)
+const LEAD = 0.6; // plucked melody [0.65]
 const LEAD_DOUBLE = 0.35; // second lead string, LEAD_DETUNE_CENTS sharp (0 = single string)
 const LEAD_DETUNE_CENTS = 5;
-const LEAD_RING_S = 1.6; // how long a lead note may ring before it is damped
-const ARP = 0.2; // plucked arpeggio, one note per eighth
-const BASS = 0.32; // plucked root on beats 1 and 3
-const PAD = 0.025; // soft sine pad on the chord tones
+const LEAD_ATTACK_S = 0.012; // softer pluck onset [0.004]
+const LEAD_T60_S = 3.5; // how slowly a lead string dies away [2.2]
+const LEAD_OVERLAP_S = 0.35; // each lead note rings on this long under the next [0.04]
+const LEAD_RING_S = 2.6; // longest a lead note may ring before it is damped [1.6]
+const BELL = 0.05; // glassy sine an octave up on the held downbeat notes (0 = off) [new]
+const ARP = 0.17; // plucked arpeggio, one note per eighth [0.2]
+const BASS = 0.3; // plucked root on beats 1 and 3 [0.32]
+const PAD = 0.05; // the chorused pad, now the bed of the track [0.025]
+const PAD_ATTACK_S = 1.6; // pad swell in [0.6]
+const PAD_RELEASE_S = 2.4; // pad swell out [0.9]
+const PAD_DETUNE_CENTS = 7; // spread of the three pad voices (slow chorus) [4]
+const PAD_AIR = 0.25; // airy octave-up layer inside the pad [new]
 const DRONE = 0.02; // E2 + B2 under everything (0 to remove)
-const THUMP = 0.22; // heartbeat-like low thump on beats 1 and 3
-const SHAKER = 0.1; // brushed shaker on the off-beat eighths
-const HISS = 0.004; // tape hiss
-const CRACKLE = 0.05; // vinyl crackle (sparse ticks)
+const THUMP = 0.05; // heartbeat-like low thump on beats 1 and 3 [0.22]
+const SHAKER = 0.025; // brushed shaker on the off-beat eighths [0.1]
+const HISS = 0.003; // tape hiss, a faint whisper [0.004]
+const CRACKLE = 0.012; // vinyl crackle (sparse ticks) [0.05]
+// Reverb (new in round 2): how much of each voice is sent into it, and the hall itself.
+const LEAD_VERB = 0.35;
+const ARP_VERB = 0.7;
+const PAD_VERB = 0.9;
+const BELL_VERB = 1;
+const REVERB_MIX = 1; // overall wet level (0 = dry, as in round 1)
+const REVERB_FEEDBACK = 0.92; // tail length: 0.88 ~ 2 s, 0.92 ~ 3 s, 0.95 ~ 5 s
+const REVERB_DAMP = 0.35; // how quickly the tail loses its top end
 const WOW_MS = 0.5; // tape wow depth (pitch wobble); 0 = steady
-const LOWPASS_HZ = 2800;
-const TAPE_DRIVE = 1.6; // soft saturation on the peaks; 0 = clean, higher = squashier
+const LOWPASS_HZ = 4000; // a touch brighter so it shimmers [2800]
+const TAPE_DRIVE = 1.2; // soft saturation on the peaks; 0 = clean, higher = squashier [1.6]
 const HUMANISE_S = 0.008; // random timing push/pull per note
 
 // --- deterministic noise -----------------------------------------------------------------
@@ -140,50 +157,84 @@ export function pluck(hz, seconds, { bright = 0.45, t60 = 2.5, position = 0.2, s
   return out;
 }
 
-/** Add `src` into `out` at sample s0, wrapping past the end back to the start (the loop). */
-function addWrapped(out, s0, src, gain, envAt) {
-  const len = out.length;
+/**
+ * Add `src` onto the dry mix and the reverb send at sample s0, wrapping past the end back to
+ * the start (the loop). `send` is how much of it goes into the reverb.
+ */
+function addWrapped(bus, s0, src, gain, send, envAt) {
+  const { dry, wet } = bus;
+  const len = dry.length;
   for (let i = 0; i < src.length; i++) {
-    out[(((s0 + i) % len) + len) % len] += gain * envAt(i) * src[i];
+    const j = (((s0 + i) % len) + len) % len;
+    const v = gain * envAt(i) * src[i];
+    dry[j] += v;
+    wet[j] += send * v;
   }
 }
 
-const FADE_S = 0.15; // finger damping when a plucked note stops
+const FADE_S = 0.25; // finger damping when a plucked note stops
 
-function addPluck(out, startS, hz, ringS, gain, opts) {
+function addPluck(bus, startS, hz, ringS, gain, send, opts, attackS = 0.004) {
   const src = pluck(hz, ringS + FADE_S, opts);
   const ringN = Math.round(ringS * RATE);
   const fadeN = Math.round(FADE_S * RATE);
-  const atkN = Math.round(0.004 * RATE); // a 4 ms soft attack takes the click off the pluck
-  addWrapped(out, Math.round(startS * RATE), src, gain, (i) => {
+  const atkN = Math.max(1, Math.round(attackS * RATE)); // a soft attack takes the click off
+  addWrapped(bus, Math.round(startS * RATE), src, gain, send, (i) => {
     const a = i < atkN ? i / atkN : 1;
     return i < ringN ? a : a * Math.max(0, 1 - (i - ringN) / fadeN);
   });
 }
 
-/** A soft sine-ish tone with a slow swell in and out (pad and drone). */
-function addPad(out, startS, durS, hz, gain, attack = 0.6, release = 0.9) {
-  const n = Math.round((durS + release) * RATE);
+/**
+ * The pad: three voices a few cents apart, each drifting slowly in pitch (a slow chorus),
+ * plus a quiet airy layer an octave up, swelling in and out over PAD_ATTACK_S / PAD_RELEASE_S.
+ */
+function addPad(bus, startS, durS, hz, gain, send) {
+  const n = Math.round((durS + PAD_RELEASE_S) * RATE);
   const holdN = Math.round(durS * RATE);
   const src = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const t = i / RATE;
-    const w = 2 * Math.PI * hz * t;
-    // two strings 4 cents apart, plus a little second harmonic for warmth
-    src[i] =
-      0.5 * Math.sin(w * 1.0023) + 0.5 * Math.sin(w * 0.9977) + 0.18 * Math.sin(2 * w + 0.3);
+  const voices = [
+    { cents: -PAD_DETUNE_CENTS, lfo: 0.11, ph: 0.0 },
+    { cents: 0, lfo: 0.15, ph: 0.33 },
+    { cents: PAD_DETUNE_CENTS, lfo: 0.19, ph: 0.67 },
+  ];
+  for (const v of voices) {
+    let phase = v.ph;
+    let air = v.ph;
+    for (let i = 0; i < n; i++) {
+      const drift = 3 * Math.sin(2 * Math.PI * (v.lfo * (i / RATE) + v.ph)); // +/- 3 cents
+      const f = hz * 2 ** ((v.cents + drift) / 1200);
+      phase += f / RATE;
+      air += (2 * f) / RATE;
+      src[i] += (Math.sin(2 * Math.PI * phase) + PAD_AIR * Math.sin(2 * Math.PI * air)) / 3;
+    }
   }
-  const aN = Math.round(attack * RATE);
-  const rN = Math.round(release * RATE);
-  addWrapped(out, Math.round(startS * RATE), src, gain, (i) => {
-    const e = Math.min(1, i / aN);
-    // a raised-cosine swell is smoother than a straight ramp
-    const sw = 0.5 - 0.5 * Math.cos(Math.PI * e);
-    return i < holdN ? sw : sw * Math.max(0, 1 - (i - holdN) / rN);
+  const aN = Math.round(PAD_ATTACK_S * RATE);
+  const rN = Math.round(PAD_RELEASE_S * RATE);
+  addWrapped(bus, Math.round(startS * RATE), src, gain, send, (i) => {
+    // raised-cosine swells are smoother than straight ramps
+    const sw = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, i / aN));
+    if (i < holdN) return sw;
+    const r = Math.max(0, 1 - (i - holdN) / rN);
+    return sw * (0.5 - 0.5 * Math.cos(Math.PI * r));
   });
 }
 
-function addThump(out, startS) {
+/** A soft glass / bell tone: a sine plus a faint inharmonic shimmer, ringing away. */
+function addBell(bus, startS, hz, gain, send) {
+  const n = Math.round(2.5 * RATE);
+  const src = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / RATE;
+    src[i] =
+      (Math.sin(2 * Math.PI * hz * t) * Math.exp(-t / 0.9) +
+        0.12 * Math.sin(2 * Math.PI * hz * 2.76 * t) * Math.exp(-t / 0.3)) *
+      Math.min(1, t / 0.008);
+  }
+  addWrapped(bus, Math.round(startS * RATE), src, gain, send, () => 1);
+}
+
+function addThump(bus, startS) {
   const n = Math.round(0.35 * RATE);
   const src = new Float32Array(n);
   let ph = 0;
@@ -192,10 +243,10 @@ function addThump(out, startS) {
     ph += (48 + 30 * Math.exp(-t * 30)) / RATE; // low and round, barely pitched
     src[i] = Math.sin(2 * Math.PI * ph) * Math.exp(-t * 11) * Math.min(1, t / 0.006);
   }
-  addWrapped(out, Math.round(startS * RATE), src, THUMP, () => 1);
+  addWrapped(bus, Math.round(startS * RATE), src, THUMP, 0, () => 1);
 }
 
-function addShaker(out, startS, gain, rng) {
+function addShaker(bus, startS, gain, rng) {
   const n = Math.round(0.12 * RATE);
   const src = new Float32Array(n);
   let prev = 0;
@@ -208,7 +259,7 @@ function addShaker(out, startS, gain, rng) {
     lp += 0.5 * (hp - lp); // ...and round off the sizzle: a brush, not a hi-hat
     src[i] = lp * Math.min(1, t / 0.015) * Math.exp(-t * 35);
   }
-  addWrapped(out, Math.round(startS * RATE), src, gain, () => 1);
+  addWrapped(bus, Math.round(startS * RATE), src, gain, 0.3, () => 1);
 }
 
 /** Run a stateful filter over a looping buffer twice, so the start sees the end's state. */
@@ -245,13 +296,52 @@ function dcBlock(hz = 25) {
   };
 }
 
-/** Every lead note in order, with its start (s) and the gap to the next note (wrapping). */
+/**
+ * A soft hall reverb (Freeverb-style, mono): a short pre-delay, 8 damped feedback combs in
+ * parallel, then 4 all-passes in series. Input low frequencies are trimmed so it doesn't get
+ * muddy, and the output is low-passed so the tail is soft, not fizzy. Returns a per-sample
+ * step function, so it can run through loopFilter (tail wraps over the loop point).
+ */
+export function makeReverb({
+  feedback = REVERB_FEEDBACK, damp = REVERB_DAMP, predelayS = 0.03, lowcutHz = 180, highcutHz = 5000,
+} = {}) {
+  const combs = [1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617].map((len) => ({
+    buf: new Float32Array(len), i: 0, store: 0,
+  }));
+  const alls = [556, 441, 341, 225].map((len) => ({ buf: new Float32Array(len), i: 0 }));
+  const pre = new Float32Array(Math.max(1, Math.round(predelayS * RATE)));
+  let pi = 0;
+  const hp = dcBlock(lowcutHz);
+  const lp = biquadLowpass(highcutHz);
+  return (x) => {
+    const xin = pre[pi];
+    pre[pi] = hp(x);
+    pi = (pi + 1) % pre.length;
+    let acc = 0;
+    for (const c of combs) {
+      const y = c.buf[c.i];
+      c.store = y * (1 - damp) + c.store * damp;
+      c.buf[c.i] = xin * 0.015 + c.store * feedback;
+      c.i = (c.i + 1) % c.buf.length;
+      acc += y;
+    }
+    for (const a of alls) {
+      const b = a.buf[a.i];
+      a.buf[a.i] = acc + b * 0.5;
+      a.i = (a.i + 1) % a.buf.length;
+      acc = b - acc;
+    }
+    return lp(acc);
+  };
+}
+
+/** Every lead note in order, with its start (s), place in the bar and gap to the next. */
 export function leadNotes() {
   const notes = [];
   SCORE.forEach((b, bi) => {
     let pos = 0;
     for (const [name, len] of b.melody) {
-      notes.push({ name, start: (bi * EIGHTHS_PER_BAR + pos) * EIGHTH_S, len });
+      notes.push({ name, start: (bi * EIGHTHS_PER_BAR + pos) * EIGHTH_S, len, pos });
       pos += len;
     }
   });
@@ -262,46 +352,57 @@ export function leadNotes() {
   return notes;
 }
 
+/** The few lead notes that get a glassy bell an octave up: held notes on a bar's downbeat. */
+export function bellNotes() {
+  return leadNotes().filter((n) => n.len >= 3 || (n.pos === 0 && n.len >= 2));
+}
+
 /** Render the whole loop to floats (-1..1), peak at peakDb dBFS. */
 export function render(peakDb = -3) {
-  const out = new Float32Array(Math.round(LENGTH_S * RATE));
+  const len = Math.round(LENGTH_S * RATE);
+  const bus = { dry: new Float32Array(len), wet: new Float32Array(len) };
+  const out = bus.dry;
   const rng = makeRng(11);
   const jitter = () => (rng() * 2 - 1) * HUMANISE_S;
   const vel = () => 0.88 + 0.24 * rng();
   let seed = 1;
 
-  // Lead: let each note ring into the next (legato), damped just after the next pluck.
+  // Lead: soft attack, long sustain; each note rings on a little under the next one.
   for (const n of leadNotes()) {
     const hz = freq(midi(n.name));
-    const ring = Math.min(n.gap + 0.04, LEAD_RING_S);
+    const ring = Math.min(n.gap + LEAD_OVERLAP_S, LEAD_RING_S);
     const t = n.start + jitter();
     const v = vel();
-    const opts = { bright: 0.5, t60: 2.2, position: 0.18 };
-    addPluck(out, t, hz, ring, LEAD * v, { ...opts, seed: seed++ });
+    const opts = { bright: 0.42, t60: LEAD_T60_S, position: 0.18 };
+    addPluck(bus, t, hz, ring, LEAD * v, LEAD_VERB, { ...opts, seed: seed++ }, LEAD_ATTACK_S);
     if (LEAD_DOUBLE > 0) {
       const hz2 = hz * 2 ** (LEAD_DETUNE_CENTS / 1200);
-      addPluck(out, t + 0.012, hz2, ring, LEAD_DOUBLE * v, { ...opts, bright: 0.35, seed: seed++ });
+      addPluck(bus, t + 0.012, hz2, ring, LEAD_DOUBLE * v, LEAD_VERB,
+        { ...opts, bright: 0.3, seed: seed++ }, LEAD_ATTACK_S);
     }
   }
+  if (BELL > 0) {
+    for (const n of bellNotes()) addBell(bus, n.start + 0.02, 2 * freq(midi(n.name)), BELL * vel(), BELL_VERB);
+  }
 
-  // Accompaniment, per half bar: bass + thump on the downbeat, arpeggio in eighths, shaker.
+  // Accompaniment, per half bar: bass (+ faint thump) on the downbeat, arpeggio in eighths.
   const ARP_ORDER = [0, 1, 3, 2];
   const halves = SCORE.flatMap((b) => b.chords);
   const HALF_S = 4 * EIGHTH_S;
   halves.forEach((name, h) => {
     const ch = CHORDS[name];
     const t0 = h * HALF_S;
-    addPluck(out, t0 + jitter() * 0.5, freq(midi(ch.root)), HALF_S * 0.95, BASS, {
+    addPluck(bus, t0 + jitter() * 0.5, freq(midi(ch.root)), HALF_S * 0.95, BASS, 0.15, {
       bright: 0.15, t60: 3, position: 0.25, seed: seed++,
     });
-    addThump(out, t0);
+    if (THUMP > 0) addThump(bus, t0);
     for (let e = 0; e < 4; e++) {
       const te = t0 + e * EIGHTH_S;
       const note = ch.arp[ARP_ORDER[e]];
-      addPluck(out, te + jitter(), freq(midi(note)), 3 * EIGHTH_S, ARP * vel() * (e === 0 ? 1 : 0.8), {
-        bright: 0.3, t60: 1.8, position: 0.22, seed: seed++,
-      });
-      addShaker(out, te + EIGHTH_S / 2 + jitter() * 0.5, SHAKER * (e % 2 ? 1 : 0.6), rng);
+      addPluck(bus, te + jitter(), freq(midi(note)), 4 * EIGHTH_S, ARP * vel() * (e === 0 ? 1 : 0.8), ARP_VERB, {
+        bright: 0.25, t60: 2.2, position: 0.22, seed: seed++,
+      }, 0.008);
+      if (SHAKER > 0) addShaker(bus, te + EIGHTH_S / 2 + jitter() * 0.5, SHAKER * (e % 2 ? 1 : 0.6), rng);
     }
   });
 
@@ -317,21 +418,27 @@ export function render(peakDb = -3) {
   }
   for (const r of runs) {
     for (const note of CHORDS[r.name].arp.slice(1)) {
-      addPad(out, r.start * HALF_S, r.halves * HALF_S, freq(midi(note)) * 2, PAD);
+      addPad(bus, r.start * HALF_S, r.halves * HALF_S, freq(midi(note)) * 2, PAD, PAD_VERB);
     }
   }
 
   // Drone: E2 + B2, tuned to a whole number of cycles per loop so it never jumps.
   for (const [name, lvl] of [['E2', 1], ['B2', 0.6]]) {
     const cyc = Math.round(freq(midi(name)) * LENGTH_S);
-    for (let i = 0; i < out.length; i++) {
-      out[i] += DRONE * lvl * Math.sin((2 * Math.PI * cyc * i) / out.length);
+    for (let i = 0; i < len; i++) {
+      const v = DRONE * lvl * Math.sin((2 * Math.PI * cyc * i) / len);
+      out[i] += v;
+      bus.wet[i] += 0.4 * v;
     }
   }
 
-  // Tape hiss (gently pinked) and the odd vinyl tick.
+  // The reverb: the send bus through the hall, its tail wrapped over the loop point.
+  loopFilter(bus.wet, makeReverb());
+  for (let i = 0; i < len; i++) out[i] += REVERB_MIX * bus.wet[i];
+
+  // Tape hiss (gently pinked) and the odd vinyl tick, on the dry side only.
   let pinkA = 0;
-  for (let i = 0; i < out.length; i++) {
+  for (let i = 0; i < len; i++) {
     pinkA += 0.08 * (rng() * 2 - 1 - pinkA);
     out[i] += HISS * 4 * pinkA;
     if (rng() < 2.5 / RATE) out[i] += CRACKLE * (rng() * 2 - 1);
@@ -340,7 +447,6 @@ export function render(peakDb = -3) {
   // Tape wow: a slowly wobbling read position, a whole number of wobbles per loop.
   if (WOW_MS > 0) {
     const src = Float32Array.from(out);
-    const len = src.length;
     const cycles = Math.max(1, Math.round(LENGTH_S * 0.4));
     const depth = (WOW_MS / 1000) * RATE;
     for (let i = 0; i < len; i++) {
@@ -358,7 +464,7 @@ export function render(peakDb = -3) {
     let pk0 = 0;
     for (const v of out) pk0 = Math.max(pk0, Math.abs(v));
     const norm = Math.tanh(TAPE_DRIVE);
-    for (let i = 0; i < out.length; i++) out[i] = Math.tanh((TAPE_DRIVE * out[i]) / pk0) / norm;
+    for (let i = 0; i < len; i++) out[i] = Math.tanh((TAPE_DRIVE * out[i]) / pk0) / norm;
   }
 
   loopFilter(out, biquadLowpass(LOWPASS_HZ));
@@ -367,7 +473,7 @@ export function render(peakDb = -3) {
   let pk = 0;
   for (const v of out) pk = Math.max(pk, Math.abs(v));
   const gain = 10 ** (peakDb / 20) / pk;
-  for (let i = 0; i < out.length; i++) out[i] *= gain;
+  for (let i = 0; i < len; i++) out[i] *= gain;
   return out;
 }
 

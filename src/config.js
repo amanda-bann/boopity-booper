@@ -112,6 +112,19 @@ export const UI_CHIP_H = 108; // grows at runtime to UI_MIN_TAP_CSS if the canva
 export const UI_CHIP_PAD_X = 28;
 export const UI_CHIP_GAP = 16;
 export const UI_CHIP_FONT = 34; // floor: 34; long names are truncated, never scaled down
+// The drawn tag can be smaller than its tap area: the tap area never goes under UI_MIN_TAP_CSS,
+// it just reaches into the gap around the tag. Amanda (Dec 6): "these tags are too big".
+// Dev only, to compare: ?tags=now | a | b (see tagLook()). The default is TAG_LOOK.
+export const TAG_LOOKS = {
+  now: { h: 108, pad: 28, font: 34 },
+  a: { h: 84, pad: 20, font: 32 }, // snug: tag = the minimum tap size on most phones
+  b: { h: 70, pad: 26, font: 30 }, // small: tag smaller than the tap area around it
+};
+export const TAG_LOOK = 'now';
+export function tagLook() {
+  const dev = import.meta.env?.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('tags');
+  return TAG_LOOKS[dev] ?? TAG_LOOKS[TAG_LOOK];
+}
 export const UI_PICKER_TITLE = 'Who do you want to boop?';
 export const UI_PICKER_TITLE_FONT = 36; // floor: 36
 export const UI_REMOVE_W = 460;
