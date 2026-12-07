@@ -26,6 +26,7 @@ export class Boot extends Phaser.Scene {
     loadUiFont(import.meta.env.BASE_URL).then(() => this.boot());
   }
   boot() {
+    document.getElementById('boot-msg')?.remove(); // the HTML "Loading…" line; Preload's bar takes over
     makeBackgroundTexture(this); // 'bg-tile'
     const g = this.add.graphics();
     g.fillStyle(hex(PALETTE.white), 1).fillRoundedRect(0, 0, 8, 8, 2);

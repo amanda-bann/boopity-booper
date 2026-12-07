@@ -20,7 +20,9 @@ useMediaAudioSession();
 export const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  backgroundColor: PALETTE.bg,
+  // Same dark green as the page, so the HTML "Loading…" line stays readable until Boot removes it.
+  // Every scene draws its own full-screen background on top.
+  backgroundColor: PALETTE.text,
   width: GAME_WIDTH,
   height: GAME_HEIGHT,
   scale: {
