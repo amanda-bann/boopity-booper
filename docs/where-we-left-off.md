@@ -36,6 +36,7 @@
 2. Send the rainbow side-by-side (`?sprintbg=rainbow&resultsbg=rainbow`, crops); you pick the crop and whether Time's up! gets it too; set `SCREEN_BGS.sprint` (and `results`).
 3. Tag holes: they're pale green (`PALETTE.bg`, sticker.js drawChip), unchanged since the sticker look (Dec 4); they matched the old green wash and only show now on the moon. You pick a new colour (e.g. rose like the page, cream, or deep indigo).
 4. Commit, then run your checklist on the phone.
+**After the rainbow: a third mode, Lava Lamp (your idea, Dec 9).** Your dog floats in a lava lamp; your lamp is pink, purple and orange. You'll put a short video of it running in `raw-photos/lava/`; Claude pulls still frames from it to see the motion and colours. Brainstorm it together before building (your design lead).
 **Next session:** a review of the whole project and code (concise, clear), the README, then hosting. Your teacher prefers Netlify; GitHub Pages is set up (`.github/workflows/deploy.yml`). Compare the two, write it up as an OpenSpec change, then the agent team (DevOps, security, QA) gets it release-ready; you push and deploy. Then the testers' link, then help with your presentation.
 
 **Version on the start screen (Dec 9):** "v0.1.0" over "12/9/2026", small, bottom right, deep indigo, Nunito. Bump `version` in package.json and `UI_RELEASE_DATE` in src/config.js together (0.1.1 = a fix, 0.2.0 = after the testers' round). Save it as `BB-bkgrnd-<name>`, try it with `?bg=<name>`.
