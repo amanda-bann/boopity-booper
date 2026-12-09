@@ -52,6 +52,9 @@
 7. **README and photo how-to (Claude).** You set the tone and choose the screenshots.
 8. **Before Dec 10:** tester question wording (yours), then send the testers the link.
 
+## Ideas for later: levels (your idea, Dec 9)
+- Today's backgrounds are the **sky level**. Later levels each get their own set of your photos: a **meadow level**, a **mountain level**, and more. Not before the beta; the current set is a good place to start.
+
 ## Ideas for after the beta (from your iPhone test)
 - **More than one photo per player dog,** like Tek and Snorri have.
 - **Edit a saved dog** (name, photo, nose), not only remove it.
