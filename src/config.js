@@ -222,6 +222,6 @@ export const CHILL_MUSIC_VOLUME = 0.4;
 //   chill: the Chill play screen (lavender + pink cloud sky, Dec 7)
 //   start: the start (splash) screen
 //   pet:   adding your own pet (the crop and nose screens)
-export const SCREEN_BGS = { chill: true, start: false, pet: false };
+export const SCREEN_BGS = { chill: true, start: false, pet: true };
 export const UI_CHILL_RESULTS_TITLE = 'All done!'; // Sprint's is "Time's up!" (placeholder wording)
 export const UI_MODE_LABELS = { sprint: 'Sprint', chill: 'Chill' };
