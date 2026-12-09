@@ -33,3 +33,8 @@ export function applyFrame(doc = typeof document !== 'undefined' ? document : nu
   doc.documentElement.style.setProperty('--frame', FRAME.bg);
   doc.documentElement.style.setProperty('--frame-ink', FRAME.ink);
 }
+
+// Text on the add-your-pet screens (Dec 9): her duskier pet painting made the dark text hard to
+// read (about 2:1 at the top). Each line sits on a cream sticker card (Amanda: "look good, keep
+// them"); ?pettext=plain shows it without, to compare.
+export const PET_TEXT_LABELS = params?.get('pettext') !== 'plain';

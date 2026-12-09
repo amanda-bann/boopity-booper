@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, HUD_HEIGHT } from '../config.js';
 import { PALETTE, hex } from '../palette.js';
-import { addBackground, addButton, cssToGame, textStyle } from '../ui.js';
+import { addBackground, addButton, addTextCard, cssToGame, textStyle } from '../ui.js';
+import { PET_TEXT_LABELS } from '../dev/colourLook.js';
 import { addBlobTexture } from '../byod/runtime.js';
 import { cropPhoto } from '../byod/photo.js';
 import {
@@ -48,9 +49,10 @@ export class PhotoCrop extends Phaser.Scene {
       this.scene.start('Start');
       return;
     }
-    this.add
+    const intro = this.add
       .text(GAME_WIDTH / 2, HUD_HEIGHT + 30, 'Fit your pet in the circle\nDrag, or tap to centre', textStyle(32, { align: 'center', lineSpacing: 4 }))
       .setOrigin(0.5);
+    if (PET_TEXT_LABELS) addTextCard(this, intro, { angle: -1.5 });
     this.status = this.add.text(GAME_WIDTH / 2, AREA.y + AREA.h / 2, 'Loading…', textStyle(34)).setOrigin(0.5);
     this.overlay = this.add.graphics().setDepth(2);
 

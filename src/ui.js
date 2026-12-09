@@ -5,6 +5,7 @@ import { GAME_WIDTH, GAME_HEIGHT, UI_INFO_TOAST_MS } from './config.js';
 import { theme } from './theme/index.js';
 import { hashString } from './theme/shapes.js';
 import { BG_PAINT, screenBgKey } from './art/background.js';
+import { textBox } from './theme/paint.js';
 
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -107,3 +108,20 @@ export const storage = {
     }
   },
 };
+
+/**
+ * A cream sticker card behind a Text (the "Paused" card), tilted with it. Returns redraw():
+ * call it after setText. An empty Text hides the card.
+ */
+export function addTextCard(scene, text, { angle = 0, padX = 26, padY = 10 } = {}) {
+  const g = scene.add.graphics().setDepth(text.depth - 0.5);
+  text.setAngle(angle);
+  const redraw = () => {
+    g.clear();
+    if (!text.text) return;
+    const { cx, cy, w, h } = textBox(text, padX, padY);
+    theme().style.drawPanel?.(g, { cx, cy, w, h, angle });
+  };
+  redraw();
+  return redraw;
+}

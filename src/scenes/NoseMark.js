@@ -17,7 +17,8 @@ import {
   BG_REMOVE_ENABLED,
 } from '../config.js';
 import { PALETTE, hex } from '../palette.js';
-import { addBackground, addButton, cssToGame, textStyle } from '../ui.js';
+import { addBackground, addButton, addTextCard, cssToGame, textStyle } from '../ui.js';
+import { PET_TEXT_LABELS } from '../dev/colourLook.js';
 import { noseCentre, noseRadius, isBoop, isMousePointer } from '../logic/hitbox.js';
 import { BoopFx } from '../fx/BoopFx.js';
 import { addBlobTexture, dogStore, refreshRoster } from '../byod/runtime.js';
@@ -102,6 +103,10 @@ export class NoseMark extends Phaser.Scene {
     this.msg = this.add
       .text(GAME_WIDTH / 2, MSG_Y, '', textStyle(26, { align: 'center', wordWrap: { width: GAME_WIDTH - 80 } }))
       .setOrigin(0.5);
+    if (PET_TEXT_LABELS) {
+      addTextCard(this, this.title, { angle: -1.5 });
+      this.redrawMsgCard = addTextCard(this, this.msg, { padX: 22, padY: 8 });
+    }
 
     this.addSlider();
     if (!this.dev) this.addNameInput();
@@ -219,7 +224,8 @@ export class NoseMark extends Phaser.Scene {
   // --- DOM controls -----------------------------------------------------
 
   addSlider() {
-    this.add.text(GAME_WIDTH / 2, SIZE_LABEL_Y, 'Nose size', textStyle(28)).setOrigin(0.5);
+    const sizeLabel = this.add.text(GAME_WIDTH / 2, SIZE_LABEL_Y, 'Nose size', textStyle(28)).setOrigin(0.5);
+    if (PET_TEXT_LABELS) addTextCard(this, sizeLabel, { angle: 1.2, padY: 6 });
     // Taps work too (WCAG 2.5.7): − and + change the size without dragging.
     this.sizeDown = addButton(this, AREA.x + 55, SLIDER_Y, '−', () => this.setR(this.r - SIZE_STEP), {
       w: 110,
@@ -275,6 +281,18 @@ export class NoseMark extends Phaser.Scene {
       color: PALETTE.text,
       whiteSpace: 'nowrap',
     });
+    if (PET_TEXT_LABELS) {
+      // The cream sticker card, in CSS (this label is a DOM element, not drawn by Phaser).
+      Object.assign(label.style, {
+        display: 'inline-block',
+        background: PALETTE.white,
+        border: `2.5px solid ${PALETTE.text}`,
+        borderRadius: '18px',
+        padding: '4px 22px',
+        boxShadow: `0 0 0 5px ${PALETTE.white}, 0 6px 12px rgba(30, 61, 23, 0.12)`,
+        transform: 'rotate(1.5deg)',
+      });
+    }
     this.add.dom(GAME_WIDTH / 2, NAME_LABEL_Y, label);
 
     const el = document.createElement('input');
@@ -383,6 +401,7 @@ export class NoseMark extends Phaser.Scene {
 
   say(text) {
     this.msg?.setText(text);
+    this.redrawMsgCard?.();
   }
 
   toggleTry() {

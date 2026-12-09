@@ -28,7 +28,8 @@
 **Chill background: in and approved (Mon Dec 7, "looks great!").** Your lavender + pink cloud sky (`raw-photos/background/BB-bkgrnd-chill.png`) is `public/assets/ui/bg-chill.jpg` (21 KB, bottom crop), switched on with `CHILL_BG_SRC` in `src/config.js`. Only the Chill play screen uses it; the start and "All done!" screens keep the sunset. Check the lavender fireflies and the dogs on it. Other crops: `?bgcrop=` (top / centre).
 **Backgrounds per screen (Dec 7-9):** Chill = lavender + pink clouds (approved); add-your-pet = blue + gold sky with trees; **start = the pink moon sky, centre crop (your pick, Dec 9)**. Sprint, loading and results keep the sunset. `SCREEN_BGS` in `src/config.js`; try a new painting with `?bg=<name>`. Waiting for your checklist run-through.
 **Colours, picked (Dec 9):** sign-off in deep indigo; the colour round the game is rosy lavender `#DCC0D4` ("more lofi" than cream; the iPhone's top bar matches). Others still on `?frame=` (green, warm, mauve, dusk, cream); `src/dev/colourLook.js`.
-**Maybe (you):** a new Sprint background; you have some art that would work. Save it as `BB-bkgrnd-<name>`, try it with `?bg=<name>`.
+**Pet screens (Dec 9):** your duskier pet painting is in; the text sits on cream sticker cards (kept). `?pettext=plain` compares.
+**Now (you):** a new Sprint background (the pine trees are out; not committed). Save it as `BB-bkgrnd-<name>`, try it with `?bg=<name>`.
 **Next (together):** walk through everything and decide what to build next to make it more playable and enjoyable; testers play it this week.
 **Waiting for your test (iPhone):** removing the pet that's popping up (the Miette freeze, fixed in `63deaa4`); adding pets up to 3 and whether the tags still feel crowded; the pause button (0b); boop fast with the glow and fireflies on to check smoothness; the Satie Chill music. Done and confirmed by you: typing a pet's name works again, and the round pet bubbles "look so cute".
 
