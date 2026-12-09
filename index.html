@@ -22,7 +22,7 @@
         width: 100%;
         height: 100%;
         overflow: hidden;
-        background: #1e3d17;
+        background: var(--frame, #1e3d17);
         touch-action: none;
         overscroll-behavior: none;
         -webkit-user-select: none;
@@ -56,7 +56,7 @@
         justify-content: center;
         text-align: center;
         padding: 24px;
-        color: #dbf7be;
+        color: var(--frame-ink, #dbf7be);
         font: 700 22px/1.4 Nunito, ui-rounded, system-ui, -apple-system, sans-serif;
       }
       #boot-msg {
@@ -68,14 +68,14 @@
       #turn-msg {
         display: none;
         z-index: 10;
-        background: #1e3d17;
+        background: var(--frame, #1e3d17);
         flex-direction: column;
         gap: 12px;
       }
       #turn-msg .phone {
         width: 34px;
         height: 56px;
-        border: 4px solid #dbf7be;
+        border: 4px solid var(--frame-ink, #dbf7be);
         border-radius: 8px;
       }
       #turn-msg.show {

@@ -1,10 +1,8 @@
 // npm run backgrounds                 every painting in raw-photos/background/, sorted by name
-//                                     a file with a screen's word in its name becomes that screen's own:
-//                                     chill -> bg-chill.jpg, start (or splash) -> bg-start.jpg,
-//                                     pet -> bg-pet.jpg (turn it on in SCREEN_BGS, src/config.js);
-//                                     the sunset (wash-1) is the main painting, bg-1.jpg;
-//                                     any other file is a painting to try out: BB-bkgrnd-moon.png ->
-//                                     bg-moon.jpg, shown in place of the main one with ?bg=moon (dev).
+//                                     BB-bkgrnd-<name>.png -> bg-<name>.jpg (the sunset, wash-1, is
+//                                     the main painting, bg-1.jpg). SCREEN_BGS in src/config.js says
+//                                     which screen uses which; ?bg=<name> tries one in place of the
+//                                     sunset (dev).
 // npm run backgrounds -- compare      also writes top / centre / bottom crops for ?bgcrop=
 //
 // Amanda paints the backgrounds (iPhone-shaped, about 1206 x 2622). The game is 720 x 1280,
@@ -24,11 +22,10 @@ const W = 720;
 const H = 1280;
 const EDGE = 3;
 const CROP = 'bottom'; // Amanda's pick (Dec 6); compare others with ?bgcrop=
+const CROPS = { moon: 'centre' }; // per painting, where it isn't CROP (Amanda, Dec 9)
 const EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.tif', '.tiff']);
 
 const compare = process.argv.includes('compare');
-// Which screen a painting is for, from its file name (Amanda's names: BB-bkgrnd-<word>).
-const SCREENS = [['chill', /chill/i], ['start', /start|splash/i], ['pet', /pet/i]];
 const MAIN = /wash-1/i; // the sunset, bg-1.jpg
 const slug = (f) =>
   path
@@ -62,11 +59,10 @@ if (!files.length) {
 await mkdir(OUT, { recursive: true });
 if (compare) await mkdir(COMPARE, { recursive: true });
 for (const f of files) {
-  const screen = SCREENS.find(([, re]) => re.test(f))?.[0];
-  const name = screen ? `bg-${screen}` : MAIN.test(f) ? 'bg-1' : `bg-${slug(f)}`;
+  const name = MAIN.test(f) ? 'bg-1' : `bg-${slug(f)}`;
   console.log(`${f} -> ${name}`);
   const src = path.join(RAW, f);
-  await render(src, CROP, path.join(OUT, `${name}.jpg`));
+  await render(src, CROPS[name.slice(3)] ?? CROP, path.join(OUT, `${name}.jpg`));
   if (compare) {
     for (const pos of ['top', 'centre', 'bottom']) await render(src, pos, path.join(COMPARE, `${name}-${pos}.jpg`));
   }

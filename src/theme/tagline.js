@@ -5,9 +5,10 @@
 // self-hosted (public/assets/fonts/allura-latin-400-normal.woff2, licence in fonts/licenses/).
 import { GAME_WIDTH } from '../config.js';
 import { hex } from '../palette.js';
+import { SIGNOFF_COLOUR } from '../dev/colourLook.js';
 
 export const TAGLINE_LINES = ['Chalantify! -we care-', 'lofi games for the everyday'];
-export const TAGLINE_PLUM = '#5E2741'; // the title's outline plum
+export const TAGLINE_PLUM = SIGNOFF_COLOUR; // the title's outline plum; ?signoff= to compare (src/dev/colourLook.js)
 export const TAGLINE_SIZE = 38; // small: script fonts look smaller than Nunito at the same size
 
 export const TAGLINE_FONT = { family: 'Allura', file: 'allura-latin-400-normal.woff2' };

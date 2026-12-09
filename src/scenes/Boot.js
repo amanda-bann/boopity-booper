@@ -22,8 +22,8 @@ export class Boot extends Phaser.Scene {
     const src = crop ? `assets/ui/bg-compare/${main}-${crop}.jpg` : `assets/ui/${main}.jpg`;
     this.load.setPath(import.meta.env.BASE_URL);
     this.load.image(BG_PAINT, src);
-    for (const [screen, on] of Object.entries(SCREEN_BGS)) {
-      if (on) this.load.image(screenBgKey(screen), crop ? `assets/ui/bg-compare/bg-${screen}-${crop}.jpg` : `assets/ui/bg-${screen}.jpg`);
+    for (const [screen, name] of Object.entries(SCREEN_BGS)) {
+      if (name) this.load.image(screenBgKey(screen), crop ? `assets/ui/bg-compare/bg-${name}-${crop}.jpg` : `assets/ui/bg-${name}.jpg`);
     }
     this.load.on('loaderror', (file) => console.warn(`Could not load ${file.key} (${file.src})`));
   }

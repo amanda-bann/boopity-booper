@@ -216,12 +216,12 @@ const DEV_PG = import.meta.env?.DEV && typeof location !== 'undefined' && new UR
 export const CHILL_MUSIC_SRC = DEV_PG ? 'assets/audio/parting-glass.m4a' : 'assets/audio/gymnopedie.m4a';
 export const CHILL_MUSIC_VOLUME = 0.4;
 // One painting per screen (Amanda, Dec 7: "every mode has a different background").
-// `npm run backgrounds` turns a painting with the screen's word in its file name
-// (raw-photos/background/*chill*, *start*, *pet*) into assets/ui/bg-<word>.jpg. Turn one on by
-// setting it to true. Off (false) = that screen uses the main painting, bg-1.jpg (the sunset).
+// `npm run backgrounds` turns raw-photos/background/BB-bkgrnd-<name>.png into
+// assets/ui/bg-<name>.jpg; each screen names the painting it uses. null = that screen uses the
+// main painting, bg-1.jpg (the sunset), as do Sprint, loading and the results screens.
 //   chill: the Chill play screen (lavender + pink cloud sky, Dec 7)
-//   start: the start (splash) screen
-//   pet:   adding your own pet (the crop and nose screens)
-export const SCREEN_BGS = { chill: true, start: false, pet: true };
+//   start: the start (splash) screen (pink cloudy sky with a moon, centre crop, Dec 9)
+//   pet:   adding your own pet, the crop and nose screens (blue + gold sky with trees, Dec 8)
+export const SCREEN_BGS = { chill: 'chill', start: 'moon', pet: 'pet' };
 export const UI_CHILL_RESULTS_TITLE = 'All done!'; // Sprint's is "Time's up!" (placeholder wording)
 export const UI_MODE_LABELS = { sprint: 'Sprint', chill: 'Chill' };
