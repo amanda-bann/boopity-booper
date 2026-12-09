@@ -358,15 +358,6 @@ export class NoseMark extends Phaser.Scene {
     if (BG_REMOVE_ENABLED) this.bgBtn = addButton(this, 530, ROW_A, BG_LABEL, () => this.toggleBackground(), { ...small, size: 26, fill: PALETTE.white });
     this.backBtn = addButton(this, 190, ROW_B, 'Back', () => this.back(), { ...small, fill: PALETTE.white });
     this.saveBtn = addButton(this, 530, ROW_B, 'Save', () => this.save(), small);
-    if (import.meta.env.DEV) {
-      // Dev only: copy this photo's nose as JSON.
-      this.exportBtn = addButton(this, 80, TITLE_Y, 'JSON', () => this.exportOne(), {
-        w: 120,
-        h: 64,
-        size: 24,
-        fill: PALETTE.white,
-      });
-    }
   }
 
   refreshButtons() {
@@ -516,13 +507,6 @@ export class NoseMark extends Phaser.Scene {
     );
     console.log(`dogs.json nose entries:\n${json}`);
     this.addDevTextarea(json);
-  }
-
-  exportOne() {
-    if (!this.nose) return;
-    const json = JSON.stringify(roundNose(this.nose));
-    console.log(`Nose for this photo: ${json}`);
-    this.say(json);
   }
 
   cleanup() {
