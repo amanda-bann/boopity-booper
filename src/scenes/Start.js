@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addTagline } from '../theme/tagline.js';
+import { addTagline, TAGLINE_PLUM } from '../theme/tagline.js';
 import { addFireflies } from '../fx/fireflies.js';
 import { softenDog } from '../dev/warmLook.js';
 import {
@@ -38,6 +38,8 @@ import {
   UI_FOOTER_TEXT,
   UI_FOOTER_FONT,
   UI_BOTTOM_MARGIN,
+  UI_RELEASE_DATE,
+  UI_VERSION_FONT,
   CHILL_ENABLED,
   STORAGE_MODE,
   UI_MODE_LABELS,
@@ -161,6 +163,16 @@ export class Start extends Phaser.Scene {
     // The studio sign-off sits at the very bottom; the footer line goes just above it.
     const tagline = addTagline(this, GAME_HEIGHT - UI_BOTTOM_MARGIN, textStyle);
     tagline.objects.forEach(keep);
+    // Version and release date, bottom right, beside the sign-off.
+    keep(
+      this.add
+        .text(GAME_WIDTH - UI_SIDE_MARGIN, GAME_HEIGHT - UI_BOTTOM_MARGIN, `v${__APP_VERSION__}\n${UI_RELEASE_DATE}`, textStyle(UI_VERSION_FONT, {
+          fontStyle: 'normal',
+          color: TAGLINE_PLUM,
+          align: 'right',
+        }))
+        .setOrigin(1, 1),
+    );
     const footer = keep(
       this.add
         .text(alignX, tagline.top - 6, UI_FOOTER_TEXT, textStyle(UI_FOOTER_FONT, {

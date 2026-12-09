@@ -95,7 +95,7 @@ export class Sprint extends Phaser.Scene {
     this.pauseLayer = null;
     this.lastRate = 1;
 
-    addBackground(this);
+    addBackground(this, { screen: 'sprint' });
     addFireflies(this);
     this.buildHud();
 

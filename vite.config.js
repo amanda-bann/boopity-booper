@@ -6,6 +6,10 @@ import { defineConfig } from 'vite';
 // import.meta.env.BASE_URL (Preload does: this.load.setPath(BASE_URL)) so that
 // files copied from public/ resolve under the base in both modes.
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+
+// Shown on the start screen (bottom right) with UI_RELEASE_DATE: bump both together.
+const appVersion = JSON.parse(readFileSync(new URL('./package.json', import.meta.url))).version;
 
 const buildId = (() => {
   try {
@@ -16,7 +20,7 @@ const buildId = (() => {
 })();
 
 export default defineConfig(({ command, isPreview }) => ({
-  define: { __BUILD_ID__: JSON.stringify(buildId) },
+  define: { __BUILD_ID__: JSON.stringify(buildId), __APP_VERSION__: JSON.stringify(appVersion) },
   base: command === 'build' || isPreview ? '/boopity-booper/' : '/',
   server: {
     // `npm run dev` uses --host so phones on the Wi-Fi can play. The dev server would

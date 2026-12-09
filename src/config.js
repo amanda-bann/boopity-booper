@@ -133,6 +133,12 @@ export const UI_REMOVE_FONT = 34;
 export const UI_FOOTER_TEXT = 'Your pets are saved on this device only.';
 export const UI_FOOTER_FONT = 34; // floor: 34
 export const UI_BOTTOM_MARGIN = 24;
+// Version and release date, small, bottom right of the start screen, in the sign-off's deep indigo
+// (Amanda, Dec 9). The version is package.json's (semantic versioning: 0.x = beta; 0.1.0 = the
+// first beta, 0.1.1 a fix, 0.2.0 the next round of features, 1.0.0 = done). Bump the version
+// in package.json and this date together.
+export const UI_RELEASE_DATE = '12/9/2026';
+export const UI_VERSION_FONT = 22;
 // Results screen.
 export const UI_SCORE_FONT = 128;
 export const UI_RESULTS_BUTTON_W = 440;
@@ -222,6 +228,8 @@ export const CHILL_MUSIC_VOLUME = 0.4;
 //   chill: the Chill play screen (lavender + pink cloud sky, Dec 7)
 //   start: the start (splash) screen (pink cloudy sky with a moon, centre crop, Dec 9)
 //   pet:   adding your own pet, the crop and nose screens (blue + gold sky with trees, Dec 8)
-export const SCREEN_BGS = { chill: 'chill', start: 'moon', pet: 'pet' };
+//   sprint, results: Sprint and the score screens (Time's up! / All done!); sunset for now
+// Dev: ?<screen>bg=<name> tries a painting on one screen, e.g. ?sprintbg=flowers&resultsbg=moon.
+export const SCREEN_BGS = { chill: 'chill', start: 'moon', pet: 'pet', sprint: null, results: null };
 export const UI_CHILL_RESULTS_TITLE = 'All done!'; // Sprint's is "Time's up!" (placeholder wording)
 export const UI_MODE_LABELS = { sprint: 'Sprint', chill: 'Chill' };

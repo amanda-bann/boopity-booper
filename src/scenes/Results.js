@@ -25,7 +25,7 @@ export class Results extends Phaser.Scene {
     const selection = data.selection ?? RANDOM;
     const chill = data.mode === 'chill';
 
-    addBackground(this);
+    addBackground(this, { screen: 'results' });
     addFireflies(this);
 
     // Measure from the game loop, not this.time.now: a scene's clock is only synced while
