@@ -7,6 +7,7 @@
 import { PALETTE, FONT, hex } from '../palette.js';
 import { GAME_WIDTH, GAME_HEIGHT, UI_CHECK_R } from '../config.js';
 import { roundedRectPoints, tagPoints, seededAngle, place, ellipsePoints } from './shapes.js';
+import { FRAME } from '../dev/colourLook.js';
 import { INK, fillShape, strokeShape, checkMark, buildResultsFromSpec, textBox, spreadHud } from './paint.js';
 
 const BORDER = 5; // the white die-cut margin (was 9; Amanda, Dec 6: dial back the white)
@@ -83,7 +84,7 @@ export const sticker = {
     drawSticker(g, tag, { cx, cy, w, h, angle, fill, line: on ? 6 : 2.5 });
     // Punched hole near the pointed end.
     const hole = place([{ x: -w / 2 + 15, y: 0 }], cx, cy, angle)[0];
-    g.fillStyle(hex(PALETTE.bg), 1).fillCircle(hole.x, hole.y, 6);
+    g.fillStyle(hex(FRAME.bg), 1).fillCircle(hole.x, hole.y, 6); // rose, the page colour (Amanda, Dec 9; was pale green)
     g.lineStyle(2, INK, 1).strokeCircle(hole.x, hole.y, 6);
     if (on) {
       // Selected: heavier printed edge plus a round tick sticker (not colour alone).
