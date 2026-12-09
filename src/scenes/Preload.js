@@ -14,7 +14,7 @@ export class Preload extends Phaser.Scene {
     super('Preload');
   }
   preload() {
-    addBackground(this);
+    addBackground(this, { screen: 'loading' });
     const barW = 440;
     const x = (GAME_WIDTH - barW) / 2;
     const y = GAME_HEIGHT / 2;

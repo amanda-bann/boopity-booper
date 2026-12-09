@@ -7,17 +7,25 @@
 // never show darker seams. Motifs that cross a tile edge are drawn again on the opposite
 // edge, so the tile wraps without a visible join.
 import { PALETTE, hex } from '../palette.js';
-import { GAME_WIDTH, GAME_HEIGHT } from '../config.js';
+import { GAME_WIDTH, GAME_HEIGHT, SCREEN_BGS } from '../config.js';
 
-// Amanda's painted background (Dec 6): loaded by Boot from assets/ui/bg-1.jpg. When it is
-// there, addBackground() draws it; otherwise the generated green wash below stands in.
-export const BG_PAINT = 'bg-paint';
-/** Texture key for a screen's own painting (see SCREEN_BGS in config.js). */
-export const screenBgKey = (screen) => `bg-${screen}`;
+// Amanda's photos, one per screen (SCREEN_BGS in config.js). Boot loads each painting once,
+// keyed by its name; addBackground() draws the screen's painting, or the generated green
+// wash below if it didn't load.
+const PARAMS = import.meta.env?.DEV && typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+const SAFE_NAME = /^[a-z0-9-]+$/;
+
+/** The painting a screen uses: SCREEN_BGS, or (dev) ?<screen>bg=<name>. */
+export function paintingFor(screen) {
+  const tryName = PARAMS?.get(`${screen}bg`);
+  return tryName && SAFE_NAME.test(tryName) ? tryName : SCREEN_BGS[screen] ?? null;
+}
+/** Texture key for a painting. */
+export const paintingKey = (name) => `bg-${name}`;
 
 // ---- FALLBACK: a soft wash of green (Amanda, Dec 4). No pattern. ----
 // One full-screen texture: a lighter glow up top, easing to a brighter green at the
-// edges and bottom. Stands in until Amanda's watercolour backgrounds arrive.
+// edges and bottom. Now only shows if a painting fails to load.
 export function makeBackgroundTexture(scene, key = 'bg-tile', palette = PALETTE) {
   if (scene.textures.exists(key)) return key;
   const w = GAME_WIDTH;

@@ -4,7 +4,7 @@ import { PALETTE } from './palette.js';
 import { GAME_WIDTH, GAME_HEIGHT, UI_INFO_TOAST_MS } from './config.js';
 import { theme } from './theme/index.js';
 import { hashString } from './theme/shapes.js';
-import { BG_PAINT, screenBgKey } from './art/background.js';
+import { paintingFor, paintingKey } from './art/background.js';
 import { textBox } from './theme/paint.js';
 
 export const prefersReducedMotion = () =>
@@ -18,11 +18,11 @@ export const textStyle = (size, extra = {}) => {
 /** Game px per CSS px (for the 44 CSS px minimums). */
 export const cssToGame = (scene) => scene?.scale?.displayScale?.x || 1;
 
-/** screen: 'chill' | 'start' | 'pet' uses that screen's own painting if it's on and loaded. */
-export function addBackground(scene, { screen = null } = {}) {
-  const own = screen && screenBgKey(screen);
-  const key = own && scene.textures.exists(own) ? own : BG_PAINT;
-  if (scene.textures.exists(key)) {
+/** The screen's painting (a SCREEN_BGS key, e.g. 'sprint'), or the green wash if it didn't load. */
+export function addBackground(scene, { screen }) {
+  const name = paintingFor(screen);
+  const key = name && paintingKey(name);
+  if (key && scene.textures.exists(key)) {
     return scene.add.image(0, 0, key).setOrigin(0).setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setDepth(-100);
   }
   return scene.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, 'bg-tile').setOrigin(0).setDepth(-100);

@@ -222,14 +222,16 @@ const DEV_PG = import.meta.env?.DEV && typeof location !== 'undefined' && new UR
 export const CHILL_MUSIC_SRC = DEV_PG ? 'assets/audio/parting-glass.m4a' : 'assets/audio/gymnopedie.m4a';
 export const CHILL_MUSIC_VOLUME = 0.4;
 // One painting per screen (Amanda, Dec 7: "every mode has a different background").
-// `npm run backgrounds` turns raw-photos/background/BB-bkgrnd-<name>.png into
-// assets/ui/bg-<name>.jpg; each screen names the painting it uses. null = that screen uses the
-// main painting, bg-1.jpg (the sunset), as do Sprint, loading and the results screens.
-//   chill: the Chill play screen (lavender + pink cloud sky, Dec 7)
-//   start: the start (splash) screen (pink cloudy sky with a moon, centre crop, Dec 9)
-//   pet:   adding your own pet, the crop and nose screens (blue + gold sky with trees, Dec 8)
-//   sprint, results: Sprint and the score screens (Time's up! / All done!); sunset for now
-// Dev: ?<screen>bg=<name> tries a painting on one screen, e.g. ?sprintbg=flowers&resultsbg=moon.
-export const SCREEN_BGS = { chill: 'chill', start: 'moon', pet: 'pet', sprint: null, results: null };
+// Each is one of her photos: raw-photos/background/BB-bkgrnd-<name>.png becomes
+// public/assets/ui/bg-<name>.jpg (`npm run backgrounds`), one to one. raw-photos/background/old-v/
+// is retired and never used. Dev: ?<screen>bg=<name> tries a painting on one screen.
+export const SCREEN_BGS = {
+  loading: 'moon', // flows into the start screen (Dec 9)
+  start: 'moon', // pink cloudy sky with a moon, centre crop (Dec 9)
+  sprint: 'rainbow', // lavender and peach sky, rainbow top to bottom (Dec 9)
+  results: 'rainbow', // Time's up! / All done!
+  chill: 'chill', // lavender and pink clouds (Dec 7)
+  pet: 'pet', // adding your own pet: blue and gold sky with trees (Dec 8-9)
+};
 export const UI_CHILL_RESULTS_TITLE = 'All done!'; // Sprint's is "Time's up!" (placeholder wording)
 export const UI_MODE_LABELS = { sprint: 'Sprint', chill: 'Chill' };

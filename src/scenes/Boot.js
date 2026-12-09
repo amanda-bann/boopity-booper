@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, SCREEN_BGS } from '../config.js';
 import { PALETTE, hex } from '../palette.js';
-import { makeBackgroundTexture, BG_PAINT, screenBgKey } from '../art/background.js';
+import { makeBackgroundTexture, paintingFor, paintingKey } from '../art/background.js';
 import { loadUiFont } from '../theme/index.js';
 import { loadTaglineFont } from '../theme/tagline.js';
 
@@ -11,21 +11,14 @@ export class Boot extends Phaser.Scene {
     super('Boot');
   }
   preload() {
-    // Amanda's painted background (npm run backgrounds). If it fails to load, the green wash shows.
-    // Dev only: ?bg=wash shows the old wash; ?bg=<name> tries bg-<name>.jpg in place of the
-    // sunset (start, Sprint, results); ?bgcrop=top|centre|bottom compares crops (npm run backgrounds -- compare).
+    // Amanda's paintings (npm run backgrounds), each loaded once. If one fails, the green wash shows.
+    // Dev only: ?bgcrop=top|centre|bottom compares crops (npm run backgrounds -- compare).
     const params = new URLSearchParams(location.search);
-    const tryBg = import.meta.env.DEV && params.get('bg');
-    if (tryBg === 'wash') return;
-    const main = tryBg && /^[a-z0-9-]+$/.test(tryBg) ? `bg-${tryBg}` : 'bg-1';
     const crop = import.meta.env.DEV && params.get('bgcrop');
-    const src = crop ? `assets/ui/bg-compare/${main}-${crop}.jpg` : `assets/ui/${main}.jpg`;
     this.load.setPath(import.meta.env.BASE_URL);
-    this.load.image(BG_PAINT, src);
-    for (const [screen, painted] of Object.entries(SCREEN_BGS)) {
-      const devName = import.meta.env.DEV && params.get(`${screen}bg`);
-      const name = devName && /^[a-z0-9-]+$/.test(devName) ? devName : painted;
-      if (name) this.load.image(screenBgKey(screen), crop ? `assets/ui/bg-compare/bg-${name}-${crop}.jpg` : `assets/ui/bg-${name}.jpg`);
+    const names = new Set(Object.keys(SCREEN_BGS).map(paintingFor).filter(Boolean));
+    for (const name of names) {
+      this.load.image(paintingKey(name), crop ? `assets/ui/bg-compare/bg-${name}-${crop}.jpg` : `assets/ui/bg-${name}.jpg`);
     }
     this.load.on('loaderror', (file) => console.warn(`Could not load ${file.key} (${file.src})`));
   }

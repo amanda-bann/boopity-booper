@@ -1,15 +1,14 @@
 // npm run backgrounds                 every painting in raw-photos/background/, sorted by name
-//                                     BB-bkgrnd-<name>.png -> bg-<name>.jpg (the sunset, wash-1, is
-//                                     the main painting, bg-1.jpg). SCREEN_BGS in src/config.js says
-//                                     which screen uses which; ?bg=<name> tries one in place of the
-//                                     sunset (dev).
+//                                     BB-bkgrnd-<name>.png -> bg-<name>.jpg, one to one (old-v/
+//                                     is skipped). SCREEN_BGS in src/config.js says which screen
+//                                     uses which; ?<screen>bg=<name> tries one (dev).
 // npm run backgrounds -- compare      also writes top / centre / bottom crops for ?bgcrop=
 //
-// Amanda paints the backgrounds (iPhone-shaped, about 1206 x 2622). The game is 720 x 1280,
+// Amanda's backgrounds are her own photos (iPhone-shaped, about 1206 x 2622). The game is 720 x 1280,
 // a little shorter, so each painting is:
 //   - trimmed by EDGE px on every side (the export has a thin pale line round the edge),
 //   - scaled to 720 wide and cropped to 1280 tall at CROP (top | centre | bottom),
-//   - written as public/assets/ui/bg-<n>.jpg (JPEG quality 85, about 30 KB; no metadata).
+//   - written as public/assets/ui/bg-<name>.jpg (JPEG quality 85, about 30 KB; no metadata).
 import sharp from 'sharp';
 import { readdir, mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -26,7 +25,6 @@ const CROPS = { moon: 'centre' }; // per painting, where it isn't CROP (Amanda, 
 const EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.tif', '.tiff']);
 
 const compare = process.argv.includes('compare');
-const MAIN = /wash-1/i; // the sunset, bg-1.jpg
 const slug = (f) =>
   path
     .parse(f)
@@ -59,7 +57,7 @@ if (!files.length) {
 await mkdir(OUT, { recursive: true });
 if (compare) await mkdir(COMPARE, { recursive: true });
 for (const f of files) {
-  const name = MAIN.test(f) ? 'bg-1' : `bg-${slug(f)}`;
+  const name = `bg-${slug(f)}`;
   console.log(`${f} -> ${name}`);
   const src = path.join(RAW, f);
   await render(src, CROPS[name.slice(3)] ?? CROP, path.join(OUT, `${name}.jpg`));
