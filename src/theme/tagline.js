@@ -1,5 +1,5 @@
 // The studio sign-off at the bottom of the start screen (Amanda, Dec 6, 2026):
-// "Chalantify! -we care- lofi games for the everyday" in small plum script, with a drawn
+// "Chalantify! -we care- lofi games for the everyday" in small deep indigo script (plum until Dec 9), with a drawn
 // flourish underneath and a little heart after "everyday".
 // Font: Allura (Amanda's pick from Great Vibes, Parisienne, Alex Brush and Allura), SIL OFL 1.1,
 // self-hosted (public/assets/fonts/allura-latin-400-normal.woff2, licence in fonts/licenses/).
@@ -8,7 +8,7 @@ import { hex } from '../palette.js';
 import { SIGNOFF_COLOUR } from '../dev/colourLook.js';
 
 export const TAGLINE_LINES = ['Chalantify! -we care-', 'lofi games for the everyday'];
-export const TAGLINE_PLUM = SIGNOFF_COLOUR; // the title's outline plum; ?signoff= to compare (src/dev/colourLook.js)
+export const TAGLINE_PLUM = SIGNOFF_COLOUR; // deep indigo (Amanda, Dec 9); ?signoff= to compare (src/dev/colourLook.js)
 export const TAGLINE_SIZE = 38; // small: script fonts look smaller than Nunito at the same size
 
 export const TAGLINE_FONT = { family: 'Allura', file: 'allura-latin-400-normal.woff2' };
