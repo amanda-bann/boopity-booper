@@ -2,7 +2,9 @@
 //                                     a file with a screen's word in its name becomes that screen's own:
 //                                     chill -> bg-chill.jpg, start (or splash) -> bg-start.jpg,
 //                                     pet -> bg-pet.jpg (turn it on in SCREEN_BGS, src/config.js);
-//                                     any other file becomes bg-1.jpg, bg-2.jpg, ...
+//                                     the sunset (wash-1) is the main painting, bg-1.jpg;
+//                                     any other file is a painting to try out: BB-bkgrnd-moon.png ->
+//                                     bg-moon.jpg, shown in place of the main one with ?bg=moon (dev).
 // npm run backgrounds -- compare      also writes top / centre / bottom crops for ?bgcrop=
 //
 // Amanda paints the backgrounds (iPhone-shaped, about 1206 x 2622). The game is 720 x 1280,
@@ -27,6 +29,14 @@ const EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.tif', '.tiff']);
 const compare = process.argv.includes('compare');
 // Which screen a painting is for, from its file name (Amanda's names: BB-bkgrnd-<word>).
 const SCREENS = [['chill', /chill/i], ['start', /start|splash/i], ['pet', /pet/i]];
+const MAIN = /wash-1/i; // the sunset, bg-1.jpg
+const slug = (f) =>
+  path
+    .parse(f)
+    .name.replace(/^BB-bkgrnd-?/i, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 
 async function render(file, position, out) {
   const meta = await sharp(file).metadata();
@@ -51,10 +61,9 @@ if (!files.length) {
 }
 await mkdir(OUT, { recursive: true });
 if (compare) await mkdir(COMPARE, { recursive: true });
-let n = 0;
 for (const f of files) {
   const screen = SCREENS.find(([, re]) => re.test(f))?.[0];
-  const name = screen ? `bg-${screen}` : `bg-${++n}`;
+  const name = screen ? `bg-${screen}` : MAIN.test(f) ? 'bg-1' : `bg-${slug(f)}`;
   console.log(`${f} -> ${name}`);
   const src = path.join(RAW, f);
   await render(src, CROP, path.join(OUT, `${name}.jpg`));

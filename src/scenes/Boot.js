@@ -12,11 +12,14 @@ export class Boot extends Phaser.Scene {
   }
   preload() {
     // Amanda's painted background (npm run backgrounds). If it fails to load, the green wash shows.
-    // Dev only: ?bg=wash shows the old wash; ?bgcrop=top|centre|bottom compares crops (npm run backgrounds -- compare).
+    // Dev only: ?bg=wash shows the old wash; ?bg=<name> tries bg-<name>.jpg in place of the
+    // sunset (start, Sprint, results); ?bgcrop=top|centre|bottom compares crops (npm run backgrounds -- compare).
     const params = new URLSearchParams(location.search);
-    if (import.meta.env.DEV && params.get('bg') === 'wash') return;
+    const tryBg = import.meta.env.DEV && params.get('bg');
+    if (tryBg === 'wash') return;
+    const main = tryBg && /^[a-z0-9-]+$/.test(tryBg) ? `bg-${tryBg}` : 'bg-1';
     const crop = import.meta.env.DEV && params.get('bgcrop');
-    const src = crop ? `assets/ui/bg-compare/bg-1-${crop}.jpg` : 'assets/ui/bg-1.jpg';
+    const src = crop ? `assets/ui/bg-compare/${main}-${crop}.jpg` : `assets/ui/${main}.jpg`;
     this.load.setPath(import.meta.env.BASE_URL);
     this.load.image(BG_PAINT, src);
     for (const [screen, on] of Object.entries(SCREEN_BGS)) {
