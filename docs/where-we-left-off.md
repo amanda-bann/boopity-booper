@@ -105,3 +105,4 @@ Current picks (WIP, Dec 9): **title orange-2** (bright orange, indigo outline), 
 - The soft-circles fallback is heavier per frame than the main wax; only matters on phones where the wax shader fails.
 - "Sometimes sink back": wax always sinks back after pooling; a look question for you.
 - Test gaps: reflections rendering, a few wax edge cases, the three-tag width test uses estimates (check the switch on the iPhone).
+- **Decided Dec 9 night:** Lamp stays **off** in the testers' build (Thu Dec 10). It's in `main` but only shows on your dev server with `?lamp=1`; production builds always have it off (`LAMP_ENABLED`, src/config.js).

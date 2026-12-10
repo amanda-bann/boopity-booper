@@ -199,3 +199,4 @@ Testing "add your own dog" on my iPhone turned up two bugs and a few ideas.
 - Dec 9: the glow now hugs the glass (light through the glass, brighter toward the bulb), not a blob on the base; baked once (no per-frame cost). The dog's own outline fits the bubble ('shape'); the cut-outs are trimmed tight, so ?lampcover=100|97|92 sets how much of the dog must be inside (100 = all; Amanda to pick; Claude suggests 97).
 - Dec 9: Amanda picked 92% ("for enjoyment of their sweet faces"). The glass glow now follows the liquid's colours: orange-gold by the base, pink, then purple toward the cap ("looking tight").
 - Dec 9: fixed the dog's pink cast vanishing: with no ?lamptint in the address, Number(null) = 0 picked "none" (it only showed when the URL had lamptint=3). Dev switches now go through devPick, which uses a switch only if it's really there.
+- Dec 9 night: Lamp merged into main (behind LAMP_ENABLED); Amanda: keep it off for the testers' build.
