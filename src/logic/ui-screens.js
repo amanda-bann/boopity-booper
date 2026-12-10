@@ -32,15 +32,25 @@ export const storeIdFromDogId = (id) => (id.startsWith('user:') ? id.slice('user
 /** The bubble line for Tek's nth pop-up (0 = the first): cycles through the lines. */
 export const bubbleLine = (lines, n) => (lines.length ? lines[n % lines.length] : '');
 
+/** The player's newest pet, else Tek, else the first dog (or null). */
+const defaultDog = (roster) =>
+  roster.filter((d) => d.source === 'device').at(-1) ?? roster.find((d) => d.id === 'tek') ?? roster[0] ?? null;
+
 /**
- * Who pops up on the start screen. A player's own pet when they have one (Amanda, Dec 6): the
- * selected one if it's theirs, else the one added last. Otherwise Tek, else the first dog.
+ * Who pops up on the start screen (Amanda, Dec 9): the selected dog, so you can see who you'll
+ * play. With Random, any dog from the roster, not the one just shown (`previous`) when there's a
+ * choice. With nothing selected (or a dog that's gone): their newest pet, else Tek.
  */
-export const findHost = (roster, selection = null) => {
-  const mine = roster.filter((d) => d.source === 'device');
-  if (mine.length) return mine.find((d) => d.id === selection) ?? mine[mine.length - 1];
-  return roster.find((d) => d.id === 'tek') ?? roster[0] ?? null;
+export const findHost = (roster, selection = null, rng = Math.random, previous = null) => {
+  if (selection === RANDOM && roster.length) {
+    const pool = roster.length > 1 ? roster.filter((d) => d.id !== previous) : roster;
+    return pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
+  }
+  return roster.find((d) => d.id === selection) ?? defaultDog(roster);
 };
+
+/** What's selected when the game opens (Amanda, Dec 9): their newest pet, else Tek. */
+export const openingSelection = (roster) => defaultDog(roster)?.id ?? RANDOM;
 
 /** The picker's chips, in order: Random, each dog, then Add. */
 export function pickerChips(roster) {

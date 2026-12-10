@@ -8,6 +8,7 @@ import {
   canAddDog,
   storeIdFromDogId,
   findHost,
+  openingSelection,
   pickerChips,
   parseMuted,
   serializeMuted,
@@ -66,11 +67,27 @@ describe('player dogs', () => {
     expect(findHost(builtIns.slice(1)).id).toBe('snorri');
     expect(findHost([])).toBeNull();
   });
-  it("hosts the player's own pet: the selected one, else the one added last", () => {
+  // Amanda, Dec 9: whoever is selected pops up, so you can see who you'll play.
+  it('hosts the selected dog, built-in or theirs', () => {
     const pets = [...roster, { id: 'user:b2', name: 'Mochi', source: 'device' }];
-    expect(findHost(pets).id).toBe('user:b2'); // newest
-    expect(findHost(pets, 'user:a1').id).toBe('user:a1'); // selected
-    expect(findHost(pets, 'snorri').id).toBe('user:b2'); // a built-in selected: still their pet
+    expect(findHost(pets, 'snorri').id).toBe('snorri');
+    expect(findHost(pets, 'tek').id).toBe('tek');
+    expect(findHost(pets, 'user:a1').id).toBe('user:a1');
+  });
+  it('with nothing (or a missing dog) selected: their newest pet, else Tek', () => {
+    const pets = [...roster, { id: 'user:b2', name: 'Mochi', source: 'device' }];
+    expect(findHost(pets).id).toBe('user:b2');
+    expect(findHost(pets, 'user:gone').id).toBe('user:b2');
+    expect(findHost(roster.slice(0, 2), 'user:gone').id).toBe('tek');
+  });
+  it('with Random selected: any dog, from the whole roster', () => {
+    expect(findHost(roster, RANDOM, () => 0).id).toBe('tek');
+    expect(findHost(roster, RANDOM, () => 0.5).id).toBe('snorri');
+    expect(findHost(roster, RANDOM, () => 0.99).id).toBe('user:a1');
+  });
+  it('with Random, avoids showing the same dog twice in a row when there is a choice', () => {
+    expect(findHost(roster, RANDOM, () => 0, 'tek').id).toBe('snorri');
+    expect(findHost(roster.slice(0, 1), RANDOM, () => 0, 'tek').id).toBe('tek');
   });
   it('lists chips as Random, dogs, then Add, keeping names as plain strings', () => {
     const chips = pickerChips(roster);
@@ -128,4 +145,17 @@ describe('resultsBackground', () => {
   it('uses the Chill painting after Chill', () => expect(resultsBackground('chill')).toBe('chill'));
   it('uses the results painting after Sprint', () => expect(resultsBackground('sprint')).toBe('results'));
   it('defaults to the results painting', () => expect(resultsBackground(undefined)).toBe('results'));
+});
+
+// Amanda, Dec 9: opening the game selects their newest pet, else Tek.
+describe('openingSelection', () => {
+  it("picks the player's newest pet", () => {
+    const pets = [...roster, { id: 'user:b2', name: 'Mochi', source: 'device' }];
+    expect(openingSelection(pets)).toBe('user:b2');
+  });
+  it('picks Tek with no pets', () => expect(openingSelection(roster.slice(0, 2))).toBe('tek'));
+  it('falls back to the first dog, then Random', () => {
+    expect(openingSelection([{ id: 'snorri', source: 'built-in' }])).toBe('snorri');
+    expect(openingSelection([])).toBe(RANDOM);
+  });
 });

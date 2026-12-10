@@ -68,6 +68,7 @@ import {
   canAddDog,
   storeIdFromDogId,
   findHost,
+  openingSelection,
   pickerChips,
   bubbleLine,
   takeOnceData,
@@ -96,7 +97,11 @@ export class Start extends Phaser.Scene {
     addFireflies(this);
     this.roster = this.registry.get('roster') || [];
 
-    this.selection = resolveSelection(storage.get(STORAGE_DOG), this.roster);
+    // Opening the game selects their newest pet, else Tek (Amanda, Dec 9); after that, coming
+    // back Home keeps whatever was picked.
+    const opening = !this.registry.get('startOpened');
+    this.registry.set('startOpened', true);
+    this.selection = opening ? openingSelection(this.roster) : resolveSelection(storage.get(STORAGE_DOG), this.roster);
     if (data.select && this.roster.some((d) => d.id === data.select)) this.selection = data.select;
     storage.set(STORAGE_DOG, this.selection);
     this.mode = resolveMode(storage.get(STORAGE_MODE), CHILL_ENABLED);
@@ -146,6 +151,9 @@ export class Start extends Phaser.Scene {
     this.selection = id;
     storage.set(STORAGE_DOG, id);
     this.buildPicker();
+    // The selected dog pops up (Random: a different dog each time), so you see who you'll play.
+    this.stopTek();
+    this.startTek();
   }
 
   buildPicker() {
@@ -312,8 +320,7 @@ export class Start extends Phaser.Scene {
       await dogStore.remove(storeIdFromDogId(dog.id));
       this.roster = await refreshRoster(this);
       if (!this.sys.isActive()) return;
-      this.select(RANDOM);
-      if (hosting) this.startTek(); // the next host: another of their pets, else Tek
+      this.select(openingSelection(this.roster)); // their newest remaining pet, else Tek (also the new host)
       toast(this, `${dog.name} was removed`);
     } catch (e) {
       console.warn('Could not remove the pet', e);
@@ -378,6 +385,11 @@ export class Start extends Phaser.Scene {
   /** Size Tek and the bubble to fit the free area; returns the box size { w, h }. */
   layoutTek() {
     const bounds = this.tekBounds();
+    if (this.selection === RANDOM && this.popCount > 0) {
+      // Random: a new dog each pop-up, from everyone (not the same one twice in a row).
+      this.host = findHost(this.roster, RANDOM, Math.random, this.host?.id);
+      this.photoIndex = Math.floor(Math.random() * this.host.photos.length);
+    }
     const photos = this.host.photos;
     this.photoIndex = (this.photoIndex + 1) % photos.length;
     this.tekImage.setTexture(photos[this.photoIndex].key).setScale(1);
