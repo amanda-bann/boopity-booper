@@ -126,6 +126,55 @@ describe('wax', () => {
     expect(minRiseSq).toBeLessThan(0.8);
   });
 
+  it('blobs sway sideways as they rise (walls out of play)', () => {
+    const tall = { top: 0, bottom: 3000, rows: [[0, 0, 600], [3000, 0, 600]] };
+    const rng = mulberry32(12);
+    const wax = createWax({ profile: tall, count: 1, rng });
+    const b = wax.blobs[0];
+    const xs = [];
+    for (let ms = 0; ms < 200_000 && xs.length * 33 < 60_000; ms += 33) {
+      stepWax(wax, 33, rng);
+      if (b.phase === 'rise') xs.push(b.x);
+    }
+    expect(xs.length * 33).toBeGreaterThanOrEqual(60_000);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThanOrEqual(0.5 * b.swayA);
+  });
+
+  it('tiny droplets now and then: they rise inside the glass and are gone at the cap', () => {
+    for (const profile of [tapered, real]) {
+      const rng = mulberry32(13);
+      const wax = createWax({ profile, rng });
+      expect(wax.drops).toEqual([]);
+      let firstMs = null;
+      let spawned = 0;
+      let removed = 0;
+      let prevLen = 0;
+      let maxLen = 0;
+      for (let ms = 0; ms < 600_000; ms += 33) {
+        const before = new Set(wax.drops);
+        stepWax(wax, 33, rng);
+        const now = new Set(wax.drops);
+        for (const d of now) if (!before.has(d)) spawned++;
+        for (const d of before) if (!now.has(d)) removed++;
+        if (firstMs === null && wax.drops.length > 0) firstMs = ms;
+        for (const d of wax.drops) {
+          expect(d.r).toBeGreaterThanOrEqual(3);
+          expect(d.r).toBeLessThanOrEqual(6);
+          expectInside(profile, d);
+        }
+        maxLen = Math.max(maxLen, wax.drops.length);
+        prevLen = wax.drops.length;
+      }
+      expect(firstMs).not.toBeNull();
+      expect(firstMs).toBeLessThan(120_000);
+      expect(spawned).toBeGreaterThanOrEqual(10); // one every 20-40 s
+      expect(spawned).toBeLessThanOrEqual(35);
+      expect(removed).toBeGreaterThanOrEqual(spawned - maxLen);
+      expect(maxLen).toBeLessThanOrEqual(6);
+      expect(prevLen).toBeLessThanOrEqual(6);
+    }
+  });
+
   it('a huge dt is capped and blobs stay inside the glass', () => {
     const a = createWax({ profile: tapered, rng: mulberry32(5) });
     const rngA = mulberry32(6);

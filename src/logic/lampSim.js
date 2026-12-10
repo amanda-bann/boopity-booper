@@ -40,6 +40,9 @@ const SQ_MIN = 0.6; // most squashed (height / width) mid-rise
 const SQ_EASE_MS = 700; // squash eases in and out over about this long
 const SWELL_MS = 40000; // the base dome swells and sinks once in this long
 const BASE_H = [0.06, 0.12]; // base dome height (sunk..swollen), as a share of the glass height
+const DROP_EVERY_MS = [20000, 40000]; // a tiny droplet leaves the base about this often
+const DROP_R = [3, 6]; // droplet radius
+const DROP_SPEED = 0.6; // droplets rise at this share of the wax's speed
 const IDLE_WOBBLE_MS = [2700, 3300]; // the dog rim's idle wobble periods (x, y)
 const JIGGLE_PERIOD_MS = 220;
 
@@ -135,7 +138,7 @@ function makeMover({ profile, r, rng }) {
     floor: s.floor,
     speedK: between(rng, SPEED_SPREAD),
     swayA: w * SWAY,
-    swayW: (2 * Math.PI) / between(rng, SWAY_PERIOD_MS),
+    swayW: (2 * Math.PI) / between(rng, SWAY_PERIOD_MS), // rad per ms
     swayPh: rng() * 2 * Math.PI,
   };
 }
@@ -175,8 +178,8 @@ function live(m, dt, { clockMs, speed, k }) {
     const near = clamp((m.floor - m.y) / (2 * m.r), 0.3, 1);
     m.y += speed * SINK_SCALE * m.speedK * ramp * near * sec;
   }
-  const w = m.swayW * k;
-  m.x += m.swayA * w * Math.cos((w * clockMs) / 1000 + m.swayPh) * SWAY_BY_PHASE[m.phase] * sec;
+  const w = m.swayW * k; // rad per ms
+  m.x += m.swayA * w * Math.cos(w * clockMs + m.swayPh) * SWAY_BY_PHASE[m.phase] * dt;
 }
 
 /** Phase changes once the blob has moved and been confined. */
@@ -212,6 +215,7 @@ function squashTarget(m) {
  * blobs[i] = { x, y, r, phase, t, sq, ... } (sq = height / width, 1 = round, down to 0.6 mid-rise;
  * the width stays r, so the circle of radius r always contains the drawn oval).
  * base = { y, swell }: swell 0..1, y = the top of the warm dome in the base.
+ * drops = tiny droplets rising now and then: [{ x, y, r, ... }] (r 3..6), gone at the cap.
  */
 export function createWax({ profile, count = LAMP_WAX_COUNT, rng = Math.random, reduced = false }) {
   const k = reduced ? REDUCED_SPEED : 1;
@@ -225,7 +229,16 @@ export function createWax({ profile, count = LAMP_WAX_COUNT, rng = Math.random, 
     m.sq = 1;
     blobs.push(m);
   }
-  const wax = { blobs, base: { y: profile.bottom, swell: 0 }, profile, reduced, timeMs: 0, lastLeaveMs: -1e9 };
+  const wax = {
+    blobs,
+    drops: [],
+    base: { y: profile.bottom, swell: 0 },
+    profile,
+    reduced,
+    timeMs: 0,
+    lastLeaveMs: -1e9,
+    nextDropMs: between(rng, DROP_EVERY_MS) / k,
+  };
   updateBase(wax);
   return wax;
 }
@@ -261,6 +274,44 @@ export function stepWax(wax, dtMs, rng = Math.random) {
     b.sq = clamp(b.sq + (squashTarget(b) - b.sq) * ease, SQ_MIN, 1);
   }
   updateBase(wax);
+  stepDrops(wax, dt, k, rng);
+}
+
+/**
+ * Tiny droplets: now and then one leaves the base dome, rises slowly with a little sway, and is
+ * gone (merged into the pool) once it reaches the cap. wax.drops = [{ x, y, r, ... }].
+ */
+function stepDrops(wax, dt, k, rng) {
+  const { profile } = wax;
+  if (wax.timeMs >= wax.nextDropMs) {
+    wax.nextDropMs = wax.timeMs + between(rng, DROP_EVERY_MS) / k;
+    const r = between(rng, DROP_R);
+    const s = span(profile, r);
+    if (s) {
+      const y = clamp(wax.base.y + rng() * (s.floor - wax.base.y), s.ceil, s.floor);
+      const range = xRange(profile, y, r);
+      if (range) {
+        wax.drops.push({
+          x: range.lo + rng() * (range.hi - range.lo),
+          y,
+          r,
+          ceil: s.ceil,
+          floor: s.floor,
+          swayA: bodyWidth(profile) * SWAY * 0.5,
+          swayW: (2 * Math.PI) / between(rng, SWAY_PERIOD_MS), // rad per ms
+          swayPh: rng() * 2 * Math.PI,
+        });
+      }
+    }
+  }
+  const speed = LAMP_RISE_PX_S * DROP_SPEED * k;
+  for (const d of wax.drops) {
+    const w = d.swayW * k;
+    d.y -= (speed * dt) / 1000;
+    d.x += d.swayA * w * Math.cos(w * wax.timeMs + d.swayPh) * dt;
+    confine(profile, d);
+  }
+  wax.drops = wax.drops.filter((d) => d.y > d.ceil + 0.5);
 }
 
 /**
