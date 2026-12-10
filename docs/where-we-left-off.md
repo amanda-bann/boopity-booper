@@ -106,3 +106,9 @@ Current picks (WIP, Dec 9): **title orange-2** (bright orange, indigo outline), 
 - "Sometimes sink back": wax always sinks back after pooling; a look question for you.
 - Test gaps: reflections rendering, a few wax edge cases, the three-tag width test uses estimates (check the switch on the iPhone).
 - **Decided Dec 9 night:** Lamp stays **off** in the testers' build (Thu Dec 10). It's in `main` but only shows on your dev server with `?lamp=1`; production builds always have it off (`LAMP_ENABLED`, src/config.js).
+
+## Paused Wed Dec 9, late night. Morning of Thu Dec 10, in order
+1. **Testers' launch first** (Lamp stays off for them): release checks, the hosting choice (GitHub Pages is set up; your teacher prefers Netlify), then the testers' link and your questions. You push and deploy.
+2. **Your bloop recording** (`raw-sounds/bloop/`, then `npm run sounds`); Lamp is silent until then.
+3. **Lamp iPhone checks** from the "Lamp is built" checklist above: lock/unlock, the three-tag switch fitting, mute tap, Reduce Motion, the one-hour battery test.
+Everything is committed locally (latest: this notes commit); nothing pushed.
