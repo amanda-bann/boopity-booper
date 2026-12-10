@@ -71,14 +71,16 @@ Success: someone opens Lamp, picks their pet, and leaves it glowing beside them;
 - **Poke detection:** a tap anywhere on the dog-blob's bubble counts (generous, as a desk toy isn't a skill test); taps elsewhere do nothing (no miss effect). The Hud mute button keeps its own taps (`isOver`).
 - **Lazy-loaded audio gotcha:** don't gate playing on `this.sys.isActive()` during `create()` (the Chill music bug fixed Dec 9, `tests/chill-music.test.js`).
 
-## Building before the art arrives (Claude's call)
+## The lamp art (arrived Dec 9)
 
-Build against a **stand-in lamp**: a placeholder outline traced from Amanda's photo IMG_5693 (lamp shape, glass window, cap and base) so the wax, the dog and the layout can be built and tested. When her cut-out arrives, swap it in and **retune** blob counts, dog size and motion to her real glass shape. Amanda is asked to keep the glass window **fully transparent with a clean edge** so its shape can be read from the PNG's transparency; if it isn't clean, trace it by hand.
+Amanda's files, in `raw-photos/background/lava-lamp/` (hers; Claude only reads them and writes processed copies under `public/assets/`):
+- `lava-lamp.png`: the cut-out, 3213 × 5712, cap (top) and base (bottom) only, with the glass removed. The metal is silver; it looks bronze because of evening light (keep as is).
+- `lava-lamp-glass.png`: the **glass shape** (a solid grey silhouette), same size and alignment. This is the window the liquid and wax are drawn in. Checked: it meets the cap and base cleanly with no holes; a hairline of up to 4 px at the cap join is covered by growing the shape a few pixels under the metal.
+No stand-in lamp is needed. Processing scales both down to the game's size (the lamp is drawn about 1100-1200 game px tall), keeping them aligned.
 
 ## What's left to the builder
 
 - The metaball shader and its parameters (number of plain blobs, sizes, speeds, how the base dome and droplets behave), tuned to look like Amanda's videos (12 frames from each are in the brainstorm notes; the originals are in `raw-photos/background/lava-lamp/`).
-- Finding the glass window's shape from the cut-out's transparent area (or a hand-traced outline if that's cleaner).
 - How the dog-blob moves among the wax (it should follow the same rise / pool / sink life as the wax, maybe a little slower so it's easy to watch).
 - Where the pause button sits on this screen.
 - Tests in the style of `tests/sprint-scene.test.js` for the scene logic (mode switch, poke, pause, hidden, lazy loading).
@@ -91,6 +93,6 @@ Build against a **stand-in lamp**: a placeholder outline traced from Amanda's ph
 
 ## Open items (Amanda)
 
-- The lamp cut-out (+ optional reflections PNG). Which photo or video frame is hers to choose.
+- ~~The lamp cut-out~~ and ~~glass shape~~: done Dec 9. Optional: a glass reflections PNG (same size).
 - The bloop recording.
 - After seeing it: moon (C) vs her room (A); dog-blob size; colours.
