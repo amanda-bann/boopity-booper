@@ -32,8 +32,7 @@ import {
   HUD_MUTE_RESERVE,
   HUD_TEXT_SIZE,
 } from '../config.js';
-import { addBackground, addButton, textStyle, cssToGame } from '../ui.js';
-import { PALETTE, hex } from '../palette.js';
+import { addBackground, textStyle, cssToGame } from '../ui.js';
 import { theme } from '../theme/index.js';
 import { addPauseButton, openPauseMenu, PAUSE_DEPTH, PAUSE_SIZE, PAUSE_X } from '../theme/pauseMenu.js';
 import { isBoop, isMousePointer, noseCentre } from '../logic/hitbox.js';
