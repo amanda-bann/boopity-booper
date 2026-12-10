@@ -494,6 +494,68 @@ describe('Sprint scene', () => {
     expect(s.round.score).toBe(2);
   });
 
+  // Amanda, Dec 9: every boop is rewarded with a new photo; on Random, a random pet each boop.
+  it('every boop swaps to a different photo (no chance roll)', () => {
+    const s = makeSprint();
+    vi.spyOn(Math, 'random').mockReturnValue(0.99); // no sneeze; used to mean "no swap"
+    s.photoIndex = 0;
+    s.sprite.setTexture('a');
+    tapNose(s);
+    const swap = s.delayed.find((t) => t.ms === C.PHOTO_SWAP_DELAY_MS);
+    expect(swap).toBeTruthy();
+    swap.fn();
+    expect(s.photo.key).toBe('b');
+  });
+
+  it('on Random, each boop can bring a different pet, nose in the same place', () => {
+    const two = [ROSTER[0], { id: 'snorri', name: 'Snorri', photos: [{ key: 'b', nose: { x: 0.3, y: 0.4, r: 0.05 } }] }];
+    const parts = fakeSceneParts({ roster: two });
+    const s = new Sprint();
+    Object.assign(s, parts);
+    vi.spyOn(Math, 'random').mockReturnValue(0); // Tek first
+    s.init({ selection: 'random' });
+    s.create();
+    expect(s.dog.id).toBe('tek');
+    s.sprite.setPosition(360, 700);
+    Math.random.mockReturnValue(0.99); // Snorri next, no sneeze
+    tapNose(s);
+    s.tweens.finishAll();
+    s.tweens.finishAll();
+    const before = noseCentre(s.sprite, s.photo.nose);
+    s.delayed.find((t) => t.ms === C.PHOTO_SWAP_DELAY_MS).fn();
+    expect(s.dog.id).toBe('snorri');
+    expect(s.sprite.key).toBe('b');
+    const after = noseCentre(s.sprite, s.photo.nose);
+    expect(after.x).toBeCloseTo(before.x);
+    expect(after.y).toBeCloseTo(before.y);
+  });
+
+  it('a picked dog stays that dog when photos swap', () => {
+    const two = [ROSTER[0], { id: 'snorri', name: 'Snorri', photos: [{ key: 'b', nose: { x: 0.3, y: 0.4, r: 0.05 } }] }];
+    const s = makeSprint({ roster: two });
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    tapNose(s);
+    s.delayed.find((t) => t.ms === C.PHOTO_SWAP_DELAY_MS).fn();
+    expect(s.dog.id).toBe('tek');
+  });
+
+  it('on a sneeze, the swap waits for the achoo pause', () => {
+    const s = makeSprint();
+    s.sneezes = { boop: () => true };
+    tapNose(s);
+    expect(s.swapTimer.ms).toBe(C.SNEEZE_PAUSE_MS);
+  });
+
+  it("on Random, the score screen doesn't name one dog", () => {
+    const s = new Sprint();
+    Object.assign(s, fakeSceneParts({ roster: ROSTER }));
+    s.init({ selection: 'random' });
+    s.create();
+    s.endRound();
+    const call = s.scene.start.mock.calls.find((c) => c[0] === 'Results');
+    expect(call?.[1].dogName).toBe('');
+  });
+
   it('pauses on hidden, resumes on visible, and removes listeners on shutdown', () => {
     const s = makeSprint();
     s.game.events.emit('hidden');

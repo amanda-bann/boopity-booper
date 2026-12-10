@@ -7,8 +7,8 @@ import {
   ROUND_SECONDS,
   START_SPEED,
   END_SPEED,
-  PHOTO_SWAP_CHANCE,
   PHOTO_SWAP_DELAY_MS,
+  SNEEZE_PAUSE_MS,
   DIRECTION_NUDGE_DEG,
   MAX_FRAME_DELTA_MS,
   MAX_MOVE_DELTA_MS,
@@ -37,7 +37,7 @@ import { theme } from '../theme/index.js';
 import { isBoop, isMousePointer, noseCentre } from '../logic/hitbox.js';
 import { speedAt, speedFraction } from '../logic/speed.js';
 import { RoundState, sneezeSpacing } from '../logic/round.js';
-import { chooseDog, nextPhotoIndex } from '../data/roster.js';
+import { chooseDog, nextPhotoIndex, RANDOM } from '../data/roster.js';
 import { BoopFx } from '../fx/BoopFx.js';
 import {
   fitScale,
@@ -77,7 +77,9 @@ export class Sprint extends Phaser.Scene {
 
   create() {
     this.round = null; // scene instances are reused between rounds
-    this.dog = chooseDog(this.registry.get('roster') || [], this.selection);
+    this.roster = this.registry.get('roster') || [];
+    this.randomDogs = !this.selection || this.selection === RANDOM;
+    this.dog = chooseDog(this.roster, this.selection);
     if (!this.dog || !this.dog.photos?.length) {
       this.scene.start('Start');
       return;
@@ -252,18 +254,26 @@ export class Sprint extends Phaser.Scene {
     const { hitStopMs } = this.fx.play(this.sprite, point, level, { sneeze });
     this.freezeMs = Math.max(this.freezeMs, hitStopMs);
     this.dir = nudgeDirection(this.dir.dx, this.dir.dy, DIRECTION_NUDGE_DEG, MIN_AXIS_ANGLE_DEG);
-    if (this.dog.photos.length > 1 && !this.swapTimer && Math.random() < PHOTO_SWAP_CHANCE) {
-      this.swapTimer = this.time.delayedCall(PHOTO_SWAP_DELAY_MS, () => this.swapPhoto());
+    // Every boop is rewarded with a new photo (Random: a random pet). On a sneeze it waits for
+    // the achoo pause, so the dog that sneezed finishes its sneeze.
+    if (!this.swapTimer && (this.randomDogs || this.dog.photos.length > 1)) {
+      this.swapTimer = this.time.delayedCall(sneeze ? SNEEZE_PAUSE_MS : PHOTO_SWAP_DELAY_MS, () => this.swapPhoto());
     }
   }
 
-  /** Switch to another photo of the same dog, keeping the nose where it was drawn. */
+  /** Switch to another photo (Random: of a random pet), keeping the nose where it was drawn. */
   swapPhoto() {
     this.swapTimer = null;
     if (this.round.ended || this.leaving) return;
     const s = this.sprite;
     const oldNose = noseCentre(s, this.photo.nose);
-    this.photoIndex = nextPhotoIndex(this.dog.photos.length, this.photoIndex);
+    const next = this.randomDogs ? chooseDog(this.roster, RANDOM) : this.dog;
+    if (next && next !== this.dog) {
+      this.dog = next;
+      this.photoIndex = Math.floor(Math.random() * next.photos.length);
+    } else {
+      this.photoIndex = nextPhotoIndex(this.dog.photos.length, this.photoIndex);
+    }
     s.setTexture(this.photo.key);
     // Refit: the squish/tilt pose keeps running on top of the new base scale (BoopFx reads it).
     const sx = s.scaleX / (s.getData('baseScale') || 1);
@@ -336,7 +346,8 @@ export class Sprint extends Phaser.Scene {
   endRound() {
     if (this.leaving) return;
     this.leaving = true;
-    this.scene.start('Results', { dogName: this.dog.name, score: this.round.score, selection: this.selection });
+    // Random: several pets played, so the score screen names none (like Chill's).
+    this.scene.start('Results', { dogName: this.randomDogs ? '' : this.dog.name, score: this.round.score, selection: this.selection });
   }
 
   cleanup() {

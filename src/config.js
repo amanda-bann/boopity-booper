@@ -9,7 +9,7 @@ export const ROUND_SECONDS = 30;
 // Speeds are in screen widths per second (multiplied by GAME_WIDTH at runtime).
 export const START_SPEED = 0.25;
 export const END_SPEED = 0.7; // was 0.9: too frantic at the end in Amanda's playtest (Dec 2)
-export const PHOTO_SWAP_CHANCE = 0.35;
+// Every boop shows a new photo, and on Random a random pet (Amanda, Dec 9; was a 35% chance, same dog).
 export const DIRECTION_NUDGE_DEG = 25;
 export const MAX_FRAME_DELTA_MS = 250;
 
