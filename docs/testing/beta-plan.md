@@ -61,6 +61,16 @@ Ten questions. One-line answers are fine. Player-facing words say "pet".
 
 ---
 
+## Known issue (found in Amanda's phone check, Dec 10)
+
+**On iPhone (Safari and Chrome), the sound stops after switching to another app and back.** The music plays for about half a second, then all sound is gone, in Chill too, until the page is reloaded. Put this line in the tester message:
+
+> Known issue: on iPhone, if the sound stops after you switch apps, reload the page.
+
+A tap-to-wake fix was tried and didn't help (reverted). Next step, after class: a test-only build that shows the sound system's state on screen, to find the real cause.
+
+---
+
 ## 4. How testers report back (decided Dec 4)
 
 **By replying to Amanda's text or email.** The message includes the questions, so testers just answer underneath. Amanda also offers a 10-minute call to anyone who'd rather talk.

@@ -112,3 +112,10 @@ Current picks (WIP, Dec 9): **title orange-2** (bright orange, indigo outline), 
 2. **Your bloop recording** (`raw-sounds/bloop/`, then `npm run sounds`); Lamp is silent until then.
 3. **Lamp iPhone checks** from the "Lamp is built" checklist above: lock/unlock, the three-tag switch fitting, mute tap, Reduce Motion, the one-hour battery test.
 Everything is committed locally (latest: this notes commit); nothing pushed.
+
+## Thu Dec 10, launch morning
+- **Hosting: GitHub Pages** (Netlify maybe later if there's time). Tester questions settled (10, in [beta-plan.md](testing/beta-plan.md)).
+- **Release checks passed:** security/privacy and QA reviews found no blockers; tests, build, size (1.88 of 3 MB), audit all clean. Start screen date 12/10/2026, version 0.1.0.
+- **Live build trimmed:** Lamp's scene code, Lamp's files and the old Parting Glass track are left out of the live build (vite.config.js, src/scenes/LampOff.js). Lamp stays in the repo, by choice (option A: it shows process). About 25 Lamp setting numbers still ride along in the build, unreachable.
+- **Phone check of the built version: passed, except a known issue.** On iPhone (Safari and Chrome), sound stops after switching apps and back, until a reload. A tap-to-wake fix (8a98fa7) didn't help and was reverted (055b16d). Shipping with the known issue; the tester message tells testers to reload. **After class:** make a test-only build that shows the audio context's state on screen while switching apps, find the real cause, then fix. Suspects: Phaser's onGameVisible suspend/resume (WebAudioSoundManager) and the 'playback' audioSession (src/audioSession.js). Also odd: the pre-fix build once had no sound at all in fresh Safari tabs while Chrome worked; likely iPhone flakiness after many tests, unproven.
+- **Next:** Amanda pushes to GitHub, checks the live link, sends testers the link; class presentation (3 minutes, talking points drafted in chat).
