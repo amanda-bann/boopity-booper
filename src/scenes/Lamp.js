@@ -6,10 +6,11 @@ import {
   MAX_FRAME_DELTA_MS,
   LAMP_DOG_D,
   LAMP_BUBBLE_FIT,
+  LAMP_BUBBLE_COVER,
   LAMP_DOG_TINT,
   LAMP_LIQUID_PINK,
   LAMP_GLOW_LEVEL,
-  LAMP_HALO_ALPHA,
+  LAMP_GLOW_ALPHA,
   LAMP_MOON_FRAME,
   LAMP_TOP,
   LAMP_BG_DIM,
@@ -26,8 +27,9 @@ import { createWaxView } from '../fx/lampWax.js';
 // Back to front: background (-100), dim, the wax view (created first, depth 0), the dog bubble and
 // its rim, the glass reflections, the lamp's metal cap and base, the pause sticker.
 const DIM_DEPTH = -90;
-const HALO_W = 5.5; // the base glow's size, in glass widths (Amanda, Dec 9: spill out more)
-const HALO_H = 4.5;
+const GLOW_COLOUR = 'rgba(255, 120, 160, 1)'; // the glow round the glass: the lamp's light, warm pink
+const GLOW_BLUR = 26; // how far it spreads from the glass, game px
+const GLOW_PAD = 60; // room round the glass in the glow texture
 const DOG_DEPTH = 10;
 const REFLECT_DEPTH = 20;
 const METAL_DEPTH = 30;
@@ -85,22 +87,83 @@ export function panZoom({ w, h, zoom, focus, to }) {
   return { x: clamp(to.x - focus.x * zoom, w - w * zoom), y: clamp(to.y - focus.y * zoom, h - h * zoom), scale: zoom };
 }
 
-/** A soft round glow (warm light from the bulb), made once as a canvas texture. */
-function haloTexture(scene) {
-  const key = 'lamp-halo';
-  if (scene.textures.exists(key)) return key;
-  const size = 256;
-  const tex = scene.textures.createCanvas?.(key, size, size);
+/**
+ * The smallest-ish circle round the dog's own outline: centre (cx, cy) = the middle of the opaque
+ * pixels' bounding box, radius = the farthest opaque pixel corner from it. Transparent parts of the
+ * photo are ignored, so they may fall outside the bubble (Amanda, Dec 9). null if nothing is opaque.
+ */
+export function shapeFit(alpha, w, h, { threshold = 16, coverage = 1 } = {}) {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (alpha[y * w + x] < threshold) continue;
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+  }
+  if (x1 < 0) return null;
+  if (coverage < 1) {
+    // Let the tips (paws, tail, ear tips) fall outside: centre on the dog's middle (the opaque
+    // pixels' centroid) and take the radius that holds `coverage` of them.
+    let sx = 0, sy = 0, n = 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (alpha[y * w + x] < threshold) continue;
+      sx += x + 0.5;
+      sy += y + 0.5;
+      n++;
+    }
+    const mx = sx / n;
+    const my = sy / n;
+    const d = [];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (alpha[y * w + x] >= threshold) d.push(Math.hypot(x + 0.5 - mx, y + 0.5 - my));
+    }
+    d.sort((a, b) => a - b);
+    return { cx: mx, cy: my, radius: d[Math.min(d.length - 1, Math.ceil(coverage * d.length) - 1)] };
+  }
+  const cx = (x0 + x1 + 1) / 2;
+  const cy = (y0 + y1 + 1) / 2;
+  let r2 = 0;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if (alpha[y * w + x] < threshold) continue;
+    const dx = Math.max(Math.abs(x - cx), Math.abs(x + 1 - cx));
+    const dy = Math.max(Math.abs(y - cy), Math.abs(y + 1 - cy));
+    r2 = Math.max(r2, dx * dx + dy * dy);
+  }
+  return { cx, cy, radius: Math.sqrt(r2) };
+}
+
+/**
+ * A soft glow following the glass's outline, brighter toward the bulb at the bottom (Amanda, Dec 9:
+ * light through the glass, not a blob on the base). Baked once into a canvas texture: no per-frame
+ * cost. Returns { key, pad } or null without a 2D canvas.
+ */
+function glassGlowTexture(scene, maskKey, pad) {
+  const key = 'lamp-glass-glow';
+  if (scene.textures.exists(key)) return { key, pad };
+  const mask = scene.textures.get(maskKey)?.getSourceImage?.();
+  const w = mask?.naturalWidth || mask?.width;
+  const h = mask?.naturalHeight || mask?.height;
+  const tex = w && h ? scene.textures.createCanvas?.(key, w + 2 * pad, h + 2 * pad) : null;
   const ctx = tex?.getContext?.() ?? tex?.context;
-  if (!ctx?.createRadialGradient) return null;
-  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, 'rgba(255, 196, 150, 1)');
-  g.addColorStop(0.45, 'rgba(255, 120, 150, 0.45)');
-  g.addColorStop(1, 'rgba(255, 90, 140, 0)');
+  if (!ctx?.createLinearGradient) return null;
+  // Draw the glass far off the canvas and keep only its blurred shadow, shifted back into place.
+  const off = w + 2 * pad + 50;
+  ctx.shadowColor = GLOW_COLOUR;
+  ctx.shadowBlur = GLOW_BLUR;
+  ctx.shadowOffsetX = off;
+  for (let i = 0; i < 2; i++) ctx.drawImage(mask, pad - off, pad); // twice, for a fuller glow
+  ctx.shadowColor = 'transparent';
+  // Brighter toward the bulb: fade the glow out toward the cap.
+  const g = ctx.createLinearGradient(0, 0, 0, h + 2 * pad);
+  g.addColorStop(0, 'rgba(0, 0, 0, 0.35)');
+  g.addColorStop(1, 'rgba(0, 0, 0, 1)');
+  ctx.globalCompositeOperation = 'destination-in';
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillRect(0, 0, w + 2 * pad, h + 2 * pad);
+  ctx.globalCompositeOperation = 'source-over';
   tex.refresh?.();
-  return key;
+  return { key, pad };
 }
 
 /** The whole picture, centred in a square canvas (transparent round it), ready for bubbleCanvas. */
@@ -110,7 +173,18 @@ function framedPicture(img) {
   const c = typeof document !== 'undefined' ? document.createElement?.('canvas') : null;
   const ctx = c?.getContext?.('2d');
   if (!ctx || !w || !h) return null;
-  const { side, dx, dy } = bubbleFrame(w, h, LAMP_BUBBLE_FIT);
+  let { side, dx, dy } = bubbleFrame(w, h, LAMP_BUBBLE_FIT === 'square' ? 'square' : 'circle');
+  if (LAMP_BUBBLE_FIT === 'shape') {
+    // Fit the dog's own outline: read the picture's alpha once.
+    c.width = w;
+    c.height = h;
+    ctx.drawImage(img, 0, 0);
+    const data = ctx.getImageData?.(0, 0, w, h)?.data;
+    const alpha = data && Uint8Array.from({ length: w * h }, (_, i) => data[i * 4 + 3]);
+    const f = alpha && shapeFit(alpha, w, h, { coverage: LAMP_BUBBLE_COVER });
+    if (f) ({ side, dx, dy } = { side: 2 * f.radius, dx: f.radius - f.cx, dy: f.radius - f.cy });
+    ctx.clearRect(0, 0, w, h);
+  }
   c.width = Math.ceil(side);
   c.height = Math.ceil(side);
   ctx.drawImage(img, dx, dy, w, h);
@@ -249,14 +323,12 @@ export class Lamp extends Phaser.Scene {
 
     this.wax = createWax({ profile, reduced, warm: LAMP_WARM_START }); // opens mid-flow
     this.view = createWaxView(this, { x, y, width: data.width, height: data.height, profile, reduced, glowLevel: LAMP_GLOW_LEVEL });
-    // The bulb's light spilling round the base of the glass (Amanda, Dec 9), behind the lamp.
-    const haloKey = LAMP_HALO_ALPHA[LAMP_GLOW_LEVEL] > 0 && haloTexture(this);
-    if (haloKey) {
-      const last = profile.rows[profile.rows.length - 1];
-      const glassW = last[2] - last[1];
-      this.halo = this.add.image(x + (last[1] + last[2]) / 2, y + profile.bottom - glassW * 0.35, haloKey) // centred a little up the glass
-        .setDisplaySize(glassW * HALO_W, glassW * HALO_H) // wide and tall, so it spills well past the base
-        .setAlpha(LAMP_HALO_ALPHA[LAMP_GLOW_LEVEL])
+    // The lamp's light glowing through the glass (Amanda, Dec 9), behind the liquid.
+    const glow = LAMP_GLOW_ALPHA[LAMP_GLOW_LEVEL] > 0 && glassGlowTexture(this, KEYS.glass, GLOW_PAD);
+    if (glow) {
+      this.glow = this.add.image(x - glow.pad, y - glow.pad, glow.key)
+        .setOrigin(0)
+        .setAlpha(LAMP_GLOW_ALPHA[LAMP_GLOW_LEVEL])
         .setBlendMode('ADD') // light adds to the sky behind it
         .setDepth(DIM_DEPTH + 1);
     }

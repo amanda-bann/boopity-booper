@@ -35,7 +35,7 @@ vi.mock('../src/fx/lampWax.js', () => ({
   }),
 }));
 
-import { Lamp, forgetMissingBloop, bubbleFrame, panZoom } from '../src/scenes/Lamp.js';
+import { Lamp, forgetMissingBloop, bubbleFrame, panZoom, shapeFit } from '../src/scenes/Lamp.js';
 import * as C from '../src/config.js';
 
 const GLASS = JSON.parse(readFileSync(new URL('../public/assets/lamp/glass.json', import.meta.url)));
@@ -539,5 +539,65 @@ describe('panZoom: the moon beside the lamp', () => {
       expect(v.x + 720 * 1.4).toBeGreaterThanOrEqual(720);
       expect(v.y + 1280 * 1.4).toBeGreaterThanOrEqual(1280);
     }
+  });
+});
+
+// Amanda, Dec 9: fit the dog's actual shape in the bubble; the photo's transparent parts may fall
+// outside the circle (bigger dogs, nothing cut off).
+describe('shapeFit: the dog itself fits the circle', () => {
+  const alphaMap = (w, h, on) => {
+    const a = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y)) a[y * w + x] = 255;
+    return a;
+  };
+  it('every opaque pixel lies inside the circle', () => {
+    const w = 40, h = 30;
+    const a = alphaMap(w, h, (x, y) => x >= 5 && x < 25 && y >= 10 && y < 28);
+    const f = shapeFit(a, w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!a[y * w + x]) continue;
+      for (const [cx, cy] of [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]]) {
+        expect(Math.hypot(cx - f.cx, cy - f.cy)).toBeLessThanOrEqual(f.radius + 1e-9);
+      }
+    }
+  });
+  it('ignores the transparent margins: a small dog in a big photo gets a small circle', () => {
+    const a = alphaMap(100, 100, (x, y) => x >= 40 && x < 60 && y >= 40 && y < 60);
+    const f = shapeFit(a, 100, 100);
+    expect(f.cx).toBeCloseTo(50);
+    expect(f.cy).toBeCloseTo(50);
+    expect(f.radius).toBeLessThan(16); // ~ half the 20 px square's diagonal, not the photo's
+  });
+  it('returns null for a fully transparent picture', () => {
+    expect(shapeFit(new Uint8Array(16), 4, 4)).toBeNull();
+  });
+  it('with coverage < 1, the circle holds about that share of the dog and is smaller', () => {
+    const w = 60, h = 60;
+    // a body with one long thin "tail" sticking out to the right
+    const a = new Uint8Array(w * h);
+    for (let y = 20; y < 40; y++) for (let x = 10; x < 30; x++) a[y * w + x] = 255;
+    for (let x = 30; x < 58; x++) a[30 * w + x] = 255;
+    const all = shapeFit(a, w, h);
+    const most = shapeFit(a, w, h, { coverage: 0.92 });
+    expect(most.radius).toBeLessThan(all.radius * 0.8);
+    let inside = 0, total = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!a[y * w + x]) continue;
+      total++;
+      if (Math.hypot(x + 0.5 - most.cx, y + 0.5 - most.cy) <= most.radius) inside++;
+    }
+    expect(inside / total).toBeGreaterThanOrEqual(0.92);
+  });
+});
+
+// Amanda, Dec 9: the glow should hug the glass (light through the glass), not sit on the base.
+describe('Lamp glass glow', () => {
+  it('a glow hugging the glass sits behind the wax and above the dim, at LAMP_GLOW_ALPHA', () => {
+    const s = makeLamp();
+    expect(s.halo).toBeFalsy();
+    if (!s.glow) return; // no 2D canvas in this fake: the glow is simply skipped
+    expect(s.glow.alpha).toBeCloseTo(C.LAMP_GLOW_ALPHA[C.LAMP_GLOW_LEVEL]);
+    expect(s.glow.depth).toBeLessThan(0);
+    expect(s.glow.depth).toBeGreaterThan(-90);
   });
 });
