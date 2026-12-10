@@ -191,6 +191,31 @@ describe('wax', () => {
   });
 });
 
+describe('non-finite dt', () => {
+  it('stepWax and stepDogBlob ignore NaN / Infinity / undefined instead of poisoning the state', () => {
+    const wax = createWax({ profile: tapered, rng: mulberry32(21) });
+    const dog = createDogBlob({ profile: tapered, r: 80, rng: mulberry32(22) });
+    const rng = mulberry32(23);
+    for (let i = 0; i < 500; i++) {
+      stepWax(wax, 33, rng);
+      stepDogBlob(dog, 33, rng);
+    }
+    const waxBefore = structuredClone({ ...wax, profile: null });
+    const dogBefore = structuredClone({ ...dog, profile: null });
+    for (const bad of [NaN, Infinity, -Infinity, undefined]) {
+      stepWax(wax, bad, rng);
+      stepDogBlob(dog, bad, rng);
+    }
+    expect({ ...wax, profile: null }).toEqual(waxBefore);
+    expect({ ...dog, profile: null }).toEqual(dogBefore);
+    stepWax(wax, 33, rng);
+    stepDogBlob(dog, 33, rng);
+    for (const v of [wax.timeMs, dog.timeMs, dog.x, dog.y, ...wax.blobs.flatMap((b) => [b.x, b.y])]) {
+      expect(Number.isFinite(v)).toBe(true);
+    }
+  });
+});
+
 describe('dog blob', () => {
   const makeDog = (opts = {}) => createDogBlob({ profile: tapered, r: 80, rng: mulberry32(8), ...opts });
 

@@ -251,8 +251,9 @@ function updateBase(wax) {
   wax.base.y = bottom - (bottom - top) * (BASE_H[0] + (BASE_H[1] - BASE_H[0]) * swell);
 }
 
-/** Move the wax on by dtMs (capped at MAX_FRAME_DELTA_MS). Mutates wax. */
+/** Move the wax on by dtMs (capped at MAX_FRAME_DELTA_MS; a non-finite dt is ignored). Mutates wax. */
 export function stepWax(wax, dtMs, rng = Math.random) {
+  if (!Number.isFinite(dtMs)) return; // NaN would poison every position for good
   const dt = clamp(dtMs, 0, MAX_FRAME_DELTA_MS);
   const k = wax.reduced ? REDUCED_SPEED : 1;
   wax.timeMs += dt;
@@ -338,8 +339,9 @@ export function createDogBlob({ profile, r, rng = Math.random, reduced = false }
   };
 }
 
-/** Move the dog on by dtMs (capped at MAX_FRAME_DELTA_MS): its life plus any poke drift. */
+/** Move the dog on by dtMs (capped at MAX_FRAME_DELTA_MS; a non-finite dt is ignored): its life plus any poke drift. */
 export function stepDogBlob(dog, dtMs, rng = Math.random) {
+  if (!Number.isFinite(dtMs)) return;
   const dt = clamp(dtMs, 0, MAX_FRAME_DELTA_MS);
   const k = dog.reduced ? REDUCED_SPEED : 1;
   dog.timeMs += dt;
