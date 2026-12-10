@@ -94,6 +94,6 @@ No stand-in lamp is needed. Processing scales both down to the game's size (the 
 ## Open items (Amanda)
 
 - ~~The lamp cut-out~~ and ~~glass shape~~: done Dec 9.
-- The glass reflections PNG (same size): Amanda likes the idea and will make it; the build works without it until then.
+- The glass reflections: Claude generates soft white streaks from the glass shape (Amanda, Dec 9: "just with white"); a painted `lava-lamp-reflections.png` from her, if she makes one, replaces them.
 - The bloop recording: Amanda will record it.
 - After seeing it: moon (C) vs her room (A); dog-blob size; colours.
