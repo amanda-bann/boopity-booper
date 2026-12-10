@@ -38,14 +38,11 @@ const defaultDog = (roster) =>
 
 /**
  * Who pops up on the start screen (Amanda, Dec 9): the selected dog, so you can see who you'll
- * play. With Random, any dog from the roster, not the one just shown (`previous`) when there's a
- * choice. With nothing selected (or a dog that's gone): their newest pet, else Tek.
+ * play. With Random, any dog from the roster, repeats allowed (truly random, her call). With
+ * nothing selected (or a dog that's gone): their newest pet, else Tek.
  */
-export const findHost = (roster, selection = null, rng = Math.random, previous = null) => {
-  if (selection === RANDOM && roster.length) {
-    const pool = roster.length > 1 ? roster.filter((d) => d.id !== previous) : roster;
-    return pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
-  }
+export const findHost = (roster, selection = null, rng = Math.random) => {
+  if (selection === RANDOM && roster.length) return roster[Math.min(roster.length - 1, Math.floor(rng() * roster.length))];
   return roster.find((d) => d.id === selection) ?? defaultDog(roster);
 };
 

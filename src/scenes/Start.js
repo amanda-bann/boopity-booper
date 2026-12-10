@@ -386,8 +386,8 @@ export class Start extends Phaser.Scene {
   layoutTek() {
     const bounds = this.tekBounds();
     if (this.selection === RANDOM && this.popCount > 0) {
-      // Random: a new dog each pop-up, from everyone (not the same one twice in a row).
-      this.host = findHost(this.roster, RANDOM, Math.random, this.host?.id);
+      // Random: a random dog each pop-up, from everyone (repeats allowed).
+      this.host = findHost(this.roster, RANDOM);
       this.photoIndex = Math.floor(Math.random() * this.host.photos.length);
     }
     const photos = this.host.photos;

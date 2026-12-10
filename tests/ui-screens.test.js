@@ -85,9 +85,9 @@ describe('player dogs', () => {
     expect(findHost(roster, RANDOM, () => 0.5).id).toBe('snorri');
     expect(findHost(roster, RANDOM, () => 0.99).id).toBe('user:a1');
   });
-  it('with Random, avoids showing the same dog twice in a row when there is a choice', () => {
-    expect(findHost(roster, RANDOM, () => 0, 'tek').id).toBe('snorri');
-    expect(findHost(roster.slice(0, 1), RANDOM, () => 0, 'tek').id).toBe('tek');
+  it('with Random, repeats are allowed (truly random; Amanda, Dec 9)', () => {
+    expect(findHost(roster, RANDOM, () => 0).id).toBe('tek');
+    expect(findHost(roster, RANDOM, () => 0).id).toBe('tek');
   });
   it('lists chips as Random, dogs, then Add, keeping names as plain strings', () => {
     const chips = pickerChips(roster);
