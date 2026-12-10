@@ -236,6 +236,7 @@ export const SCREEN_BGS = {
   results: 'rainbow', // Time's up! / All done!
   chill: 'chill', // lavender and pink clouds (Dec 7)
   pet: 'pet', // adding your own pet: blue and gold sky with trees (Dec 8-9)
+  lamp: 'moon', // Amanda's pink moon sky, dimmed to dusk (LAMP_BG_DIM). Dev: ?lampbg=lamp-room tries her room
 };
 export const UI_CHILL_RESULTS_TITLE = 'All done!'; // Sprint's is "Time's up!" (placeholder wording)
 export const UI_MODE_LABELS = { sprint: 'Sprint', chill: 'Chill' };
@@ -252,3 +253,15 @@ export const LAMP_WOBBLE = 0.03; // idle wobble of the dog's rim (+/- scale)
 export const LAMP_JIGGLE = 0.12; // the poke jiggle's peak (+/- scale), none with reduced motion
 export const LAMP_JIGGLE_MS = 600; // the poke jiggle is over in this long
 export const LAMP_WAX_FPS = 30; // the wax field redraws at this rate (battery); the dog stays at full rate
+export const LAMP_DOG_D = 170; // the dog bubble's diameter, game px (smaller if the glass is narrower: Lamp.js)
+export const LAMP_TOP = 70; // the lamp's top edge, game px (clear of the pause and mute buttons)
+export const LAMP_BG_DIM = 0.35; // a deep indigo over the background, so the lamp's glow stands out
+// Loaded the first time Lamp opens, never at startup (npm run lamp makes the art). Reflections and
+// the bloop are optional: if either is missing, Lamp goes on without it.
+export const LAMP_ART = {
+  metal: 'assets/lamp/lamp.webp',
+  glass: 'assets/lamp/glass.png',
+  data: 'assets/lamp/glass.json',
+  reflections: 'assets/lamp/reflections.webp',
+  bloop: 'assets/audio/bloop.wav',
+};
