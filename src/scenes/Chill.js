@@ -88,6 +88,7 @@ export class Chill extends Phaser.Scene {
     this.holdTimer = null;
     this.freezeMs = 0;
     this.leaving = false;
+    this.closed = false; // true once the scene shuts down (a late download must not play)
     this.pausedByHide = false;
     this.move = null; // { kind, p, t, speed } while travelling, or { kind: 'peek' | 'edge', boopable }
 
@@ -295,7 +296,9 @@ export class Chill extends Phaser.Scene {
   startMusic() {
     this.music = null;
     const play = () => {
-      if (this.leaving || !this.sys.isActive() || !this.cache.audio.exists(MUSIC_KEY)) return;
+      // Not sys.isActive(): that's false during create(), which silenced every Chill visit after
+      // the first (the music was already downloaded, so play() ran inside create; Dec 9).
+      if (this.leaving || this.closed || this.pausedByHide || !this.cache.audio.exists(MUSIC_KEY)) return;
       try {
         this.music = this.sound.add(MUSIC_KEY, { loop: true, volume: CHILL_MUSIC_VOLUME });
         this.music.play();
@@ -334,6 +337,7 @@ export class Chill extends Phaser.Scene {
   }
 
   cleanup() {
+    this.closed = true;
     this.input.off('pointerdown', this.onTap, this);
     this.game.events.off('hidden', this.onHidden);
     this.game.events.off('visible', this.onVisible);
