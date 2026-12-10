@@ -265,9 +265,9 @@ const LAMP_PARAMS = import.meta.env?.DEV && typeof location !== 'undefined' ? ne
 // fall outside it, so dogs come out bigger with nothing cut off. ?lampfit=square|circle compares.
 // With 'shape': how much of the dog must be inside the circle. The cut-outs are trimmed tight (paws,
 // ears and tails reach the corners), so 1 (all of it) keeps full-body dogs small; less lets the tips
-// fall outside for a bigger dog. Dev ?lampcover=100|97|92 compares (Amanda's pick to come).
+// fall outside for a bigger dog. Dev ?lampcover=100|97|92 compares.
 const COVER = { 100: 1, 97: 0.97, 92: 0.92 };
-export const LAMP_BUBBLE_COVER = COVER[LAMP_PARAMS?.get('lampcover')] ?? 1;
+export const LAMP_BUBBLE_COVER = COVER[LAMP_PARAMS?.get('lampcover')] ?? 0.92; // Amanda's pick (Dec 9): 92, "for enjoyment of their sweet faces"
 export const LAMP_BUBBLE_FIT = ['square', 'circle'].includes(LAMP_PARAMS?.get('lampfit')) ? LAMP_PARAMS.get('lampfit') : 'shape';
 // A pinkish cast over the dog, as if it's in the lamp (Amanda, Dec 9): the lamp's pink at this alpha.
 // Dev ?lamptint=0..3 compares (0 none, 1 light, 2 medium, 3 strong = default).

@@ -27,7 +27,9 @@ import { createWaxView } from '../fx/lampWax.js';
 // Back to front: background (-100), dim, the wax view (created first, depth 0), the dog bubble and
 // its rim, the glass reflections, the lamp's metal cap and base, the pause sticker.
 const DIM_DEPTH = -90;
-const GLOW_COLOUR = 'rgba(255, 120, 160, 1)'; // the glow round the glass: the lamp's light, warm pink
+// The glow round the glass, coloured like the liquid (Amanda, Dec 9): orange-gold by the base,
+// pink in the middle, purple toward the cap.
+const GLOW_STOPS = [[0, 'rgb(170, 90, 210)'], [0.45, 'rgb(255, 90, 160)'], [1, 'rgb(255, 170, 70)']]; // top to bottom
 const GLOW_BLUR = 26; // how far it spreads from the glass, game px
 const GLOW_PAD = 60; // room round the glass in the glow texture
 const DOG_DEPTH = 10;
@@ -138,7 +140,7 @@ export function shapeFit(alpha, w, h, { threshold = 16, coverage = 1 } = {}) {
  * light through the glass, not a blob on the base). Baked once into a canvas texture: no per-frame
  * cost. Returns { key, pad } or null without a 2D canvas.
  */
-function glassGlowTexture(scene, maskKey, pad) {
+function glassGlowTexture(scene, maskKey, pad, glassTop, glassBottom) {
   const key = 'lamp-glass-glow';
   if (scene.textures.exists(key)) return { key, pad };
   const mask = scene.textures.get(maskKey)?.getSourceImage?.();
@@ -149,13 +151,19 @@ function glassGlowTexture(scene, maskKey, pad) {
   if (!ctx?.createLinearGradient) return null;
   // Draw the glass far off the canvas and keep only its blurred shadow, shifted back into place.
   const off = w + 2 * pad + 50;
-  ctx.shadowColor = GLOW_COLOUR;
+  ctx.shadowColor = 'white';
   ctx.shadowBlur = GLOW_BLUR;
   ctx.shadowOffsetX = off;
   for (let i = 0; i < 2; i++) ctx.drawImage(mask, pad - off, pad); // twice, for a fuller glow
   ctx.shadowColor = 'transparent';
+  // Colour it like the liquid: keep the glow's shape, paint the gradient into it.
+  const colour = ctx.createLinearGradient(0, pad + glassTop, 0, pad + glassBottom); // over the glass, not the whole lamp
+  for (const [at, c] of GLOW_STOPS) colour.addColorStop(at, c);
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = colour;
+  ctx.fillRect(0, 0, w + 2 * pad, h + 2 * pad);
   // Brighter toward the bulb: fade the glow out toward the cap.
-  const g = ctx.createLinearGradient(0, 0, 0, h + 2 * pad);
+  const g = ctx.createLinearGradient(0, pad + glassTop, 0, pad + glassBottom);
   g.addColorStop(0, 'rgba(0, 0, 0, 0.35)');
   g.addColorStop(1, 'rgba(0, 0, 0, 1)');
   ctx.globalCompositeOperation = 'destination-in';
@@ -324,7 +332,7 @@ export class Lamp extends Phaser.Scene {
     this.wax = createWax({ profile, reduced, warm: LAMP_WARM_START }); // opens mid-flow
     this.view = createWaxView(this, { x, y, width: data.width, height: data.height, profile, reduced, glowLevel: LAMP_GLOW_LEVEL });
     // The lamp's light glowing through the glass (Amanda, Dec 9), behind the liquid.
-    const glow = LAMP_GLOW_ALPHA[LAMP_GLOW_LEVEL] > 0 && glassGlowTexture(this, KEYS.glass, GLOW_PAD);
+    const glow = LAMP_GLOW_ALPHA[LAMP_GLOW_LEVEL] > 0 && glassGlowTexture(this, KEYS.glass, GLOW_PAD, profile.top, profile.bottom);
     if (glow) {
       this.glow = this.add.image(x - glow.pad, y - glow.pad, glow.key)
         .setOrigin(0)
