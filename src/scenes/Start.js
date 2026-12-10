@@ -41,11 +41,12 @@ import {
   UI_RELEASE_DATE,
   UI_VERSION_FONT,
   CHILL_ENABLED,
+  LAMP_ENABLED,
   STORAGE_MODE,
   UI_MODE_LABELS,
   tagLook,
 } from '../config.js';
-import { resolveMode } from '../logic/chill.js';
+import { resolveMode, availableModes } from '../logic/chill.js';
 import { PALETTE } from '../palette.js';
 import { theme } from '../theme/index.js';
 import { hashString } from '../theme/shapes.js';
@@ -62,6 +63,7 @@ import {
   minTapGamePx,
   truncateToWidth,
   logoLayout,
+  modeTagWidth,
 } from '../logic/ui-layout.js';
 import {
   resolveSelection,
@@ -74,6 +76,7 @@ import {
   takeOnceData,
 } from '../logic/ui-screens.js';
 
+const MODE_SCENES = { sprint: 'Sprint', chill: 'Chill', lamp: 'Lamp' };
 const CONTENT_W = GAME_WIDTH - UI_SIDE_MARGIN * 2;
 
 // Start: logo, Tek popping up to invite play (tap her to start), and the dog picker.
@@ -104,7 +107,7 @@ export class Start extends Phaser.Scene {
     this.selection = opening ? openingSelection(this.roster) : resolveSelection(storage.get(STORAGE_DOG), this.roster);
     if (data.select && this.roster.some((d) => d.id === data.select)) this.selection = data.select;
     storage.set(STORAGE_DOG, this.selection);
-    this.mode = resolveMode(storage.get(STORAGE_MODE), CHILL_ENABLED);
+    this.mode = resolveMode(storage.get(STORAGE_MODE), { chill: CHILL_ENABLED, lamp: LAMP_ENABLED });
 
     this.buildLogo();
     this.buildPicker();
@@ -251,7 +254,7 @@ export class Start extends Phaser.Scene {
         .setOrigin(0.5, 1),
     );
     let top = title.y - title.height;
-    if (CHILL_ENABLED) top = this.buildModeSwitch(top - rowGap, { chipH, hitH, look }, keep);
+    if (CHILL_ENABLED || LAMP_ENABLED) top = this.buildModeSwitch(top - rowGap, { chipH, hitH, look }, keep);
     this.pickerRect = { x: 0, y: top, w: GAME_WIDTH, h: GAME_HEIGHT - top };
     this.fitLogo();
 
@@ -260,15 +263,15 @@ export class Start extends Phaser.Scene {
   }
 
   /**
-   * The Sprint | Chill switch, two tags side by side, bottom edge at `bottom`.
+   * The Sprint | Chill | Lamp switch, tags side by side (Lamp only when on), bottom edge at `bottom`.
    * The chosen one looks like a chosen dog (outline + tick, not colour alone). Returns its top.
    */
   buildModeSwitch(bottom, { chipH, hitH, look }, keep) {
     const { style } = theme();
-    const modes = ['sprint', 'chill'];
+    const modes = availableModes({ chill: CHILL_ENABLED, lamp: LAMP_ENABLED });
     const labels = modes.map((m) => keep(this.add.text(0, 0, UI_MODE_LABELS[m], textStyle(look.font, { align: 'center' })).setOrigin(0.5).setDepth(1)));
-    const w = Math.max(hitH, ...labels.map((t) => t.width)) + look.pad * 2 + 16;
-    const x0 = GAME_WIDTH / 2 - w - UI_CHIP_GAP / 2;
+    const w = modeTagWidth(labels.map((t) => t.width), hitH, look.pad);
+    const x0 = (GAME_WIDTH - (modes.length * w + (modes.length - 1) * UI_CHIP_GAP)) / 2;
     const y = bottom - chipH;
     modes.forEach((m, i) => {
       const x = x0 + i * (w + UI_CHIP_GAP);
@@ -362,7 +365,7 @@ export class Start extends Phaser.Scene {
     this.tekImage.on('pointerup', () => {
       if (!this.tekActive || this.busy) return;
       this.tekActive = false;
-      this.scene.start(this.mode === 'chill' ? 'Chill' : 'Sprint', { selection: this.selection });
+      this.scene.start(MODE_SCENES[this.mode] ?? 'Sprint', { selection: this.selection });
     });
 
     this.photoIndex = Math.floor(Math.random() * this.host.photos.length);

@@ -197,6 +197,8 @@ export const PHOTO_MAX_FILE_BYTES = 40 * 1024 * 1024; // bigger picks get the fr
 // CHILL_ENABLED = false hides the Sprint | Chill switch, and the game is Sprint-only again.
 export const CHILL_ENABLED = true;
 export const STORAGE_MODE = 'boopity.mode';
+// Lamp (the desk toy) comes after the beta: off by default. Dev only: ?lamp=1 turns it on.
+export const LAMP_ENABLED = !!(import.meta.env?.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('lamp') === '1');
 // Each pass gets its own gentle speed (screen widths per second; Sprint starts at 0.25), and now and
 // then a "zoomie" (Amanda, Dec 6: "a little faster here and there, nothing frantic").
 export const CHILL_SPEED_MIN = 0.17;
@@ -239,7 +241,7 @@ export const SCREEN_BGS = {
   lamp: 'moon', // Amanda's pink moon sky, dimmed to dusk (LAMP_BG_DIM). Dev: ?lampbg=lamp-room tries her room
 };
 export const UI_CHILL_RESULTS_TITLE = 'All done!'; // Sprint's is "Time's up!" (placeholder wording)
-export const UI_MODE_LABELS = { sprint: 'Sprint', chill: 'Chill' };
+export const UI_MODE_LABELS = { sprint: 'Sprint', chill: 'Chill', lamp: 'Lamp' };
 
 // ---------------------------------------------------------------------------
 // Lamp mode (Dec 9): the dog floats as a bubble among the wax in Amanda's lava lamp.

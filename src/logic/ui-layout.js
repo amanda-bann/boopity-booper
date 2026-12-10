@@ -1,5 +1,8 @@
 // Pure layout helpers for the UI screens (no Phaser). Rects are { x, y, w, h } with x, y top-left.
 
+/** Width of one start-screen mode tag: the widest label (or the tap height) plus padding. */
+export const modeTagWidth = (labelWidths, hitH, pad) => Math.max(hitH, ...labelWidths) + pad * 2 + 16;
+
 export const rectsOverlap = (a, b) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 

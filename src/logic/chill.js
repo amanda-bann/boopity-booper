@@ -107,4 +107,5 @@ export function floatStep(p, dist, { bounds, hw, width }) {
 export const bobOffset = (t, amp, hz) => amp * Math.sin(2 * Math.PI * hz * t);
 
 /** 'sprint' unless the saved mode is 'chill' (and Chill is on). */
-export const resolveMode = (saved, enabled) => (enabled && saved === 'chill' ? 'chill' : 'sprint');
+export const availableModes = ({ chill, lamp }) => ['sprint', ...(chill ? ['chill'] : []), ...(lamp ? ['lamp'] : [])];
+export const resolveMode = (saved, enabled) => (availableModes(enabled).includes(saved) ? saved : 'sprint');

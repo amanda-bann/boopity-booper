@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pickSpot, wrapRows, rectsOverlap, rectInside, fitScale, minTapGamePx, truncateToWidth, logoLayout } from '../src/logic/ui-layout.js';
+import { pickSpot, wrapRows, rectsOverlap, rectInside, fitScale, minTapGamePx, truncateToWidth, logoLayout, modeTagWidth } from '../src/logic/ui-layout.js';
 
 const seq = (vals) => {
   let i = 0;
@@ -130,5 +130,16 @@ describe('logoLayout', () => {
     expect(l.top).toBe(16);
     expect(l.maxW).toBe(448);
     expect(l.top + l.maxH).toBeLessThanOrEqual(260);
+  });
+});
+
+describe('mode tags', () => {
+  it('three mode tags fit the content width on the smallest phone', () => {
+    const se = 1280 / 547; // same smallest phone as minTapGamePx above
+    const look = { h: 70, pad: 26 };
+    const hitH = minTapGamePx(look.h, se, 46);
+    const w = modeTagWidth([90, 80, 70], hitH, look.pad); // generous label widths at font 30
+    const contentW = 720 - 2 * 16; // CONTENT_W = GAME_WIDTH - UI_SIDE_MARGIN * 2 (Start.js)
+    expect(w * 3 + 16 * 2).toBeLessThanOrEqual(contentW);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { movePlanner, passSpeed, balloonStart, balloonStep, edgePeek, floatStart, floatStep, bobOffset, resolveMode } from '../src/logic/chill.js';
+import { movePlanner, passSpeed, balloonStart, balloonStep, edgePeek, floatStart, floatStep, bobOffset, resolveMode, availableModes } from '../src/logic/chill.js';
 
 const seq = (...vals) => {
   let i = 0;
@@ -130,10 +130,10 @@ describe('bobOffset and resolveMode', () => {
     expect(bobOffset(1 / (4 * 0.3), 22, 0.3)).toBeCloseTo(22);
   });
   it('is Sprint unless Chill is saved and switched on', () => {
-    expect(resolveMode('chill', true)).toBe('chill');
-    expect(resolveMode('chill', false)).toBe('sprint');
-    expect(resolveMode(null, true)).toBe('sprint');
-    expect(resolveMode('nonsense', true)).toBe('sprint');
+    expect(resolveMode('chill', { chill: true })).toBe('chill');
+    expect(resolveMode('chill', { chill: false })).toBe('sprint');
+    expect(resolveMode(null, { chill: true })).toBe('sprint');
+    expect(resolveMode('nonsense', { chill: true })).toBe('sprint');
   });
 });
 
@@ -152,5 +152,17 @@ describe('a float-by always ends', () => {
         expect(steps).toBeLessThanOrEqual(230);
       }
     }
+  });
+});
+
+describe('availableModes and resolveMode with Lamp', () => {
+  it('availableModes lists sprint, then chill and lamp when on', () => {
+    expect(availableModes({ chill: false, lamp: false })).toEqual(['sprint']);
+    expect(availableModes({ chill: true, lamp: false })).toEqual(['sprint', 'chill']);
+    expect(availableModes({ chill: true, lamp: true })).toEqual(['sprint', 'chill', 'lamp']);
+  });
+  it('resolveMode keeps a saved lamp only when Lamp is on', () => {
+    expect(resolveMode('lamp', { chill: true, lamp: true })).toBe('lamp');
+    expect(resolveMode('lamp', { chill: true, lamp: false })).toBe('sprint');
   });
 });
