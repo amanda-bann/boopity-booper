@@ -2,7 +2,8 @@
 // The positions come from src/logic/lampSim.js (createWax); this file only renders them.
 //
 // Two renderers, same look as far as each can:
-// - 'shader' (WebGL): a metaball fragment shader. Each wax blob adds r² / |p - c|² to a field;
+// - 'shader' (WebGL): a metaball fragment shader. Each wax blob adds r² / |p - c|² to a field
+//   (computed as 1 / |(p - c) / r|², so the numbers stay small on 16-bit GPUs);
 //   wax where the field reaches 1, with a soft edge, so blobs melt into each other. It renders
 //   at half resolution into its own texture (setRenderToTexture) and is OFF the display list, so
 //   Phaser never runs it by itself: it runs once per redraw (LAMP_WAX_FPS), and between redraws
@@ -38,6 +39,10 @@ const RINGS = [
   [0.85, 0.85],
 ]; // the circles: [radius scale, alpha], outside in
 const SHADER_SCALE = 0.5; // the shader renders at half resolution (the wax is soft anyway)
+const BREATHE_RATE = 0.0005; // the glow's breathing, rad per ms ...
+// ... so it repeats every this many ms. The time uniform wraps at it: small and continuous, so
+// it never overflows a GPU whose mediump float is 16-bit (max 65504, i.e. ~65 s of raw ms).
+export const BREATHE_PERIOD_MS = (2 * Math.PI) / BREATHE_RATE;
 
 const rgb = (hex) => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
 const vec3 = (hex) => `vec3(${rgb(hex).map((c) => (c / 255).toFixed(4)).join(', ')})`;
@@ -49,7 +54,11 @@ const smooth = (a, b, v) => {
 };
 
 const FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform vec3 uBlobs[${MAX_BLOBS}]; // x, y, r in lamp px
 uniform float uSq[${MAX_BLOBS}];   // height / width of each blob
 uniform float uCount;
@@ -57,7 +66,7 @@ uniform vec4 uBox;      // the glass's bounding box in lamp px: left, top, width
 uniform vec2 uLamp;     // the lamp image size (the mask covers all of it)
 uniform vec2 uGlass;    // the glass top and bottom, lamp px
 uniform float uHasMask;
-uniform float uTime;
+uniform float uTime;    // ms, wrapped at BREATHE_PERIOD_MS
 uniform float uBreathe; // 0 with reduced motion
 uniform sampler2D uMask;
 uniform sampler2D uLiquid; // the liquid layer (premultiplied), over uBox
@@ -78,16 +87,17 @@ void main() {
   float f = 0.0;
   for (int i = 0; i < ${MAX_BLOBS}; i++) {
     if (float(i) >= uCount) break;
-    vec2 d = p - uBlobs[i].xy;
+    // Scale-free: the offset in blob radii, so no big numbers (|d|^2 in px would overflow fp16).
+    vec2 d = (p - uBlobs[i].xy) / uBlobs[i].z;
     d.y /= uSq[i];
-    f += uBlobs[i].z * uBlobs[i].z / max(dot(d, d), 1.0);
+    f += 1.0 / max(dot(d, d), 0.0001);
   }
 
   float h = clamp((p.y - uGlass.x) / (uGlass.y - uGlass.x), 0.0, 1.0); // 0 cap .. 1 base
   vec3 wax = h < 0.5 ? mix(WAX_TOP, WAX_MID, h * 2.0) : mix(WAX_MID, WAX_BASE, h * 2.0 - 1.0);
   wax = mix(wax, WAX_BASE, 0.2 * smoothstep(1.0, 6.0, f)); // a lit core, so it reads as soft
   float w = smoothstep(0.85, 1.15, f);
-  w *= 1.0 + uBreathe * 0.04 * sin(uTime * 0.0005); // the faintest breathing of the glow
+  w *= 1.0 + uBreathe * 0.04 * sin(uTime * ${BREATHE_RATE.toFixed(6)}); // the faintest breathing of the glow
 
   vec4 liquid = texture2D(uLiquid, uv);
   vec4 col = mix(liquid, vec4(wax, 1.0), clamp(w, 0.0, 1.0)); // wax over liquid, premultiplied
@@ -246,7 +256,7 @@ export function createWaxView(
             sq[i] = b.sq ?? 1;
           }
           shader.setUniform('uCount.value', n);
-          shader.setUniform('uTime.value', wax.timeMs ?? 0);
+          shader.setUniform('uTime.value', (wax.timeMs ?? 0) % BREATHE_PERIOD_MS);
           snapshot();
         },
       };

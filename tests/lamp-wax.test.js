@@ -197,6 +197,41 @@ describe('createWaxView', () => {
     expect(shader.uniforms['uSq.value'][2]).toBeCloseTo(b.sq ?? 1);
   });
 
+  it('keeps the time uniform small: wrapped, still under 20000 after 10 minutes', () => {
+    const scene = fakeScene();
+    const view = createWaxView(scene, VIEW);
+    const shader = scene.made.shaders[0];
+    const times = [];
+    const set = shader.setUniform;
+    shader.setUniform = (k, v) => {
+      if (k === 'uTime.value') times.push(v);
+      return set(k, v);
+    };
+    const rng = seq();
+    const wax = createWax({ profile, rng });
+    for (let ms = 0; ms < 600_000; ms += 33) {
+      stepWax(wax, 33, rng);
+      view.draw(wax, 33);
+    }
+    expect(wax.timeMs).toBeGreaterThan(590_000);
+    expect(times.length).toBeGreaterThan(1000);
+    for (const t of times) {
+      expect(Number.isFinite(t)).toBe(true);
+      expect(t).toBeGreaterThanOrEqual(0);
+      expect(t).toBeLessThan(20000);
+    }
+  });
+
+  it('the shader asks for high precision where there is any, and its field is scale-free', () => {
+    const scene = fakeScene();
+    createWaxView(scene, VIEW);
+    const src = scene.add.shader.mock.calls[0][0].fragmentSrc;
+    expect(src).toMatch(/#ifdef GL_FRAGMENT_PRECISION_HIGH\s+precision highp float;\s+#else\s+precision mediump float;\s+#endif/);
+    // No r * r / |d|^2 (|d|^2 overflows fp16 past ~256 px): each blob's offset is divided by its r first.
+    expect(src).not.toMatch(/uBlobs\[i\]\.z \* uBlobs\[i\]\.z/);
+    expect(src).toMatch(/\/ uBlobs\[i\]\.z/);
+  });
+
   it('clips the shader with the glass polygon when the mask texture is missing', () => {
     const scene = fakeScene({ hasMask: false });
     const view = createWaxView(scene, VIEW);
