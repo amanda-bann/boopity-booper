@@ -75,3 +75,4 @@ Current picks (WIP, Dec 9): **title orange-2** (bright orange, indigo outline), 
 - **Fixed Dec 9 (committed):** "… is saved on this device" no longer comes back on every return Home; Chill music now plays on every visit, not just the first after a refresh (it had nothing to do with pets). "All done!" after Chill now shows Chill's clouds. **Waiting for your test** on laptop and iPhone.
 - **Built Dec 9 (committed):** the selected dog pops up on the start screen; Random = a different dog each time; opening the game picks your newest pet, else Tek; removing a pet goes back to the newest remaining pet, else Tek. **Waiting for your test.**
 - **Built Dec 9 (committed):** Sprint shows a new photo every 3 boops (every boop was too busy); on Random, a random pet. You playtested 1-5 and kept **3**.
+- **iPhone check passed (Dec 9):** the new look, the fixes, the selected dog popping up, Random in Sprint. Back to the Lamp brainstorm.
