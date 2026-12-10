@@ -83,5 +83,9 @@ export default defineConfig(({ command, isPreview }) => ({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.js'],
+    // GitHub's runners are slower than a Mac: the Lamp wax simulations (10 minutes of steps,
+    // 2.3 s locally) went past Vitest's 5 s default there and failed the first deploy (Dec 10).
+    // The limit only exists to catch a test that hangs; 20 s still does that.
+    testTimeout: 20000,
   },
 }));
