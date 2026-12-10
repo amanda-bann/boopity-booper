@@ -1,5 +1,5 @@
 // "Rose" (Dec 9, 2026, Amanda's pick, work in progress): deep indigo text and outlines (the title's
-// outline and the sign-off), rose buttons from the moon sky, a peach "+ Your pet" tag (the lightest
+// outline and the sign-off), peach buttons and "+ Your pet" tag (the lightest
 // colour of the orange title). Replaced "Meadow Zing" (green / gold, Dec 4), which didn't suit the
 // moon start screen; dev ?palette=meadow shows it again.
 import { DEV_CREAM } from './dev/warmLook.js';
@@ -10,8 +10,8 @@ export const PALETTE = {
   bg: '#DBF7BE', // soft spring green: the fallback wash (only if a painting fails to load)
   bgDeep: '#C9B0D6', // soft lavender: the muted sound sticker, soft fills
   text: '#1F1D4A', // deep indigo: all text and outlines
-  button: '#F4A6BC', // rose
-  buttonDeep: '#D9789A',
+  button: '#FFC98A', // peach, like the "+ Your pet" tag: buttons on Sprint, Chill, pet and score screens (Amanda, Dec 9; was rose)
+  buttonDeep: '#F2A65E',
   accent: '#EF7340', // warm orange: "achoo!", highlights
   accentSoft: '#FBE1E8', // pale blush: selected chip
   addTag: '#FFC98A', // peach: the "+ Your pet" tag

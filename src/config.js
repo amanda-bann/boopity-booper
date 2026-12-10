@@ -227,7 +227,7 @@ export const CHILL_MUSIC_VOLUME = 0.4;
 // is retired and never used. Dev: ?<screen>bg=<name> tries a painting on one screen.
 export const SCREEN_BGS = {
   loading: 'moon', // flows into the start screen (Dec 9)
-  start: 'moon', // pink cloudy sky with a moon, centre crop (Dec 9)
+  start: 'wash', // Amanda's original painting, sunset into meadow (Dec 9 evening: back from the moon, "more dynamic"). Source: raw-photos/background/old-v/BB-bkgrnd-wash-1.png, bottom crop
   sprint: 'rainbow', // lavender and peach sky, rainbow top to bottom (Dec 9)
   results: 'rainbow', // Time's up! / All done!
   chill: 'chill', // lavender and pink clouds (Dec 7)
