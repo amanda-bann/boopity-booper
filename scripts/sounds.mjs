@@ -1,4 +1,5 @@
-// npm run sounds              the sounds the game plays (GAME_SOUNDS: boop, sneeze)
+// npm run sounds              the sounds the game plays (GAME_SOUNDS: boop, sneeze;
+//                             plus OPTIONAL_SOUNDS: bloop, if raw-sounds/bloop/ exists)
 // npm run sounds -- <name>    just raw-sounds/<name>/, e.g. a new huff to try out
 //
 // Reads Amanda's recordings (gitignored; the first audio file in each folder) and writes
@@ -22,11 +23,14 @@ const EXTS = new Set(['.m4a', '.wav', '.aif', '.aiff', '.caf', '.mp3', '.mp4', '
 
 // Peak level in dBFS per sound. The sneeze is the loudest on purpose (it should stand
 // out); a huff, if one comes back, is soft. Tune here, then rerun.
-export const TARGETS = { boop: -3, sneeze: -1, huff: -5 };
+export const TARGETS = { boop: -3, sneeze: -1, huff: -5, bloop: -6 };
 
 // What the game loads (src/scenes/Preload.js). Other raw-sounds/ folders, such as huff/
 // (out for now, Dec 4), are only processed when named, so they never ship by accident.
 export const GAME_SOUNDS = ['boop', 'sneeze'];
+// Lamp mode's wax sound. Optional: it is processed by a plain `npm run sounds` when
+// raw-sounds/bloop/ exists and skipped quietly when not, and the game copes without it.
+export const OPTIONAL_SOUNDS = ['bloop'];
 const DEFAULT_TARGET = -3;
 
 const WIN = Math.round(RATE * 0.01); // 10 ms loudness windows
@@ -128,7 +132,7 @@ export function writeWav16(samples, rate = RATE) {
 
 async function main() {
   const only = process.argv[2];
-  const names = only ? [only] : GAME_SOUNDS;
+  const names = only ? [only] : [...GAME_SOUNDS, ...OPTIONAL_SOUNDS];
   await mkdir(OUT, { recursive: true });
   const tmp = await mkdtemp(path.join(tmpdir(), 'bb-sounds-'));
   try {

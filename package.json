@@ -17,7 +17,8 @@
     "music:dream": "node scripts/music-chill-dream.mjs",
     "placeholders": "node scripts/make-placeholders.mjs",
     "size": "node scripts/check-size.mjs",
-    "backgrounds": "node scripts/backgrounds.mjs"
+    "backgrounds": "node scripts/backgrounds.mjs",
+    "lamp": "node scripts/lamp.mjs"
   },
   "engines": {
     "node": ">=20"
