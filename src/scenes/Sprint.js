@@ -35,6 +35,7 @@ import {
 import { addBackground, addButton, textStyle, cssToGame } from '../ui.js';
 import { PALETTE, hex } from '../palette.js';
 import { theme } from '../theme/index.js';
+import { addPauseButton, openPauseMenu, PAUSE_DEPTH, PAUSE_SIZE, PAUSE_X } from '../theme/pauseMenu.js';
 import { isBoop, isMousePointer, noseCentre } from '../logic/hitbox.js';
 import { speedAt, speedFraction } from '../logic/speed.js';
 import { RoundState, sneezeSpacing } from '../logic/round.js';
@@ -59,9 +60,6 @@ const DEV_ALWAYS_SNEEZE = import.meta.env.DEV && typeof location !== 'undefined'
 
 const DOG_DEPTH = 10;
 const HUD_DEPTH = 100;
-const PAUSE_DEPTH = 300; // the pause screen, above everything in this scene
-const PAUSE_SIZE = 68; // the pause sticker (its tap area never goes under 46 CSS px)
-const PAUSE_X = 20 + PAUSE_SIZE / 2;
 // Slightly smaller HUD text than Chill's, so pause + Time + Boops fit beside the mute button.
 const SPRINT_HUD_TEXT = HUD_TEXT_SIZE - 6;
 
@@ -149,13 +147,7 @@ export class Sprint extends Phaser.Scene {
     const g = this.add.graphics().setDepth(HUD_DEPTH);
     const y = (HUD_HEIGHT - 6) / 2;
     // Pause sticker, top left: freezes the round and offers Keep playing / Home.
-    this.pauseBtn = addButton(this, PAUSE_X, y, '', () => this.openPause(), { w: PAUSE_SIZE, h: PAUSE_SIZE, size: 10, fill: PALETTE.white });
-    this.pauseBtn.container.setDepth(HUD_DEPTH + 2);
-    const bars = this.add.graphics();
-    bars.fillStyle(hex(PALETTE.text), 1);
-    bars.fillRoundedRect?.(-13, -16, 9, 32, 3);
-    bars.fillRoundedRect?.(4, -16, 9, 32, 3);
-    this.pauseBtn.container.add?.(bars);
+    this.pauseBtn = addPauseButton(this, { y, depth: HUD_DEPTH + 2, onTap: () => this.openPause() });
     this.timeText = this.add
       .text(PAUSE_X + PAUSE_SIZE / 2 + 28, y, '', textStyle(SPRINT_HUD_TEXT))
       .setOrigin(0, 0.5)
@@ -318,24 +310,14 @@ export class Sprint extends Phaser.Scene {
     this.time.paused = true;
     this.swapTimer?.paused !== undefined && (this.swapTimer.paused = true);
 
-    const cx = GAME_WIDTH / 2;
-    const cy = GAME_HEIGHT * 0.45;
-    const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, hex(PALETTE.text), 0.35).setOrigin(0).setDepth(PAUSE_DEPTH);
-    dim.setInteractive(); // swallows taps so nothing underneath reacts
-    const title = this.add.text(cx, cy - 170, 'Paused', textStyle(64)).setOrigin(0.5).setDepth(PAUSE_DEPTH + 2).setAngle(-2);
-    const card = this.add.graphics().setDepth(PAUSE_DEPTH + 1);
-    theme().style.drawPanel?.(card, { cx, cy: cy - 170, w: title.width + 70, h: title.height + 24, angle: -2 });
-    const opts = { w: 420, h: 104, size: 40 };
-    const keep = addButton(this, cx, cy, 'Keep playing', () => this.closePause(), { ...opts, fill: PALETTE.button });
-    const home = addButton(this, cx, cy + 140, 'Home', () => this.goHome(), { ...opts, fill: PALETTE.white });
-    // The tap zones must sit above the dim layer too, or the dim (interactive, to swallow taps) gets them first.
-    for (const b of [keep, home]) (b.container.setDepth(PAUSE_DEPTH + 2), b.zone.setDepth(PAUSE_DEPTH + 3));
-    this.pauseLayer = [dim, title, card, keep.container, keep.zone, home.container, home.zone];
+    this.pauseMenu = openPauseMenu(this, { depth: PAUSE_DEPTH, onKeep: () => this.closePause(), onHome: () => this.goHome() });
+    this.pauseLayer = this.pauseMenu.objects; // [0] is the dim layer (tests read it)
   }
 
   closePause() {
     if (!this.userPaused || this.leaving) return;
-    this.pauseLayer?.forEach((o) => o.destroy());
+    this.pauseMenu?.destroy();
+    this.pauseMenu = null;
     this.pauseLayer = null;
     this.userPaused = false;
     this.time.paused = false;
