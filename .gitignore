@@ -21,3 +21,6 @@ public/assets/ui/bg-compare/
 public/assets/ui/title-options/
 design/title/profile/
 design/title/*.png
+
+# Git worktrees for isolated feature work
+.worktrees/
