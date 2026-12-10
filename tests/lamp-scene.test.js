@@ -35,7 +35,7 @@ vi.mock('../src/fx/lampWax.js', () => ({
   }),
 }));
 
-import { Lamp } from '../src/scenes/Lamp.js';
+import { Lamp, forgetMissingBloop } from '../src/scenes/Lamp.js';
 import * as C from '../src/config.js';
 
 const GLASS = JSON.parse(readFileSync(new URL('../public/assets/lamp/glass.json', import.meta.url)));
@@ -172,6 +172,7 @@ const tap = (s, x, y) => s.input.emit('pointerdown', { x, y });
 const tapZone = (z) => z.emit('pointerup', { x: z.x, y: z.y });
 
 afterEach(() => {
+  forgetMissingBloop(); // a module-level session memory: each test starts fresh
   views.length = 0;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -288,6 +289,7 @@ describe('Lamp scene', () => {
     finishLoad(d, dev);
     expect(d.sound.decodeAudio).not.toHaveBeenCalled();
     expect(d.built).toBe(true);
+    forgetMissingBloop(); // (the page answer marks it missing for the session: tested below)
     // Art cached, no bloop yet: builds at once and still asks for the bloop.
     const c = makeLamp();
     expect(c.built).toBe(true);
@@ -296,6 +298,41 @@ describe('Lamp scene', () => {
     // Everything cached: no download at all.
     const all = makeLamp({ game: fakeGame({ bloop: true }) });
     expect(all.load.start).not.toHaveBeenCalled();
+  });
+
+  it('a missing bloop (404) is remembered for the session: later visits do not ask again', () => {
+    const game = fakeGame({ art: false });
+    const s = makeLamp({ game });
+    expect(s.load.binary).toHaveBeenCalledTimes(1);
+    s.load.emit('loaderror', { key: 'lamp-bloop-data', src: C.LAMP_ART.bloop });
+    finishLoad(s, game);
+    s.events.emit('shutdown');
+    const next = makeLamp({ game }); // art cached now, bloop known missing: no download at all
+    expect(next.built).toBe(true);
+    expect(next.load.binary).not.toHaveBeenCalled();
+    expect(next.load.start).not.toHaveBeenCalled();
+    // A new session (fresh module state) asks again.
+    forgetMissingBloop();
+    expect(makeLamp({ game }).load.binary).toHaveBeenCalledTimes(1);
+  });
+
+  it('a bloop answered with a web page (dev server) is remembered as missing too', () => {
+    const game = fakeGame({ art: false });
+    const s = makeLamp({ game });
+    game.binary.set('lamp-bloop-data', new TextEncoder().encode('<!DOCTYPE html>').buffer);
+    finishLoad(s, game);
+    expect(s.sound.decodeAudio).not.toHaveBeenCalled();
+    const next = makeLamp({ game });
+    expect(next.load.binary).not.toHaveBeenCalled();
+  });
+
+  it('a real bloop is not marked missing (it is cached and played instead)', () => {
+    const game = fakeGame({ art: false });
+    const s = makeLamp({ game });
+    game.binary.set('lamp-bloop-data', new TextEncoder().encode('RIFF....WAVEfmt ').buffer);
+    finishLoad(s, game);
+    expect(game.audio.has('bloop')).toBe(true);
+    expect(makeLamp({ game }).load.start).not.toHaveBeenCalled();
   });
 
   it('Random picks one dog for the visit', () => {

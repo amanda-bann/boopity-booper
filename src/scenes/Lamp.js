@@ -33,6 +33,14 @@ const KEYS = { metal: 'lamp-metal', glass: 'lamp-glass', data: 'lamp-glass-data'
 const BLOOP_DATA = 'lamp-bloop-data'; // the bloop's bytes, before decoding
 const OPTIONAL = new Set([KEYS.reflections, BLOOP_DATA]); // missing: Lamp goes on quietly without them
 
+// Set once the bloop turns out to be missing (a 404, or the dev server's page instead of a sound),
+// so later Lamp visits this session don't ask for it again. A reload asks again.
+let bloopMissing = false;
+/** Forget a missing bloop, as a reload would (tests). */
+export function forgetMissingBloop() {
+  bloopMissing = false;
+}
+
 /**
  * The dog bubble's diameter: LAMP_DOG_D, or less in a narrow glass (0.85 of its narrowest width
  * over the middle 80% of its height, so it has room to drift; the narrow join under the cap and
@@ -128,10 +136,10 @@ export class Lamp extends Phaser.Scene {
 
   // ---- Lazy loading (like Chill's music) ---------------------------------------
 
-  /** Download what's missing: the art (unless cached) and the bloop (until it exists). */
+  /** Download what's missing: the art (unless cached) and the bloop (until it exists, or is known missing). */
   loadArt() {
     const L = this.load;
-    const wantBloop = !this.cache.audio.exists(KEYS.bloop) && typeof this.sound.decodeAudio === 'function'; // Web Audio only
+    const wantBloop = !bloopMissing && !this.cache.audio.exists(KEYS.bloop) && typeof this.sound.decodeAudio === 'function'; // Web Audio only
     if (this.hasArt() && !wantBloop) return;
     L.setPath(import.meta.env.BASE_URL);
     if (!this.textures.exists(KEYS.metal)) L.image(KEYS.metal, LAMP_ART.metal);
@@ -152,13 +160,21 @@ export class Lamp extends Phaser.Scene {
   decodeBloop() {
     const data = this.cache.binary.get(BLOOP_DATA);
     this.cache.binary.remove(BLOOP_DATA);
-    if (!(data instanceof ArrayBuffer) || !data.byteLength || this.cache.audio.exists(KEYS.bloop)) return;
+    if (this.cache.audio.exists(KEYS.bloop)) return;
+    if (!(data instanceof ArrayBuffer) || !data.byteLength) {
+      if (data !== undefined) bloopMissing = true; // an empty answer (a 404 never reaches the cache)
+      return;
+    }
     const head = String.fromCharCode(...new Uint8Array(data, 0, Math.min(64, data.byteLength)));
-    if (head.trimStart().startsWith('<')) return; // a web page, not a sound
+    if (head.trimStart().startsWith('<')) {
+      bloopMissing = true; // a web page, not a sound
+      return;
+    }
     this.sound.decodeAudio(KEYS.bloop, data); // into the audio cache, for this and later visits
   }
 
   onLoadError(file) {
+    if (file?.key === BLOOP_DATA) bloopMissing = true;
     if (OPTIONAL.has(file?.key)) return;
     console.warn(`Could not load ${file?.key} (${file?.src})`);
   }
