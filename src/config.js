@@ -239,3 +239,16 @@ export const SCREEN_BGS = {
 };
 export const UI_CHILL_RESULTS_TITLE = 'All done!'; // Sprint's is "Time's up!" (placeholder wording)
 export const UI_MODE_LABELS = { sprint: 'Sprint', chill: 'Chill' };
+
+// ---------------------------------------------------------------------------
+// Lamp mode (Dec 9): the dog floats as a bubble among the wax in Amanda's lava lamp.
+// Distances are lamp-image px (public/assets/lamp/glass.json); reduced motion halves the speeds.
+export const LAMP_WAX_COUNT = 6; // plain wax blobs (the dog-blob is extra)
+export const LAMP_RISE_PX_S = 14; // how fast a wax blob rises, about
+export const LAMP_DOG_SPEED_SCALE = 0.7; // the dog rises, pools and sinks at this share of the wax's speed
+export const LAMP_POKE_PUSH = 60; // a poke pushes the dog away from the finger at this many px/s ...
+export const LAMP_POKE_DECAY_MS = 900; // ... halving every this many ms (thick liquid)
+export const LAMP_WOBBLE = 0.03; // idle wobble of the dog's rim (+/- scale)
+export const LAMP_JIGGLE = 0.12; // the poke jiggle's peak (+/- scale), none with reduced motion
+export const LAMP_JIGGLE_MS = 600; // the poke jiggle is over in this long
+export const LAMP_WAX_FPS = 30; // the wax field redraws at this rate (battery); the dog stays at full rate
