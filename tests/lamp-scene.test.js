@@ -35,7 +35,7 @@ vi.mock('../src/fx/lampWax.js', () => ({
   }),
 }));
 
-import { Lamp, forgetMissingBloop } from '../src/scenes/Lamp.js';
+import { Lamp, forgetMissingBloop, bubbleFrame } from '../src/scenes/Lamp.js';
 import * as C from '../src/config.js';
 
 const GLASS = JSON.parse(readFileSync(new URL('../public/assets/lamp/glass.json', import.meta.url)));
@@ -109,6 +109,7 @@ function makeLamp({ game = fakeGame(), selection = 'tek', hudOver = false, roste
     add: {
       container: (x, y) => fakeGO({ x, y, add: () => {} }),
       rectangle: (x, y, w, h, color, alpha) => fakeGO({ x, y, w, h, color, alpha, kind: 'rect' }),
+      circle: (x, y, r, color) => fakeGO({ x, y, r, color, kind: 'circle' }),
       zone: (x, y, w, h) => {
         const ev = fakeEvents();
         const z = fakeGO({ x, y, w, h, on: ev.on.bind(ev), emit: ev.emit.bind(ev), getBounds: () => ({ contains: (px, py) => Math.abs(px - x) <= w / 2 && Math.abs(py - y) <= h / 2 }) });
@@ -494,5 +495,30 @@ describe('Lamp scene', () => {
     expect(s.texts.some((t) => /boop/i.test(t.text ?? ''))).toBe(false);
     expect(s.round).toBeUndefined();
     expect(s.fx).toBeUndefined();
+  });
+});
+
+// Amanda, Dec 9: show the dog's whole picture in the bubble (Snorri's ears were cut off by the
+// square around the nose), and give the dog a pinkish cast as if it's in the lamp.
+describe('Lamp dog bubble (Amanda, Dec 9)', () => {
+  it("bubbleFrame 'square': the whole picture fits the bubble's square edge to edge, centred", () => {
+    expect(bubbleFrame(400, 500, 'square')).toEqual({ side: 500, dx: 50, dy: 0 });
+    expect(bubbleFrame(600, 300, 'square')).toEqual({ side: 600, dx: 0, dy: 150 });
+  });
+  it("bubbleFrame 'circle': the whole picture fits inside the circle (its corners too)", () => {
+    const f = bubbleFrame(400, 300, 'circle');
+    expect(f.side).toBeCloseTo(500); // the picture's diagonal
+    expect(f.dx).toBeCloseTo(50);
+    expect(f.dy).toBeCloseTo(100);
+  });
+  it('a pink layer over the bubble, at LAMP_DOG_TINT, follows the dog under the rim', () => {
+    const s = makeLamp();
+    expect(s.tint).toBeTruthy();
+    expect(s.tint.alpha).toBeCloseTo(C.LAMP_DOG_TINT);
+    expect(s.tint.depth).toBeGreaterThan(s.bubble.depth);
+    expect(s.tint.depth).toBeLessThan(s.rim.depth);
+    s.update(0, 1000);
+    expect(s.tint.x).toBeCloseTo(s.bubble.x);
+    expect(s.tint.y).toBeCloseTo(s.bubble.y);
   });
 });

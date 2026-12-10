@@ -5,6 +5,9 @@ import {
   HUD_HEIGHT,
   MAX_FRAME_DELTA_MS,
   LAMP_DOG_D,
+  LAMP_BUBBLE_FIT,
+  LAMP_DOG_TINT,
+  LAMP_LIQUID_PINK,
   LAMP_TOP,
   LAMP_BG_DIM,
   LAMP_ART,
@@ -57,19 +60,27 @@ export function dogDiameter(profile) {
   return Math.min(LAMP_DOG_D, 0.85 * narrow);
 }
 
-/** A square of the photo around the nose (clamped to the photo), so the bubble is round, not oval. */
-function squareAroundNose(img, nose) {
+/**
+ * Where the dog's whole picture sits in the bubble's square canvas (Amanda, Dec 9: show the whole
+ * picture, not a square around the nose). 'square': the picture fits the square edge to edge;
+ * 'circle': it fits inside the circle, corners included. Returns { side, dx, dy } in picture px.
+ */
+export function bubbleFrame(w, h, fit = 'square') {
+  const side = fit === 'circle' ? Math.hypot(w, h) : Math.max(w, h);
+  return { side, dx: (side - w) / 2, dy: (side - h) / 2 };
+}
+
+/** The whole picture, centred in a square canvas (transparent round it), ready for bubbleCanvas. */
+function framedPicture(img) {
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
-  const side = Math.min(w, h);
   const c = typeof document !== 'undefined' ? document.createElement?.('canvas') : null;
   const ctx = c?.getContext?.('2d');
-  if (!ctx || !side) return null;
-  const sx = Math.min(w - side, Math.max(0, nose.x * w - side / 2));
-  const sy = Math.min(h - side, Math.max(0, nose.y * h - side / 2));
-  c.width = side;
-  c.height = side;
-  ctx.drawImage(img, sx, sy, side, side, 0, 0, side, side);
+  if (!ctx || !w || !h) return null;
+  const { side, dx, dy } = bubbleFrame(w, h, LAMP_BUBBLE_FIT);
+  c.width = Math.ceil(side);
+  c.height = Math.ceil(side);
+  ctx.drawImage(img, dx, dy, w, h);
   return c;
 }
 
@@ -77,8 +88,8 @@ function squareAroundNose(img, nose) {
 function bubbleTexture(scene, photo) {
   const key = `lamp-bubble-${photo.key}`;
   if (scene.textures.exists(key)) return key;
-  const square = squareAroundNose(scene.textures.get(photo.key).getSourceImage(), photo.nose);
-  const canvas = square && bubbleCanvas(square);
+  const framed = framedPicture(scene.textures.get(photo.key).getSourceImage());
+  const canvas = framed && bubbleCanvas(framed);
   if (!canvas) return photo.key;
   scene.textures.addCanvas(key, canvas);
   return key;
@@ -207,6 +218,8 @@ export class Lamp extends Phaser.Scene {
     // The bubble is the circle inside the square texture; a plain photo fits inside the circle.
     const fit = key === this.photo.key ? Math.max : Math.min;
     this.bubble.setScale((2 * this.blob.r) / fit(this.bubble.width, this.bubble.height));
+    // A pinkish cast, as if the dog is in the lamp (Amanda, Dec 9), between the photo and the rim.
+    this.tint = this.add.circle(0, 0, this.blob.r, LAMP_LIQUID_PINK, 1).setAlpha(LAMP_DOG_TINT).setDepth(DOG_DEPTH + 0.5);
     this.rim = this.add.graphics().setDepth(DOG_DEPTH + 1);
     this.rim.lineStyle(RIM_W * 2, RIM_COLOUR, 0.3);
     this.rim.strokeCircle(0, 0, this.blob.r + RIM_W / 2);
@@ -225,6 +238,7 @@ export class Lamp extends Phaser.Scene {
     const gx = this.lampX + this.blob.x;
     const gy = LAMP_TOP + this.blob.y;
     this.bubble.setPosition(gx, gy);
+    this.tint.setPosition(gx, gy);
     const { sx, sy } = dogWobble(this.blob, this.blob.timeMs);
     this.rim.setPosition(gx, gy).setScale(sx, sy);
   }

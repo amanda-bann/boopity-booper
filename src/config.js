@@ -257,6 +257,16 @@ export const LAMP_JIGGLE = 0.12; // the poke jiggle's peak (+/- scale), none wit
 export const LAMP_JIGGLE_MS = 600; // the poke jiggle is over in this long
 export const LAMP_WAX_FPS = 30; // the wax field redraws at this rate (battery); the dog stays at full rate
 export const LAMP_DOG_D = 170; // the dog bubble's diameter, game px (smaller if the glass is narrower: Lamp.js)
+// The dog's picture in its bubble (Amanda, Dec 9: Snorri's ears were cut off by a square around the
+// nose). 'square': the whole picture fits the bubble's square edge to edge (only its very corners can
+// fall outside the circle); 'circle': the whole picture inside the circle (smaller). Dev ?lampfit=circle.
+const LAMP_PARAMS = import.meta.env?.DEV && typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+export const LAMP_BUBBLE_FIT = LAMP_PARAMS?.get('lampfit') === 'circle' ? 'circle' : 'square';
+// A pinkish cast over the dog, as if it's in the lamp (Amanda, Dec 9): the lamp's pink at this alpha.
+// Dev ?lamptint=0..3 compares (0 none, 1 light, 2 medium = default, 3 strong).
+const LAMP_TINTS = [0, 0.12, 0.2, 0.3];
+export const LAMP_DOG_TINT = LAMP_TINTS[Number(LAMP_PARAMS?.get('lamptint'))] ?? LAMP_TINTS[2];
+export const LAMP_LIQUID_PINK = 0xff2e7e; // the liquid's pink (spec), used for the dog's cast
 export const LAMP_TOP = 70; // the lamp's top edge, game px (clear of the pause and mute buttons)
 export const LAMP_BG_DIM = 0.35; // a deep indigo over the background, so the lamp's glow stands out
 // The lamp opens mid-flow (the wax fast-forwarded about a minute), not cold like a real lamp that
