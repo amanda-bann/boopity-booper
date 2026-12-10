@@ -63,6 +63,17 @@
 - Nothing is on GitHub yet; you'll push when it's beta-ready.
 - The decision log is [build-notes.md](build-notes.md).
 
+## Lamp is built (on branch lamp-mode, not merged)
+It's behind `LAMP_ENABLED` (off), so only the dev links show it. These links work once the branch is merged; until then ask Claude to run it from the branch. **Waiting for your test.**
+1. Open http://localhost:5173/?lamp=1 on the laptop, and http://192.168.50.22:5173/?lamp=1 on the iPhone. Pick Lamp on the switch and tap the dog. You should see your whole lamp, pink wax, and your dog in a round bubble among the wax.
+2. Look at the lamp itself and the moon at dusk. The wax should stay inside the glass, and the colours should feel like your lamp.
+3. Poke the dog. It should jiggle, drift and bloop once. (The bloop is a placeholder until you record yours.)
+4. Tap the pause sticker. You should get Paused with Keep playing and Home. Keep playing carries on where it was; Home goes to the start screen.
+5. Compare the other background: http://localhost:5173/?lamp=1&lampbg=lamp-room
+6. Check the dog's size in the glass, and the colours. Tell me if the dog is too big or small, or if any colour feels off.
+7. Battery: leave Lamp open on the iPhone for an hour, then compare the battery drop with an ordinary web page open for an hour.
+Report back in the chat: what felt good, what didn't, and the battery numbers.
+
 ## Lamp mode (brainstorm in progress, Wed Dec 9, after the beta)
 Your picks so far: a **desk-toy companion** people leave open while they study or work. It never ends (no timer, score or boop count). **One dog-blob** with a few plain wax blobs. The bubble wobbles and the **face stays steady** (a stretchy dog is an idea for later). Poke it and it **bloops** (your recording). Otherwise it's quiet, with music maybe later (mutable). **Pause** = Keep playing / Home, like Sprint. Third choice on the switch: **Sprint | Chill | Lamp**. You see the **whole lamp** (your original vision), made from **your lamp photo**, with the wax drawn live inside. **No keep-awake**: the phone's own auto-lock decides. Kept light on the battery (low frame rate). Still to talk through: what a poke does visually, the background behind the lamp, then the design write-up.
 
