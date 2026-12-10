@@ -267,6 +267,16 @@ export const LAMP_BUBBLE_FIT = LAMP_PARAMS?.get('lampfit') === 'circle' ? 'circl
 const LAMP_TINTS = [0, 0.12, 0.2, 0.3];
 export const LAMP_DOG_TINT = LAMP_TINTS[Number(LAMP_PARAMS?.get('lamptint'))] ?? LAMP_TINTS[2];
 export const LAMP_LIQUID_PINK = 0xff2e7e; // the liquid's pink (spec), used for the dog's cast
+// The bulb's light (Amanda, Dec 9): the liquid glows at the bottom and fades darker toward the cap,
+// and a soft glow spills round the base of the glass. 0 = flat (as first built), 1 soft,
+// 2 medium (default), 3 strong. Dev ?lampglow=0..3 compares.
+const GLOW_PARAM = Number(LAMP_PARAMS?.get('lampglow'));
+export const LAMP_GLOW_LEVEL = [0, 1, 2, 3].includes(GLOW_PARAM) && LAMP_PARAMS?.has('lampglow') ? GLOW_PARAM : 2;
+export const LAMP_HALO_ALPHA = [0, 0.25, 0.4, 0.55]; // the glow round the base, per level
+// The moon beside the lamp (Amanda, Dec 9: the lamp hid it). The moon photo is zoomed so its moon
+// (photo point `focus`, in its 720x1280) sits at screen point `to`, up and left of the glass.
+// Dev ?lampmoon=0 shows the photo as before.
+export const LAMP_MOON_FRAME = LAMP_PARAMS?.get('lampmoon') === '0' ? null : { zoom: 1.4, focus: { x: 258, y: 540 }, to: { x: 115, y: 330 } };
 export const LAMP_TOP = 70; // the lamp's top edge, game px (clear of the pause and mute buttons)
 export const LAMP_BG_DIM = 0.35; // a deep indigo over the background, so the lamp's glow stands out
 // The lamp opens mid-flow (the wax fast-forwarded about a minute), not cold like a real lamp that

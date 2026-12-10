@@ -35,7 +35,7 @@ vi.mock('../src/fx/lampWax.js', () => ({
   }),
 }));
 
-import { Lamp, forgetMissingBloop, bubbleFrame } from '../src/scenes/Lamp.js';
+import { Lamp, forgetMissingBloop, bubbleFrame, panZoom } from '../src/scenes/Lamp.js';
 import * as C from '../src/config.js';
 
 const GLASS = JSON.parse(readFileSync(new URL('../public/assets/lamp/glass.json', import.meta.url)));
@@ -520,5 +520,24 @@ describe('Lamp dog bubble (Amanda, Dec 9)', () => {
     s.update(0, 1000);
     expect(s.tint.x).toBeCloseTo(s.bubble.x);
     expect(s.tint.y).toBeCloseTo(s.bubble.y);
+  });
+});
+
+// Amanda, Dec 9: the lamp hid the moon. The moon photo is zoomed so its moon sits beside the lamp.
+describe('panZoom: the moon beside the lamp', () => {
+  it('puts the photo point `focus` at screen point `to`', () => {
+    const v = panZoom({ w: 720, h: 1280, zoom: 1.4, focus: { x: 258, y: 540 }, to: { x: 115, y: 330 } });
+    expect(v.scale).toBe(1.4);
+    expect(v.x + 258 * 1.4).toBeCloseTo(115);
+    expect(v.y + 540 * 1.4).toBeCloseTo(330);
+  });
+  it('never leaves a gap: the photo still covers the whole screen', () => {
+    for (const to of [{ x: -500, y: -500 }, { x: 2000, y: 3000 }, { x: 115, y: 330 }]) {
+      const v = panZoom({ w: 720, h: 1280, zoom: 1.4, focus: { x: 258, y: 540 }, to });
+      expect(v.x).toBeLessThanOrEqual(0);
+      expect(v.y).toBeLessThanOrEqual(0);
+      expect(v.x + 720 * 1.4).toBeGreaterThanOrEqual(720);
+      expect(v.y + 1280 * 1.4).toBeGreaterThanOrEqual(1280);
+    }
   });
 });

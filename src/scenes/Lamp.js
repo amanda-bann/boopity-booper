@@ -8,6 +8,9 @@ import {
   LAMP_BUBBLE_FIT,
   LAMP_DOG_TINT,
   LAMP_LIQUID_PINK,
+  LAMP_GLOW_LEVEL,
+  LAMP_HALO_ALPHA,
+  LAMP_MOON_FRAME,
   LAMP_TOP,
   LAMP_BG_DIM,
   LAMP_ART,
@@ -70,6 +73,34 @@ export function bubbleFrame(w, h, fit = 'square') {
   return { side, dx: (side - w) / 2, dy: (side - h) / 2 };
 }
 
+/**
+ * Zoom a full-screen photo (w x h) by `zoom` and place its point `focus` at screen point `to`, but
+ * never leave a gap: the photo always covers the screen. Returns { x, y, scale } (origin top left).
+ * Amanda, Dec 9: the lamp hid the moon, so the moon photo is framed with the moon beside the lamp.
+ */
+export function panZoom({ w, h, zoom, focus, to }) {
+  const clamp = (v, lo) => Math.min(0, Math.max(lo, v));
+  return { x: clamp(to.x - focus.x * zoom, w - w * zoom), y: clamp(to.y - focus.y * zoom, h - h * zoom), scale: zoom };
+}
+
+/** A soft round glow (warm light from the bulb), made once as a canvas texture. */
+function haloTexture(scene) {
+  const key = 'lamp-halo';
+  if (scene.textures.exists(key)) return key;
+  const size = 256;
+  const tex = scene.textures.createCanvas?.(key, size, size);
+  const ctx = tex?.getContext?.() ?? tex?.context;
+  if (!ctx?.createRadialGradient) return null;
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0, 'rgba(255, 196, 150, 1)');
+  g.addColorStop(0.45, 'rgba(255, 120, 150, 0.45)');
+  g.addColorStop(1, 'rgba(255, 90, 140, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  tex.refresh?.();
+  return key;
+}
+
 /** The whole picture, centred in a square canvas (transparent round it), ready for bubbleCanvas. */
 function framedPicture(img) {
   const w = img.naturalWidth || img.width;
@@ -126,7 +157,12 @@ export class Lamp extends Phaser.Scene {
     this.photo = this.dog.photos[Math.floor(Math.random() * this.dog.photos.length)];
     this.reduced = prefersReducedMotion();
 
-    addBackground(this, { screen: 'lamp' });
+    const bg = addBackground(this, { screen: 'lamp' });
+    if (LAMP_MOON_FRAME && bg?.texture?.key === 'bg-moon') {
+      // The moon beside the lamp, not behind it (Amanda, Dec 9).
+      const v = panZoom({ w: GAME_WIDTH, h: GAME_HEIGHT, ...LAMP_MOON_FRAME });
+      bg.setScale(bg.scaleX * v.scale, bg.scaleY * v.scale).setPosition(v.x, v.y);
+    }
     this.dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, DIM_COLOUR, LAMP_BG_DIM).setOrigin(0).setDepth(DIM_DEPTH);
     this.pauseBtn = addPauseButton(this, { y: (HUD_HEIGHT - 6) / 2, depth: HUD_DEPTH, onTap: () => this.openPause() });
 
@@ -210,7 +246,17 @@ export class Lamp extends Phaser.Scene {
     const { reduced } = this;
 
     this.wax = createWax({ profile, reduced, warm: LAMP_WARM_START }); // opens mid-flow
-    this.view = createWaxView(this, { x, y, width: data.width, height: data.height, profile, reduced });
+    this.view = createWaxView(this, { x, y, width: data.width, height: data.height, profile, reduced, glowLevel: LAMP_GLOW_LEVEL });
+    // The bulb's light spilling round the base of the glass (Amanda, Dec 9), behind the lamp.
+    const haloKey = LAMP_HALO_ALPHA[LAMP_GLOW_LEVEL] > 0 && haloTexture(this);
+    if (haloKey) {
+      const last = profile.rows[profile.rows.length - 1];
+      const glassW = last[2] - last[1];
+      this.halo = this.add.image(x + (last[1] + last[2]) / 2, y + profile.bottom, haloKey)
+        .setDisplaySize(glassW * 2.4, glassW * 1.6)
+        .setAlpha(LAMP_HALO_ALPHA[LAMP_GLOW_LEVEL])
+        .setDepth(DIM_DEPTH + 1);
+    }
     this.blob = createDogBlob({ profile, r: dogDiameter(profile) / 2, reduced }); // r may shrink to fit
 
     const key = bubbleTexture(this, this.photo);

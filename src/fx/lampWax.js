@@ -14,7 +14,7 @@
 // 'lamp-glass' mask texture where it exists (WebGL), otherwise by the glass profile polygon.
 
 import Phaser from 'phaser';
-import { LAMP_WAX_FPS } from '../config.js';
+import { LAMP_WAX_FPS, LAMP_GLOW_LEVEL } from '../config.js';
 import { glassAt } from '../logic/lampSim.js';
 
 // Colours (spec "Look"; the designer tunes these against her lamp).
@@ -28,6 +28,16 @@ const EDGE_TINT = 0.4; // ... at most this strong ...
 const EDGE_W = 30; // ... fading out over this many px from the edge
 const GLOW = 0.45; // warm glow from the base: strength at the bottom ...
 const GLOW_H = 0.3; // ... falling off over this share of the glass height
+// The bulb ombre (Amanda, Dec 9), per LAMP_GLOW_LEVEL 0..3: how far the bottom lifts toward the
+// bulb's light, how far the top deepens, and the liquid's alpha at the bottom / top.
+const BULB_LIGHT = 0xffe2c4; // warm light from the bulb
+const DEEP_PINK = 0x7a1048; // the liquid far from the bulb
+const SHADES = [
+  { lift: 0, deep: 0, alphaBottom: LIQUID_ALPHA, alphaTop: LIQUID_ALPHA },
+  { lift: 0.18, deep: 0.2, alphaBottom: 0.6, alphaTop: 0.5 },
+  { lift: 0.3, deep: 0.35, alphaBottom: 0.7, alphaTop: 0.5 },
+  { lift: 0.42, deep: 0.5, alphaBottom: 0.8, alphaTop: 0.5 },
+];
 
 const MAX_BLOBS = 12; // the shader's fixed uniform array size
 const BASE_R = 0.42; // the base dome: two blobs this share of the bottom width ...
@@ -131,12 +141,27 @@ function glassShape(profile) {
   return { box: { left, top, width: right - left, height: bottom - top }, pts };
 }
 
+/**
+ * The liquid's colour [r, g, b, a] (0..255) at height t (0 = the bottom, 1 = the top of the glass):
+ * pink, purple toward the edge (edgeMix 0..1), the base's warm glow (glow 0..1), and the bulb ombre
+ * for `level` (Amanda, Dec 9: bright where the bulb is, darker toward the cap).
+ */
+export function liquidColour({ t, edgeMix, glow, level = LAMP_GLOW_LEVEL }) {
+  const s = SHADES[level] ?? SHADES[0];
+  let c = mixRgb(rgb(LIQUID), rgb(LIQUID_EDGE), edgeMix);
+  c = mixRgb(c, rgb(WAX_BASE), glow);
+  c = mixRgb(c, rgb(BULB_LIGHT), s.lift * (1 - t) * (1 - t));
+  c = mixRgb(c, rgb(DEEP_PINK), s.deep * t);
+  const base = s.alphaBottom + (s.alphaTop - s.alphaBottom) * t;
+  const alpha = Math.min(1, base + (1 - base) * glow * 0.6);
+  return [...c.map((v) => Math.max(0, Math.min(255, v))), 255 * alpha];
+}
+
 /** Paint the liquid layer once into a canvas texture the size of the glass box. */
-function paintLiquid(scene, key, profile, box, maskKey, hasMask) {
+function paintLiquid(scene, key, profile, box, maskKey, hasMask, level) {
   const tex = scene.textures.createCanvas(key, box.width, box.height);
   const ctx = tex.context;
   const img = ctx.createImageData(box.width, box.height);
-  const [pink, purple, warm] = [rgb(LIQUID), rgb(LIQUID_EDGE), rgb(WAX_BASE)];
   const glassH = profile.bottom - profile.top;
   for (let j = 0; j < box.height; j++) {
     const y = box.top + j + 0.5;
@@ -147,10 +172,9 @@ function paintLiquid(scene, key, profile, box, maskKey, hasMask) {
       const x = box.left + i + 0.5;
       const edge = Math.min(x - g.left, g.right - x);
       if (edge < 0) continue;
-      let c = mixRgb(pink, purple, EDGE_TINT * (1 - smooth(0, EDGE_W, edge)));
-      c = mixRgb(c, warm, glow);
+      const t = (profile.bottom - y) / glassH;
       const k = (j * box.width + i) * 4;
-      img.data.set([...c, 255 * (LIQUID_ALPHA + (1 - LIQUID_ALPHA) * glow * 0.6)], k);
+      img.data.set(liquidColour({ t, edgeMix: EDGE_TINT * (1 - smooth(0, EDGE_W, edge)), glow, level }), k);
     }
   }
   ctx.putImageData(img, 0, 0);
@@ -171,14 +195,14 @@ function paintLiquid(scene, key, profile, box, maskKey, hasMask) {
  */
 export function createWaxView(
   scene,
-  { x, y, width, height, profile, reduced = false, forceCircles = false, maskKey = 'lamp-glass' },
+  { x, y, width, height, profile, reduced = false, forceCircles = false, maskKey = 'lamp-glass', glowLevel = LAMP_GLOW_LEVEL },
 ) {
   const id = ++serial;
   const webgl = scene.game.renderer.type === Phaser.WEBGL;
   const hasMask = scene.textures.exists(maskKey);
   const { box, pts } = glassShape(profile);
   const liquidKey = `lamp-wax-liquid-${id}`;
-  paintLiquid(scene, liquidKey, profile, box, maskKey, hasMask);
+  paintLiquid(scene, liquidKey, profile, box, maskKey, hasMask, glowLevel);
   const owned = []; // game objects to destroy, in order
 
   /** Clip a game object to the glass: the mask texture under WebGL, else the profile polygon. */

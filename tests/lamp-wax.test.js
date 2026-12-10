@@ -19,7 +19,7 @@ vi.mock('phaser', () => ({
   },
 }));
 
-import { createWaxView } from '../src/fx/lampWax.js';
+import { createWaxView, liquidColour } from '../src/fx/lampWax.js';
 import { createWax, stepWax } from '../src/logic/lampSim.js';
 import { LAMP_WAX_FPS } from '../src/config.js';
 
@@ -275,5 +275,31 @@ describe('createWaxView', () => {
     expect(scene.made.images.every((i) => i.destroyed)).toBe(true);
     expect(scene.textures.remove).toHaveBeenCalled();
     expect(view.draw(liveWax(), 1000)).toBe(false);
+  });
+});
+
+// Amanda, Dec 9: the bulb in the base lights the liquid, so it glows at the bottom and fades
+// darker toward the cap (levels 0 = flat as first built, 1 soft, 2 medium, 3 strong).
+describe('liquidColour: the bulb ombre', () => {
+  const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  it('level 0 is flat: the same colour and alpha at the bottom and the top', () => {
+    expect(liquidColour({ t: 0, edgeMix: 0, glow: 0, level: 0 })).toEqual(liquidColour({ t: 1, edgeMix: 0, glow: 0, level: 0 }));
+  });
+  it.each([1, 2, 3])('level %i: brighter and more opaque at the bottom than the top', (level) => {
+    const bottom = liquidColour({ t: 0, edgeMix: 0, glow: 0, level });
+    const top = liquidColour({ t: 1, edgeMix: 0, glow: 0, level });
+    expect(lum(bottom)).toBeGreaterThan(lum(top));
+    expect(bottom[3]).toBeGreaterThan(top[3]);
+  });
+  it('stronger levels make a stronger fade', () => {
+    const spread = (level) => lum(liquidColour({ t: 0, edgeMix: 0, glow: 0, level })) - lum(liquidColour({ t: 1, edgeMix: 0, glow: 0, level }));
+    expect(spread(2)).toBeGreaterThan(spread(1));
+    expect(spread(3)).toBeGreaterThan(spread(2));
+  });
+  it('channels stay within 0..255', () => {
+    for (const level of [0, 1, 2, 3]) for (const t of [0, 0.5, 1]) for (const v of liquidColour({ t, edgeMix: 1, glow: 0.45, level })) {
+      expect(v).toBeGreaterThanOrEqual(0);
+      expect(v).toBeLessThanOrEqual(255);
+    }
   });
 });
