@@ -67,13 +67,18 @@
 It's behind `LAMP_ENABLED` (off), so only the dev links show it. These links work once the branch is merged; until then ask Claude to run it from the branch. **Waiting for your test.**
 1. Open http://localhost:5173/?lamp=1 on the laptop, and http://192.168.50.22:5173/?lamp=1 on the iPhone. Pick Lamp on the switch and tap the dog. You should see your whole lamp, pink liquid with glowing orange-yellow wax, and your dog in a round bubble among the wax.
 2. Look at the lamp itself and the moon at dusk: the pink moon sky photo behind the lamp, dimmed with a deep indigo tint. The wax should stay inside the glass, and the colours should feel like your lamp.
-3. Watch the wax for a minute or two. Blobs should rise from the base, squash into ovals, pool under the cap and sink back. Tell me if it looks empty or sparse (in Claude's check only the base dome showed in the first seconds).
-4. Poke the dog. It should jiggle, drift and bloop once. (The bloop is a placeholder until you record yours.)
+3. Watch the wax for a minute or two. It should open with wax already moving (a warm start). Blobs should rise from the base, squash into ovals, pool under the cap and sink back. Tell me if it looks empty or sparse.
+4. Poke the dog. It should jiggle and drift; no sound yet — Lamp stays silent until you record the bloop.
 5. Tap the pause sticker. You should get Paused with Keep playing and Home. Keep playing carries on where it was; Home goes to the start screen.
 6. Compare the other background: http://localhost:5173/?lamp=1&lampbg=lamp-room. You should see your room, blurred and darker, behind the lamp instead of the moon. Tell me which you prefer.
 7. Check the dog's size in the glass, and the colours. Tell me if the dog is too big or small, or if any colour feels off.
 8. On the iPhone, watch for flicker, black boxes or glitches, and tell me.
-9. Battery: leave Lamp open on the iPhone for an hour, then compare the battery drop with an ordinary web page open for an hour.
+9. Compare the warm start with the cold start: open http://localhost:5173/?lamp=1 (warm, the default), then http://localhost:5173/?lamp=1&lampwarm=0 (cold). Warm should open with the wax already moving; cold starts like a real lamp warming up, with the wax resting in the base, and takes a minute or two to get going. Tell me which you prefer.
+10. On the iPhone, open Lamp, then lock the phone for 5 minutes or more and unlock it. The wax should carry on from where it was: no jump, and no black or empty glass.
+11. On the iPhone start screen, look at the Sprint | Chill | Lamp switch. All three should fit, with no overlap with each other or anything else.
+12. In Lamp, tap the mute button (top corner). It should mute or unmute, and the dog should not jiggle or drift (the tap doesn't poke it).
+13. (Optional) Turn on Reduce Motion (iPhone Settings > Accessibility > Motion), then open Lamp. The wax and the dog should move more gently and slowly, and a poke should give a soft squish instead of the jiggle.
+14. Battery: leave Lamp open on the iPhone for an hour, then compare the battery drop with an ordinary web page open for an hour.
 Report back in the chat: what felt good, what didn't, and the battery numbers.
 
 ## Lamp mode (brainstorm in progress, Wed Dec 9, after the beta)
