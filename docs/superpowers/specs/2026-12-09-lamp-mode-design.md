@@ -1,6 +1,6 @@
 # Lamp mode: design
 
-Status: draft for Amanda's approval (Dec 9, 2026; reviewed by a builder-check agent, its questions answered below). After the beta; not part of the testers' build.
+Status: **approved by Amanda, Dec 9, 2026** (reviewed by a builder-check agent first, its questions answered below). After the beta; not part of the testers' build.
 Decisions below are Amanda's unless marked **Claude's call** (hers to overrule).
 
 ## What it is, and why
@@ -93,6 +93,7 @@ No stand-in lamp is needed. Processing scales both down to the game's size (the 
 
 ## Open items (Amanda)
 
-- ~~The lamp cut-out~~ and ~~glass shape~~: done Dec 9. Optional: a glass reflections PNG (same size).
-- The bloop recording.
+- ~~The lamp cut-out~~ and ~~glass shape~~: done Dec 9.
+- The glass reflections PNG (same size): Amanda likes the idea and will make it; the build works without it until then.
+- The bloop recording: Amanda will record it.
 - After seeing it: moon (C) vs her room (A); dog-blob size; colours.
