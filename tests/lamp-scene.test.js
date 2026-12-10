@@ -98,12 +98,12 @@ function fakeGame({ art = true, bloop = false } = {}) {
   return { tex, json, audio, binary: new Map(), events: fakeEvents() };
 }
 
-function makeLamp({ game = fakeGame(), selection = 'tek', hudOver = false, roster = ROSTER } = {}) {
+function makeLamp({ game = fakeGame(), selection = 'tek', hudOver = false, roster = ROSTER, LampClass = Lamp } = {}) {
   const zones = [];
   const texts = [];
   const images = [];
   const loadListeners = fakeEvents();
-  const s = new Lamp();
+  const s = new LampClass();
   Object.assign(s, {
     sys: { settings: { key: 'Lamp' }, isActive: () => false }, // false while create() runs
     add: {
@@ -420,6 +420,28 @@ describe('Lamp scene', () => {
     expect(game.events.count('visible')).toBe(0);
     expect(s.input.count('pointerdown')).toBe(0);
     expect(view.destroy).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens warm (LAMP_WARM_START, the default): the wax is already moving', () => {
+    const s = makeLamp();
+    expect(C.LAMP_WARM_START).toBe(true);
+    expect(s.wax.timeMs).toBeGreaterThan(0);
+    expect(s.wax.blobs.some((b) => b.phase !== 'rest')).toBe(true);
+  });
+
+  it('LAMP_WARM_START false: the cold start, every blob resting in the base', async () => {
+    vi.resetModules();
+    vi.doMock('../src/config.js', async (orig) => ({ ...(await orig()), LAMP_WARM_START: false }));
+    try {
+      const { Lamp: ColdLamp } = await import('../src/scenes/Lamp.js');
+      const s = makeLamp({ LampClass: ColdLamp });
+      expect(s.built).toBe(true);
+      expect(s.wax.timeMs).toBe(0);
+      expect(s.wax.blobs.every((b) => b.phase === 'rest')).toBe(true);
+    } finally {
+      vi.doUnmock('../src/config.js');
+      vi.resetModules();
+    }
   });
 
   it('no BoopFx, score or results', () => {

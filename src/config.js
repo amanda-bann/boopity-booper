@@ -258,6 +258,9 @@ export const LAMP_WAX_FPS = 30; // the wax field redraws at this rate (battery);
 export const LAMP_DOG_D = 170; // the dog bubble's diameter, game px (smaller if the glass is narrower: Lamp.js)
 export const LAMP_TOP = 70; // the lamp's top edge, game px (clear of the pause and mute buttons)
 export const LAMP_BG_DIM = 0.35; // a deep indigo over the background, so the lamp's glow stands out
+// The lamp opens mid-flow (the wax fast-forwarded about a minute), not cold like a real lamp that
+// takes a minute or two to get going. Dev only: ?lampwarm=0 tries the cold start.
+export const LAMP_WARM_START = !(import.meta.env?.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('lampwarm') === '0');
 // Loaded the first time Lamp opens, never at startup (npm run lamp makes the art). Reflections and
 // the bloop are optional: if either is missing, Lamp goes on without it.
 export const LAMP_ART = {

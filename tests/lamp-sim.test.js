@@ -191,6 +191,46 @@ describe('wax', () => {
   });
 });
 
+describe('warm start', () => {
+  it('warm: the lamp opens mid-flow (some blob rising or pooled), everything inside the glass', () => {
+    for (const [profile, reduced] of [[tapered, false], [real, false], [tapered, true], [real, true]]) {
+      const wax = createWax({ profile, rng: mulberry32(31), warm: true, reduced });
+      expect(wax.blobs.some((b) => b.phase === 'rise' || b.phase === 'pool')).toBe(true);
+      for (const b of wax.blobs) expectInside(profile, b);
+      for (const d of wax.drops) expectInside(profile, d);
+      expect(wax.base.swell).toBeGreaterThanOrEqual(0);
+      expect(wax.base.swell).toBeLessThanOrEqual(1);
+      // and it carries on from there, still inside
+      const rng = mulberry32(32);
+      for (let ms = 0; ms < 60_000; ms += 33) {
+        stepWax(wax, 33, rng);
+        for (const b of wax.blobs) expectInside(profile, b);
+      }
+    }
+  });
+
+  it('warm is deterministic with the given rng, and fast', () => {
+    const a = createWax({ profile: real, rng: mulberry32(33), warm: true });
+    const b = createWax({ profile: real, rng: mulberry32(33), warm: true });
+    expect({ ...a, profile: null }).toEqual({ ...b, profile: null });
+    const t0 = performance.now();
+    createWax({ profile: real, rng: mulberry32(34), warm: true });
+    expect(performance.now() - t0).toBeLessThan(200); // a few ms in practice; generous for slow CI
+  });
+
+  it('warm false (the default): the old cold start, every blob resting in the base', () => {
+    for (const opts of [{}, { warm: false }]) {
+      const wax = createWax({ profile: tapered, rng: mulberry32(35), ...opts });
+      expect(wax.timeMs).toBe(0);
+      expect(wax.blobs.every((b) => b.phase === 'rest')).toBe(true);
+      expect(wax.drops).toHaveLength(0);
+    }
+    const cold = createWax({ profile: tapered, rng: mulberry32(36) });
+    const explicit = createWax({ profile: tapered, rng: mulberry32(36), warm: false });
+    expect({ ...cold, profile: null }).toEqual({ ...explicit, profile: null });
+  });
+});
+
 describe('non-finite dt', () => {
   it('stepWax and stepDogBlob ignore NaN / Infinity / undefined instead of poisoning the state', () => {
     const wax = createWax({ profile: tapered, rng: mulberry32(21) });

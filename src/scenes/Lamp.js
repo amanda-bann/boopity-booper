@@ -8,6 +8,7 @@ import {
   LAMP_TOP,
   LAMP_BG_DIM,
   LAMP_ART,
+  LAMP_WARM_START,
 } from '../config.js';
 import { addBackground, prefersReducedMotion } from '../ui.js';
 import { addPauseButton, openPauseMenu, PAUSE_DEPTH } from '../theme/pauseMenu.js';
@@ -181,7 +182,7 @@ export class Lamp extends Phaser.Scene {
     this.lampX = x;
     const { reduced } = this;
 
-    this.wax = createWax({ profile, reduced });
+    this.wax = createWax({ profile, reduced, warm: LAMP_WARM_START }); // opens mid-flow
     this.view = createWaxView(this, { x, y, width: data.width, height: data.height, profile, reduced });
     this.blob = createDogBlob({ profile, r: dogDiameter(profile) / 2, reduced }); // r may shrink to fit
 

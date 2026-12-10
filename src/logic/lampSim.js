@@ -45,6 +45,9 @@ const DROP_R = [3, 6]; // droplet radius
 const DROP_SPEED = 0.6; // droplets rise at this share of the wax's speed
 const IDLE_WOBBLE_MS = [2700, 3300]; // the dog rim's idle wobble periods (x, y)
 const JIGGLE_PERIOD_MS = 220;
+// A warm start fast-forwards the wax this long (twice that with reduced motion: same point in the
+// flow), so it opens mid-flow. 70 s, not 90: in Amanda's lamp the first wave has all sunk by 90 s.
+const WARM_START_MS = 70000;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const between = (rng, [lo, hi]) => lo + rng() * (hi - lo);
@@ -216,8 +219,11 @@ function squashTarget(m) {
  * the width stays r, so the circle of radius r always contains the drawn oval).
  * base = { y, swell }: swell 0..1, y = the top of the warm dome in the base.
  * drops = tiny droplets rising now and then: [{ x, y, r, ... }] (r 3..6), gone at the cap.
+ * warm: fast-forward WARM_START_MS at creation (in MAX_FRAME_DELTA_MS steps, with this rng), so
+ * the lamp opens mid-flow instead of warming up for a minute or two like a real lamp. Off by
+ * default here; Lamp.js passes LAMP_WARM_START.
  */
-export function createWax({ profile, count = LAMP_WAX_COUNT, rng = Math.random, reduced = false }) {
+export function createWax({ profile, count = LAMP_WAX_COUNT, rng = Math.random, reduced = false, warm = false }) {
   const k = reduced ? REDUCED_SPEED : 1;
   const w = bodyWidth(profile);
   const blobs = [];
@@ -240,6 +246,7 @@ export function createWax({ profile, count = LAMP_WAX_COUNT, rng = Math.random, 
     nextDropMs: between(rng, DROP_EVERY_MS) / k,
   };
   updateBase(wax);
+  if (warm) for (let t = 0; t < WARM_START_MS / k; t += MAX_FRAME_DELTA_MS) stepWax(wax, MAX_FRAME_DELTA_MS, rng);
   return wax;
 }
 
