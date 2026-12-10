@@ -62,3 +62,12 @@
 ## Things to remember
 - Nothing is on GitHub yet; you'll push when it's beta-ready.
 - The decision log is [build-notes.md](build-notes.md).
+
+## Lamp mode (brainstorm in progress, Wed Dec 9, after the beta)
+Your picks so far: a **desk-toy companion** people leave open while they study or work. It never ends (no timer, score or boop count). **One dog-blob** with a few plain wax blobs. The bubble wobbles and the **face stays steady** (a stretchy dog is an idea for later). Poke it and it **bloops** (your recording). Otherwise it's quiet, with music maybe later (mutable). **Pause** = Keep playing / Home, like Sprint. Third choice on the switch: **Sprint | Chill | Lamp**. You see the **whole lamp** (your original vision), made from **your lamp photo**, with the wax drawn live inside. **No keep-awake**: the phone's own auto-lock decides. Kept light on the battery (low frame rate). Still to talk through: what a poke does visually, the background behind the lamp, then the design write-up.
+
+## Title colours (Dec 9, Chloe felt the peach title clashed with the moon)
+Trying a cream -> gold ombre with the deep indigo outline: `?title=gold-1|gold-2|gold-3` (`design/title/title.html` makeGold). Page colour: `?frame=cream` or `?frame=slate` (new).
+Round 2 (Dec 9): the gold felt washed out with the pink and mauve, "not even lofi". Brighter orange with the indigo outline: `?title=orange-1|orange-2|orange-3` (makeOrange). Darker page colours: `?frame=darkslate|indigo|black`. Lamp brainstorm on hold until the title is sorted.
+Current picks (WIP, Dec 9): **title orange-2** (bright orange, indigo outline), **black page frame** ("like a black frame round a photo; the game stands out, the rest goes into the void"). Next: tag / button / text colours, since green and gold don't suit the moon. Compare with `?palette=indigo|orange|rose` (src/dev/colourLook.js).
+- **Now the defaults (Dec 9, committed):** title orange-2, black frame, rose palette, peach "+ Your pet" tag (PALETTE.addTag). Tag holes kept rose. **Waiting for your look on the iPhone.** Then back to the Lamp brainstorm.

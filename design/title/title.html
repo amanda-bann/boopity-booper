@@ -10,7 +10,7 @@ body { margin: 0; background: transparent; }
 </style></head>
 <body>
 <script>
-// Bubbly "Boopity / Booper" on two concentric rainbow arcs, as a die-cut sticker.
+// Bubbly "Boopity / Booper" on two concentric rainbow arcs, as a die-cut sticker. The shipped logo is orange-2 (Dec 9).
 // Layers, back to front: soft shadow, white die-cut edge, plum outline, peach->orange fill, a glossy highlight.
 const W = 1700, H = 900;
 const FILL_TOP = '#FFD9B0', FILL_MID = '#FFB07A', FILL_BOT = '#F47E45';
@@ -31,7 +31,7 @@ function arcLetters(ctx, text, cx, baseY, radius, size, track) {
   return out;
 }
 
-function render(family, weight, { size1, size2, track = 0, r1 = 720, gap = 0.98, outlineColor = OUTLINE, edgeK = 0.11, diecut = DIECUT }) {
+function render(family, weight, { size1, size2, track = 0, r1 = 720, gap = 0.98, outlineColor = OUTLINE, edgeK = 0.11, diecut = DIECUT, fill = [FILL_TOP, FILL_MID, FILL_BOT] }) {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
@@ -64,7 +64,7 @@ function render(family, weight, { size1, size2, track = 0, r1 = 720, gap = 0.98,
   // 4. Peach -> orange fill.
   each((g) => {
     const grad = ctx.createLinearGradient(0, -g.size * 0.75, 0, g.size * 0.05);
-    grad.addColorStop(0, FILL_TOP); grad.addColorStop(0.5, FILL_MID); grad.addColorStop(1, FILL_BOT);
+    grad.addColorStop(0, fill[0]); grad.addColorStop(0.5, fill[1]); grad.addColorStop(1, fill[2]);
     ctx.fillStyle = grad; ctx.fillText(g.ch, 0, 0);
   });
   // 5. Glossy highlight on the upper part of each letter.
@@ -123,6 +123,30 @@ window.makeCream = async () => {
     'cream-1': render('Fredoka', 700, { ...opts, diecut: '#FFF9EE' }),
     'cream-2': render('Fredoka', 700, { ...opts, diecut: '#FCF1DC' }),
     'cream-3': render('Fredoka', 700, { ...opts, diecut: '#F7E7C9' }),
+  };
+};
+
+// Dec 9 (Chloe felt the peach title clashed with the moon): cream -> gold ombre, deep indigo outline
+// (the sign-off's #1F1D4A), cream edge kept. Dev ?title=gold-1..3.
+window.makeGold = async () => {
+  await document.fonts.load('700 100px Fredoka');
+  const opts = { size1: 205, size2: 205, track: 4, gap: 0.9, diecut: '#FCF1DC', outlineColor: '#1F1D4A' };
+  return {
+    'gold-1': render('Fredoka', 700, { ...opts, fill: ['#FFF6E2', '#F9DC8C', '#F5C443'] }), // cream -> the buttons' gold
+    'gold-2': render('Fredoka', 700, { ...opts, fill: ['#FFF3D6', '#F6CF6A', '#E0A42E'] }), // cream -> deeper honey gold
+    'gold-3': render('Fredoka', 700, { ...opts, fill: ['#FFF8EC', '#FBE7B0', '#EFC25A'] }), // soft: mostly cream, gold at the base
+  };
+};
+
+// Dec 9, round 2: the gold felt washed out with the pink and mauve; brighter orange, same deep indigo
+// outline. Dev ?title=orange-1..3.
+window.makeOrange = async () => {
+  await document.fonts.load('700 100px Fredoka');
+  const opts = { size1: 205, size2: 205, track: 4, gap: 0.9, diecut: '#FCF1DC', outlineColor: '#1F1D4A' };
+  return {
+    'orange-1': render('Fredoka', 700, { ...opts }), // the current peach -> orange fill, indigo outline
+    'orange-2': render('Fredoka', 700, { ...opts, fill: ['#FFC98A', '#FF9A45', '#F2621C'] }), // brighter, juicier orange
+    'orange-3': render('Fredoka', 700, { ...opts, fill: ['#FFE07A', '#FFA83A', '#F5701E'] }), // sunny: yellow -> orange
   };
 };
 

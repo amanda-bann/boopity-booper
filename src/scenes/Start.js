@@ -224,7 +224,7 @@ export class Start extends Phaser.Scene {
     chips.forEach((chip, i) => {
       const p = positions[i];
       const on = chip.kind !== 'add' && chip.id === this.selection;
-      const fill = chip.kind === 'add' ? PALETTE.button : on ? PALETTE.accentSoft : PALETTE.white;
+      const fill = chip.kind === 'add' ? (PALETTE.addTag ?? PALETTE.button) : on ? PALETTE.accentSoft : PALETTE.white;
       const g = keep(this.add.graphics());
       // Drawn by the theme. Selected chips never rely on colour alone (outline + check badge).
       const drawn = style.drawChip(this, g, { x: p.x, y: p.y, w: p.w, h: p.h, fill, on, kind: chip.kind, seed: hashString(chip.label) }, keep);

@@ -10,7 +10,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <meta name="theme-color" content="#DCC0D4" />
+    <meta name="theme-color" content="#000000" />
     <meta name="description" content="Boop real dogs on the nose. A short, silly tap game." />
     <title>Boopity Booper</title>
     <link rel="icon" href="data:," />
@@ -22,7 +22,7 @@
         width: 100%;
         height: 100%;
         overflow: hidden;
-        background: var(--frame, #dcc0d4);
+        background: var(--frame, #000000);
         touch-action: none;
         overscroll-behavior: none;
         -webkit-user-select: none;
@@ -56,7 +56,7 @@
         justify-content: center;
         text-align: center;
         padding: 24px;
-        color: var(--frame-ink, #4a2540);
+        color: var(--frame-ink, #fcf1dc);
         font: 700 22px/1.4 Nunito, ui-rounded, system-ui, -apple-system, sans-serif;
       }
       #boot-msg {
@@ -68,14 +68,14 @@
       #turn-msg {
         display: none;
         z-index: 10;
-        background: var(--frame, #dcc0d4);
+        background: var(--frame, #000000);
         flex-direction: column;
         gap: 12px;
       }
       #turn-msg .phone {
         width: 34px;
         height: 56px;
-        border: 4px solid var(--frame-ink, #4a2540);
+        border: 4px solid var(--frame-ink, #fcf1dc);
         border-radius: 8px;
       }
       #turn-msg.show {
