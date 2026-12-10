@@ -12,7 +12,6 @@ import { NoseMark } from './scenes/NoseMark.js';
 import { Lamp } from './scenes/Lamp.js';
 import { Hud } from './scenes/Hud.js';
 import { useMediaAudioSession } from './audioSession.js';
-import { wakeAudioOnTap } from './audioWake.js';
 import { watchTurnMessage } from './turnMessage.js';
 import { FRAME, applyFrame } from './dev/colourLook.js';
 
@@ -42,9 +41,6 @@ export const game = new Phaser.Game({
   input: { activePointers: 3 },
   scene: [Boot, Preload, Start, Sprint, Chill, Results, PhotoCrop, NoseMark, Lamp, Hud].filter(Boolean),
 });
-
-// iPhone: sound stopped after switching apps until a reload (Dec 10); the next tap brings it back.
-wakeAudioOnTap(game);
 
 // Dev only: lets the console and test scripts inspect the running game. Stripped from production builds.
 if (import.meta.env.DEV) window.__game = game;
