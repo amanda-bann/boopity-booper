@@ -191,3 +191,4 @@ Testing "add your own dog" on my iPhone turned up two bugs and a few ideas.
 - Dec 9: Sprint rewards every boop with a new photo (was a 35% chance, same dog); on Random, each boop brings a random pet from the whole roster, nose in the same spot. A sneeze swaps after the achoo pause. Random rounds' score screen names no dog. (Amanda saw only Tek in Random Sprint: Random picked one dog per round, so a Tek round was Tek for 30 s.)
 - Dec 9: every-boop swapping felt too busy. Sprint now swaps every SPRINT_SWAP_EVERY = 3 boops (dev ?swapevery=1..5); a swap never shows the same picture again. Chill stays calm (one picture per pass).
 - Dec 9: Amanda playtested ?swapevery=1..5 and kept 3 ("feels good").
+- Dec 9: Amanda decided to be upfront about building with Claude: keep the commit attribution and add a "How this was made" README section. She wants a code walkthrough so she can find and fix things herself.

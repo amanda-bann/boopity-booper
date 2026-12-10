@@ -76,3 +76,5 @@ Current picks (WIP, Dec 9): **title orange-2** (bright orange, indigo outline), 
 - **Built Dec 9 (committed):** the selected dog pops up on the start screen; Random = a different dog each time; opening the game picks your newest pet, else Tek; removing a pet goes back to the newest remaining pet, else Tek. **Waiting for your test.**
 - **Built Dec 9 (committed):** Sprint shows a new photo every 3 boops (every boop was too busy); on Random, a random pet. You playtested 1-5 and kept **3**.
 - **iPhone check passed (Dec 9):** the new look, the fixes, the selected dog popping up, Random in Sprint. Back to the Lamp brainstorm.
+- **Decided Dec 9: be upfront about AI.** Keep the "Co-Authored-By: Claude" lines. The README gets a short "How this was made" section: what you made (concept, design, paintings, photos, title, recordings, playtesting, every decision) and what Claude did (code to your direction, tests, reviews), pointing to the build notes.
+- **Planned: a code walkthrough together** (where every part lives and what it does) so you can find and fix things yourself. Part of the project review before release.
