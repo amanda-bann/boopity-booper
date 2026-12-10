@@ -259,20 +259,20 @@ export const LAMP_WAX_FPS = 30; // the wax field redraws at this rate (battery);
 export const LAMP_DOG_D = 170; // the dog bubble's diameter, game px (smaller if the glass is narrower: Lamp.js)
 // The dog's picture in its bubble (Amanda, Dec 9: Snorri's ears were cut off by a square around the
 // nose). 'square': the whole picture fits the bubble's square edge to edge (only its very corners can
-// fall outside the circle); 'circle': the whole picture inside the circle (smaller). Dev ?lampfit=circle.
+// fall outside the circle); 'circle': the whole picture inside the circle (smaller).
 const LAMP_PARAMS = import.meta.env?.DEV && typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
-export const LAMP_BUBBLE_FIT = LAMP_PARAMS?.get('lampfit') === 'circle' ? 'circle' : 'square';
+export const LAMP_BUBBLE_FIT = LAMP_PARAMS?.get('lampfit') === 'square' ? 'square' : 'circle'; // Amanda's pick (Dec 9): circle; ?lampfit=square compares
 // A pinkish cast over the dog, as if it's in the lamp (Amanda, Dec 9): the lamp's pink at this alpha.
-// Dev ?lamptint=0..3 compares (0 none, 1 light, 2 medium = default, 3 strong).
+// Dev ?lamptint=0..3 compares (0 none, 1 light, 2 medium, 3 strong = default).
 const LAMP_TINTS = [0, 0.12, 0.2, 0.3];
-export const LAMP_DOG_TINT = LAMP_TINTS[Number(LAMP_PARAMS?.get('lamptint'))] ?? LAMP_TINTS[2];
+export const LAMP_DOG_TINT = LAMP_TINTS[Number(LAMP_PARAMS?.get('lamptint'))] ?? LAMP_TINTS[3]; // Amanda's pick (Dec 9): strong
 export const LAMP_LIQUID_PINK = 0xff2e7e; // the liquid's pink (spec), used for the dog's cast
 // The bulb's light (Amanda, Dec 9): the liquid glows at the bottom and fades darker toward the cap,
 // and a soft glow spills round the base of the glass. 0 = flat (as first built), 1 soft,
-// 2 medium (default), 3 strong. Dev ?lampglow=0..3 compares.
+// 2 medium, 3 strong (default). Dev ?lampglow=0..3 compares.
 const GLOW_PARAM = Number(LAMP_PARAMS?.get('lampglow'));
-export const LAMP_GLOW_LEVEL = [0, 1, 2, 3].includes(GLOW_PARAM) && LAMP_PARAMS?.has('lampglow') ? GLOW_PARAM : 2;
-export const LAMP_HALO_ALPHA = [0, 0.25, 0.4, 0.55]; // the glow round the base, per level
+export const LAMP_GLOW_LEVEL = [0, 1, 2, 3].includes(GLOW_PARAM) && LAMP_PARAMS?.has('lampglow') ? GLOW_PARAM : 3; // Amanda's pick (Dec 9): strong
+export const LAMP_HALO_ALPHA = [0, 0.45, 0.7, 1]; // the glow round the base, per level (Amanda, Dec 9: spill out more)
 // The moon beside the lamp (Amanda, Dec 9: the lamp hid it). The moon photo is zoomed so its moon
 // (photo point `focus`, in its 720x1280) sits at screen point `to`, up and left of the glass.
 // Dev ?lampmoon=0 shows the photo as before.

@@ -26,6 +26,8 @@ import { createWaxView } from '../fx/lampWax.js';
 // Back to front: background (-100), dim, the wax view (created first, depth 0), the dog bubble and
 // its rim, the glass reflections, the lamp's metal cap and base, the pause sticker.
 const DIM_DEPTH = -90;
+const HALO_W = 5.5; // the base glow's size, in glass widths (Amanda, Dec 9: spill out more)
+const HALO_H = 4.5;
 const DOG_DEPTH = 10;
 const REFLECT_DEPTH = 20;
 const METAL_DEPTH = 30;
@@ -252,9 +254,10 @@ export class Lamp extends Phaser.Scene {
     if (haloKey) {
       const last = profile.rows[profile.rows.length - 1];
       const glassW = last[2] - last[1];
-      this.halo = this.add.image(x + (last[1] + last[2]) / 2, y + profile.bottom, haloKey)
-        .setDisplaySize(glassW * 2.4, glassW * 1.6)
+      this.halo = this.add.image(x + (last[1] + last[2]) / 2, y + profile.bottom - glassW * 0.35, haloKey) // centred a little up the glass
+        .setDisplaySize(glassW * HALO_W, glassW * HALO_H) // wide and tall, so it spills well past the base
         .setAlpha(LAMP_HALO_ALPHA[LAMP_GLOW_LEVEL])
+        .setBlendMode('ADD') // light adds to the sky behind it
         .setDepth(DIM_DEPTH + 1);
     }
     this.blob = createDogBlob({ profile, r: dogDiameter(profile) / 2, reduced }); // r may shrink to fit
