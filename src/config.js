@@ -238,7 +238,8 @@ export const SCREEN_BGS = {
   results: 'rainbow', // Time's up! / All done!
   chill: 'chill', // lavender and pink clouds (Dec 7)
   pet: 'pet', // adding your own pet: blue and gold sky with trees (Dec 8-9)
-  lamp: 'moon', // Amanda's pink moon sky, dimmed to dusk (LAMP_BG_DIM). Dev: ?lampbg=lamp-room tries her room
+  // Only with Lamp on, so Boot doesn't download it for a game without Lamp.
+  ...(LAMP_ENABLED ? { lamp: 'moon' } : {}), // Amanda's pink moon sky, dimmed to dusk (LAMP_BG_DIM). Dev: ?lampbg=lamp-room tries her room
 };
 export const UI_CHILL_RESULTS_TITLE = 'All done!'; // Sprint's is "Time's up!" (placeholder wording)
 export const UI_MODE_LABELS = { sprint: 'Sprint', chill: 'Chill', lamp: 'Lamp' };
