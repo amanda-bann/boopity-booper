@@ -64,3 +64,6 @@ export function takeOnceData(settings) {
   if (settings) settings.data = {};
   return data;
 }
+
+/** Which screen's painting the score screen uses: Chill's own after Chill (Amanda, Dec 9). */
+export const resultsBackground = (mode) => (mode === 'chill' ? 'chill' : 'results');

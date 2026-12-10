@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   boopsLabel,
+  resultsBackground,
   takeOnceData,
   createTapGuard,
   resolveSelection,
@@ -120,4 +121,11 @@ describe('takeOnceData', () => {
     expect(takeOnceData({})).toEqual({});
     expect(takeOnceData(undefined)).toEqual({});
   });
+});
+
+// Amanda, Dec 9: Chill's "All done!" keeps Chill's own background; Sprint's "Time's up!" keeps its own.
+describe('resultsBackground', () => {
+  it('uses the Chill painting after Chill', () => expect(resultsBackground('chill')).toBe('chill'));
+  it('uses the results painting after Sprint', () => expect(resultsBackground('sprint')).toBe('results'));
+  it('defaults to the results painting', () => expect(resultsBackground(undefined)).toBe('results'));
 });

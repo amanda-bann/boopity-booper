@@ -9,7 +9,7 @@ import {
 } from '../config.js';
 import { addBackground, addButton, textStyle } from '../ui.js';
 import { RANDOM } from '../data/roster.js';
-import { boopsLabel, createTapGuard } from '../logic/ui-screens.js';
+import { boopsLabel, createTapGuard, resultsBackground } from '../logic/ui-screens.js';
 import { theme } from '../theme/index.js';
 
 // Results: data { dogName, score, selection, mode }. mode 'chill' changes the title and
@@ -25,7 +25,7 @@ export class Results extends Phaser.Scene {
     const selection = data.selection ?? RANDOM;
     const chill = data.mode === 'chill';
 
-    addBackground(this, { screen: 'results' });
+    addBackground(this, { screen: resultsBackground(data.mode) }); // "All done!" keeps Chill's clouds
     addFireflies(this);
 
     // Measure from the game loop, not this.time.now: a scene's clock is only synced while
