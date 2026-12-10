@@ -97,3 +97,11 @@ Current picks (WIP, Dec 9): **title orange-2** (bright orange, indigo outline), 
 - **iPhone check passed (Dec 9):** the new look, the fixes, the selected dog popping up, Random in Sprint. Back to the Lamp brainstorm.
 - **Decided Dec 9: be upfront about AI.** Keep the "Co-Authored-By: Claude" lines. The README gets a short "How this was made" section: what you made (concept, design, paintings, photos, title, recordings, playtesting, every decision) and what Claude did (code to your direction, tests, reviews), pointing to the build notes.
 - **Planned: a code walkthrough together** (where every part lives and what it does) so you can find and fix things yourself. Part of the project review before release.
+
+### Lamp: small follow-ups (can wait; from the build reviews, Dec 9)
+- Pet photos get their soft edge twice in Lamp (a slightly softer rim); judge on the phone.
+- Lamp's bubble pictures of a deleted pet stay in memory until reload (tiny).
+- Phaser re-draws the rim and pause sticker every frame; baking them would save a little battery if the hour test needs it.
+- The soft-circles fallback is heavier per frame than the main wax; only matters on phones where the wax shader fails.
+- "Sometimes sink back": wax always sinks back after pooling; a look question for you.
+- Test gaps: reflections rendering, a few wax edge cases, the three-tag width test uses estimates (check the switch on the iPhone).
