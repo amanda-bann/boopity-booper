@@ -1,4 +1,4 @@
-# Beta plan (draft: feedback channel and devices decided; questions still for Amanda to edit)
+# Beta plan (feedback channel, devices and questions decided)
 
 **Testers:** 3 people. **Link goes out:** Thu Dec 10, 2026. **Feedback due:** suggested Sun Dec 13 (so it's fresh, and there's a weekend to play).
 
@@ -28,24 +28,36 @@ Short and friendly. No test script; the point is to watch natural play.
 1. Open the link on your phone and play a few rounds with Tek and Snorri.
 2. Add your own dog (or a friend's) and play with it.
 3. Optional: try it on a laptop too.
-4. Answer the questions below. Five minutes, honest answers welcome.
+4. Answer the questions below. About ten minutes, honest answers welcome.
 
 This beta is for **iPhone and laptop**. If you only have an Android phone, use a laptop.
 
 ---
 
-## 3. Tester questions (draft)
+## 3. Tester questions (Amanda's, settled Dec 10)
 
-Keep it to 6 questions. One-line answers are fine.
+Ten questions. One-line answers are fine. Player-facing words say "pet".
 
-1. **About how many rounds did you play, and why did you stop?**
-2. **Was there a moment that made you smile? What was it?**
-3. **Did you add your own dog? How did it go?** Anything confusing, slow or fiddly?
-4. **Did boops land when you hit the nose?** Any "I definitely hit it!" moments?
-5. **Did anything break, look wrong, or stay silent?** If so, what were you doing just before?
-6. **What phone and browser did you use?** (e.g. iPhone 15, Safari)
+**Gameplay**
+1. **How did the game feel to play?** Was it fun, and what made you stop?
+2. **Was there a moment that made you smile?** What was it?
+3. **What did you think of the layout?** The start screen, the buttons, and where things sit on the screen. Was anything hard to find or read?
+4. **Scoring and timing:** did the 30-second Sprint feel too short, too long or about right? Would you like a different way of scoring?
+5. **Right now there's Sprint (fast, scored) and Chill (relaxed, no timer). What other kinds of play would you like to see?** We're also thinking about levels, each with its own scenery (like a meadow or mountains). Would that make you play more, and what would you want a new level to change?
 
-Optional, one more: **Would you send this to a friend? Why or why not?**
+**Your pet**
+
+6. **Did you have any worries or concerns about putting your own pet's photo in the game?**
+7. **How many pets do you think you'd want to add?** And what do you think of your pet showing up in a round bubble?
+
+**Music**
+
+8. **How did the music feel while you played?** Was it fun, or would you change it?
+
+**The basics**
+
+9. **Did anything break, look wrong, or stay silent?** If so, what were you doing just before?
+10. **What phone or computer and which browser did you use?** (for example, iPhone 15, Safari)
 
 ---
 

@@ -6,7 +6,34 @@ import { defineConfig } from 'vite';
 // import.meta.env.BASE_URL (Preload does: this.load.setPath(BASE_URL)) so that
 // files copied from public/ resolve under the base in both modes.
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+// The live build leaves out what players can't reach yet, so the public site carries only the
+// game they play. Lamp is off for players (LAMP_ENABLED is dev-only), so its scene code and its
+// files stay out; the dev server and the tests are unchanged. The Parting Glass is the old Chill
+// track (dev: ?chillmusic=pg). Everything stays in the repo for later work.
+const LEFT_OUT_OF_LIVE_BUILD = ['assets/lamp', 'assets/ui/bg-lamp-room.jpg', 'assets/audio/parting-glass.m4a'];
+const LAMP_OFF = fileURLToPath(new URL('./src/scenes/LampOff.js', import.meta.url));
+
+function leaveOutOfLiveBuild() {
+  let outDir;
+  return {
+    name: 'leave-out-of-live-build',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    resolveId(source, importer) {
+      if (source === './scenes/Lamp.js' && importer && importer.replace(/\\/g, '/').endsWith('/src/main.js')) return LAMP_OFF;
+      return null;
+    },
+    closeBundle() {
+      for (const rel of LEFT_OUT_OF_LIVE_BUILD) rmSync(path.join(outDir, rel), { recursive: true, force: true });
+    },
+  };
+}
 
 // Shown on the start screen (bottom right) with UI_RELEASE_DATE: bump both together.
 const appVersion = JSON.parse(readFileSync(new URL('./package.json', import.meta.url))).version;
@@ -21,6 +48,7 @@ const buildId = (() => {
 
 export default defineConfig(({ command, isPreview }) => ({
   define: { __BUILD_ID__: JSON.stringify(buildId), __APP_VERSION__: JSON.stringify(appVersion) },
+  plugins: [leaveOutOfLiveBuild()],
   base: command === 'build' || isPreview ? '/boopity-booper/' : '/',
   server: {
     // `npm run dev` uses --host so phones on the Wi-Fi can play. The dev server would

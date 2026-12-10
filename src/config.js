@@ -141,7 +141,7 @@ export const UI_BOTTOM_MARGIN = 24;
 // (Amanda, Dec 9). The version is package.json's (semantic versioning: 0.x = beta; 0.1.0 = the
 // first beta, 0.1.1 a fix, 0.2.0 the next round of features, 1.0.0 = done). Bump the version
 // in package.json and this date together.
-export const UI_RELEASE_DATE = '12/9/2026';
+export const UI_RELEASE_DATE = '12/10/2026';
 export const UI_VERSION_FONT = 22;
 // Results screen.
 export const UI_SCORE_FONT = 128;

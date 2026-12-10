@@ -8,6 +8,7 @@ import { Results } from './scenes/Results.js';
 import { Chill } from './scenes/Chill.js';
 import { PhotoCrop } from './scenes/PhotoCrop.js';
 import { NoseMark } from './scenes/NoseMark.js';
+// In the live build this import becomes ./scenes/LampOff.js (Lamp = null): see vite.config.js.
 import { Lamp } from './scenes/Lamp.js';
 import { Hud } from './scenes/Hud.js';
 import { useMediaAudioSession } from './audioSession.js';
@@ -38,7 +39,7 @@ export const game = new Phaser.Game({
   disableContextMenu: true,
   banner: false,
   input: { activePointers: 3 },
-  scene: [Boot, Preload, Start, Sprint, Chill, Results, PhotoCrop, NoseMark, Lamp, Hud],
+  scene: [Boot, Preload, Start, Sprint, Chill, Results, PhotoCrop, NoseMark, Lamp, Hud].filter(Boolean),
 });
 
 // Dev only: lets the console and test scripts inspect the running game. Stripped from production builds.
