@@ -53,3 +53,14 @@ export function pickerChips(roster) {
 
 export const parseMuted = (stored) => stored === '1' || stored === 'true';
 export const serializeMuted = (muted) => (muted ? '1' : '0');
+
+/**
+ * A scene's start data, used once. Phaser keeps a scene's last start data when it is started
+ * again without any, so a one-time message ("… is saved on this device") would come back on
+ * every later visit (Amanda, Dec 9). Returns the data and empties it.
+ */
+export function takeOnceData(settings) {
+  const data = settings?.data ?? {};
+  if (settings) settings.data = {};
+  return data;
+}

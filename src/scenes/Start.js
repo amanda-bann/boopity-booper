@@ -70,6 +70,7 @@ import {
   findHost,
   pickerChips,
   bubbleLine,
+  takeOnceData,
 } from '../logic/ui-screens.js';
 
 const CONTENT_W = GAME_WIDTH - UI_SIDE_MARGIN * 2;
@@ -81,7 +82,8 @@ export class Start extends Phaser.Scene {
     super('Start');
   }
 
-  create(data = {}) {
+  create() {
+    const data = takeOnceData(this.sys.settings); // one-time: Phaser would hand it back on every later visit
     this.reduced = prefersReducedMotion();
     this.busy = false;
     this.pickerObjects = [];

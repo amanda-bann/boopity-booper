@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   boopsLabel,
+  takeOnceData,
   createTapGuard,
   resolveSelection,
   canAddDog,
@@ -102,5 +103,21 @@ describe('Tek\'s speech bubble lines', () => {
     const { bubbleLine } = await import('../src/logic/ui-screens.js');
     expect(bubbleLine(['Hi'], 5)).toBe('Hi');
     expect(bubbleLine([], 0)).toBe('');
+  });
+});
+
+// Amanda, Dec 9: "Testy is saved on this device" came back on every return to Home. Phaser keeps a
+// scene's last start data when it's started again without any (Systems.start only replaces
+// settings.data when data is passed), so a one-time message has to be used up when read.
+describe('takeOnceData', () => {
+  it('returns the start data, then clears it so a later plain start has none', () => {
+    const settings = { data: { toast: 'Testy is saved on this device', select: 'user:1' } };
+    expect(takeOnceData(settings)).toEqual({ toast: 'Testy is saved on this device', select: 'user:1' });
+    // Phaser's scene.start('Start') with no data leaves settings.data as it was:
+    expect(takeOnceData(settings)).toEqual({});
+  });
+  it('copes with no data', () => {
+    expect(takeOnceData({})).toEqual({});
+    expect(takeOnceData(undefined)).toEqual({});
   });
 });
