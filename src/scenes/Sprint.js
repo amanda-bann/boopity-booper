@@ -9,6 +9,7 @@ import {
   END_SPEED,
   PHOTO_SWAP_DELAY_MS,
   SNEEZE_PAUSE_MS,
+  SPRINT_SWAP_EVERY,
   DIRECTION_NUDGE_DEG,
   MAX_FRAME_DELTA_MS,
   MAX_MOVE_DELTA_MS,
@@ -91,6 +92,7 @@ export class Sprint extends Phaser.Scene {
       : sneezeSpacing({ min: SNEEZE_EVERY_MIN, max: SNEEZE_EVERY_MAX });
     this.freezeMs = 0;
     this.swapTimer = null;
+    this.boopsSinceSwap = 0;
     this.leaving = false;
     this.pausedByHide = false;
     this.userPaused = false; // the pause button (Amanda, Dec 6: a way out before time's up)
@@ -254,9 +256,11 @@ export class Sprint extends Phaser.Scene {
     const { hitStopMs } = this.fx.play(this.sprite, point, level, { sneeze });
     this.freezeMs = Math.max(this.freezeMs, hitStopMs);
     this.dir = nudgeDirection(this.dir.dx, this.dir.dy, DIRECTION_NUDGE_DEG, MIN_AXIS_ANGLE_DEG);
-    // Every boop is rewarded with a new photo (Random: a random pet). On a sneeze it waits for
-    // the achoo pause, so the dog that sneezed finishes its sneeze.
-    if (!this.swapTimer && (this.randomDogs || this.dog.photos.length > 1)) {
+    // Every few boops are rewarded with a new photo (Random: a random pet). On a sneeze it waits
+    // for the achoo pause, so the dog that sneezed finishes its sneeze.
+    this.boopsSinceSwap += 1;
+    if (this.boopsSinceSwap >= SPRINT_SWAP_EVERY && !this.swapTimer && (this.randomDogs || this.dog.photos.length > 1)) {
+      this.boopsSinceSwap = 0;
       this.swapTimer = this.time.delayedCall(sneeze ? SNEEZE_PAUSE_MS : PHOTO_SWAP_DELAY_MS, () => this.swapPhoto());
     }
   }
@@ -267,7 +271,12 @@ export class Sprint extends Phaser.Scene {
     if (this.round.ended || this.leaving) return;
     const s = this.sprite;
     const oldNose = noseCentre(s, this.photo.nose);
-    const next = this.randomDogs ? chooseDog(this.roster, RANDOM) : this.dog;
+    let next = this.randomDogs ? chooseDog(this.roster, RANDOM) : this.dog;
+    if (next === this.dog && next.photos.length < 2) {
+      // Same pet with only one photo would be the same picture: a swap should show something new.
+      const others = this.roster.filter((d) => d !== this.dog);
+      if (others.length) next = chooseDog(others, RANDOM);
+    }
     if (next && next !== this.dog) {
       this.dog = next;
       this.photoIndex = Math.floor(Math.random() * next.photos.length);

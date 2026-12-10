@@ -9,7 +9,11 @@ export const ROUND_SECONDS = 30;
 // Speeds are in screen widths per second (multiplied by GAME_WIDTH at runtime).
 export const START_SPEED = 0.25;
 export const END_SPEED = 0.7; // was 0.9: too frantic at the end in Amanda's playtest (Dec 2)
-// Every boop shows a new photo, and on Random a random pet (Amanda, Dec 9; was a 35% chance, same dog).
+// Sprint shows a new photo every few boops, on Random a random pet (Amanda, Dec 9: every boop
+// was too busy; before that, a 35% chance of another photo of the same dog). Chill doesn't swap on boops.
+// Dev ?swapevery=1..5 compares.
+const SWAP_PARAM = import.meta.env?.DEV && typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('swapevery')) : 0;
+export const SPRINT_SWAP_EVERY = SWAP_PARAM >= 1 && SWAP_PARAM <= 5 ? Math.round(SWAP_PARAM) : 3;
 export const DIRECTION_NUDGE_DEG = 25;
 export const MAX_FRAME_DELTA_MS = 250;
 

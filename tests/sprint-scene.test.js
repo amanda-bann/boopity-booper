@@ -477,6 +477,7 @@ describe('Sprint scene', () => {
     s.sprite.setTexture('a');
     s.fitDog();
     s.sprite.setPosition(360, 700);
+    s.boopsSinceSwap = C.SPRINT_SWAP_EVERY - 1;
     tapNose(s);
     expect(s.swapTimer).toBeTruthy();
     s.tweens.finishAll();
@@ -495,15 +496,20 @@ describe('Sprint scene', () => {
   });
 
   // Amanda, Dec 9: every boop is rewarded with a new photo; on Random, a random pet each boop.
-  it('every boop swaps to a different photo (no chance roll)', () => {
+  // Amanda, Dec 9: every boop was too busy; a new picture every few boops (SPRINT_SWAP_EVERY).
+  it('swaps to a different photo every SPRINT_SWAP_EVERY boops, not before', () => {
     const s = makeSprint();
-    vi.spyOn(Math, 'random').mockReturnValue(0.99); // no sneeze; used to mean "no swap"
+    vi.spyOn(Math, 'random').mockReturnValue(0.99); // no sneeze
     s.photoIndex = 0;
     s.sprite.setTexture('a');
+    const swaps = () => s.delayed.filter((t) => t.ms === C.PHOTO_SWAP_DELAY_MS);
+    for (let i = 1; i < C.SPRINT_SWAP_EVERY; i++) {
+      tapNose(s);
+      expect(swaps().length).toBe(0);
+    }
     tapNose(s);
-    const swap = s.delayed.find((t) => t.ms === C.PHOTO_SWAP_DELAY_MS);
-    expect(swap).toBeTruthy();
-    swap.fn();
+    expect(swaps().length).toBe(1);
+    swaps()[0].fn();
     expect(s.photo.key).toBe('b');
   });
 
@@ -518,6 +524,7 @@ describe('Sprint scene', () => {
     expect(s.dog.id).toBe('tek');
     s.sprite.setPosition(360, 700);
     Math.random.mockReturnValue(0.99); // Snorri next, no sneeze
+    s.boopsSinceSwap = C.SPRINT_SWAP_EVERY - 1;
     tapNose(s);
     s.tweens.finishAll();
     s.tweens.finishAll();
@@ -534,6 +541,7 @@ describe('Sprint scene', () => {
     const two = [ROSTER[0], { id: 'snorri', name: 'Snorri', photos: [{ key: 'b', nose: { x: 0.3, y: 0.4, r: 0.05 } }] }];
     const s = makeSprint({ roster: two });
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    s.boopsSinceSwap = C.SPRINT_SWAP_EVERY - 1;
     tapNose(s);
     s.delayed.find((t) => t.ms === C.PHOTO_SWAP_DELAY_MS).fn();
     expect(s.dog.id).toBe('tek');
@@ -542,8 +550,20 @@ describe('Sprint scene', () => {
   it('on a sneeze, the swap waits for the achoo pause', () => {
     const s = makeSprint();
     s.sneezes = { boop: () => true };
+    s.boopsSinceSwap = C.SPRINT_SWAP_EVERY - 1;
     tapNose(s);
     expect(s.swapTimer.ms).toBe(C.SNEEZE_PAUSE_MS);
+  });
+
+  it('on Random, a swap never shows the same picture again', () => {
+    const one = [{ id: 'pet', name: 'Pet', photos: [{ key: 'a', nose: { x: 0.5, y: 0.6, r: 0.06 } }] }, { id: 'snorri', name: 'Snorri', photos: [{ key: 'b', nose: { x: 0.3, y: 0.4, r: 0.05 } }] }];
+    const s = new Sprint();
+    Object.assign(s, fakeSceneParts({ roster: one }));
+    vi.spyOn(Math, 'random').mockReturnValue(0); // the pet, and the pet again if allowed
+    s.init({ selection: 'random' });
+    s.create();
+    s.swapPhoto();
+    expect(s.photo.key).toBe('b');
   });
 
   it("on Random, the score screen doesn't name one dog", () => {
